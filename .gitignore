@@ -1,11 +1,23 @@
 # Dependencias y build artifacts
 node_modules/
 .next/
+out/
 dist/
 build/
+backend/bin/
+*.exe
+coverage.out
+
+# Logs y temporales
 *.log
 .DS_Store
 __pycache__/
 *.pyc
+
+# Entorno y secretos
 .env
-.env.local
+.env.*
+!.env.example
+
+# Obsidian estado local
+.obsidian/workspace*.json
