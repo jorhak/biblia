@@ -24,7 +24,7 @@ Tras completar la implementación y correr la suite funcional, ejecuta estas **6
 2. **UX (Experiencia de Usuario)**
    - Flujos claros, mensajes de error útiles, estados vacíos/carga, atajos/navegación coherentes y accesibilidad básica (teclado, foco, contraste lógico).
 3. **UI (Interfaz de Usuario)**
-   - Consistencia visual, jerarquía tipográfica, espaciado, responsividad y ausencia de desbordamientos o elementos rotos.
+   - Consistencia visual, jerarquía tipográfica, espaciado, responsividad, ausencia de desbordamientos y reutilización de componentes registrados en `frontend/src/components/REGISTRY.md`.
 4. **Arquitectura (MVC — Modelo-Vista-Controlador)**
    - Separación estricta **MVC**:
      - **Modelo**: entidades, persistencia y reglas de negocio (sin dependencias de UI ni HTTP).

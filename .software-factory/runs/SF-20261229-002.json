@@ -1,0 +1,79 @@
+{
+  "run_id": "SF-20261229-002",
+  "feature_id": "FEAT-002",
+  "title": "Registro de componentes frontend y regla de skills repetitivas",
+  "branch": "feature/FEAT-002-skills-component-registry",
+  "current_phase": "review",
+  "status": "approved",
+  "stopped_at": null,
+  "last_commit": "1caf35c",
+  "created_at": "2026-12-29T12:14:06Z",
+  "updated_at": "2026-12-29T12:14:33Z",
+  "phases": {
+    "spec": {
+      "status": "in_progress",
+      "attempts": 1
+    },
+    "research": {
+      "status": "pending",
+      "attempts": 0
+    },
+    "test_first": {
+      "status": "pending",
+      "attempts": 0
+    },
+    "implement": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "Registro de componentes frontend y regla de skills"
+    },
+    "verify_parallel": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "pr_check OK",
+      "audits": {
+        "seguridad": "N/A",
+        "ux": "PASS",
+        "ui": "PASS",
+        "arquitectura": "PASS",
+        "system_design": "N/A",
+        "patrones": "PASS"
+      }
+    },
+    "review": {
+      "status": "approved",
+      "attempts": 1,
+      "note": "APPROVE: diff pequeño y trazable"
+    }
+  },
+  "history": [
+    {
+      "timestamp": "2026-12-29T12:14:06Z",
+      "phase": "spec",
+      "status": "in_progress",
+      "note": "Inicio de ejecución para FEAT-002: Registro de componentes frontend y regla de skills repetitivas",
+      "commit": "1caf35c"
+    },
+    {
+      "timestamp": "2026-12-29T12:14:32Z",
+      "phase": "implement",
+      "status": "passed",
+      "note": "Registro de componentes frontend y regla de skills",
+      "commit": "1caf35c"
+    },
+    {
+      "timestamp": "2026-12-29T12:14:33Z",
+      "phase": "verify_parallel",
+      "status": "passed",
+      "note": "pr_check OK",
+      "commit": "1caf35c"
+    },
+    {
+      "timestamp": "2026-12-29T12:14:33Z",
+      "phase": "review",
+      "status": "approved",
+      "note": "APPROVE: diff pequeño y trazable",
+      "commit": "1caf35c"
+    }
+  ]
+}
