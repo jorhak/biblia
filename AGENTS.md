@@ -5,7 +5,8 @@ Este repositorio opera bajo la estrategia de **Software Factory** basada en la c
 ## Stack Tecnológico y Herramientas
 
 - **Backend**: **Go (Golang)** (`gofmt`, `go vet ./...`, `go test ./...`).
-- **Frontend**: **Next.js** (React/TypeScript, `npm run lint`, `npm run build`, pruebas del proyecto).
+- **Frontend**: **Next.js** (React/TypeScript, `npm run lint`, `npm run build`, pruebas del proyecto). Todo componente UI reutilizable debe consultarse y registrarse en `frontend/src/components/REGISTRY.md` (skill `frontend-component-reuse`) para evitar duplicación.
+- **Skills para tareas repetitivas**: Si una tarea o flujo se repite entre features, debe encapsularse como skill en `.agents/skills/<nombre>/SKILL.md` (compartida automáticamente con `.opencode/skills`).
 - **Arquitectura**: **MVC (Modelo-Vista-Controlador)** — separación estricta entre Modelos (datos y lógica de dominio), Vistas (UI en Next.js) y Controladores (handlers/orquestación en Go).
 - **Seguridad**: Validación obligatoria contra el **OWASP Top 10**.
 - **Diagramas**: **draw.io** (archivos `.drawio` en XML versionables en el repositorio).
