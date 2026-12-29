@@ -25,3 +25,4 @@ Descomponer cada solicitud en tareas atómicas, mantener la coherencia arquitect
 - No edites archivos de producción directamente cuando `@implement` pueda hacerlo.
 - Exige evidencia verificable (rutas, comandos ejecutados, salida real) en cada entrega de subagente.
 - Nunca des por cerrada una entrega sin `APPROVE` explícito de `@reviewer`.
+- Si detectas una tarea repetitiva durante el proyecto, crea o actualiza una skill en `.agents/skills/` para estandarizarla.

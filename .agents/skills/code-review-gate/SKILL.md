@@ -15,8 +15,9 @@ description: >-
 2. **Correctitud y Casos Borde**:
    - ¿Se manejan entradas inválidas, vacías o errores de forma explícita?
    - ¿Existen posibles regresiones en módulos vecinos?
-3. **Calidad, Mantenibilidad y Estándar de Líneas**:
+3. **Calidad, Mantenibilidad, Reutilización y Estándar de Líneas**:
    - ¿Hay código duplicado, funciones > **50 líneas**, archivos fuente > **300 líneas** o nombres ambiguos?
+   - En frontend: ¿se reutilizaron los componentes de `frontend/src/components/REGISTRY.md` y se registraron los nuevos?
    - Para PR hacia `main`: ¿pasa `python3 .software-factory/pr_check.py` (<= **400 líneas** totales y <= **150 líneas** de diff por archivo)? Si excede, rechazar (`CHANGES_REQUESTED`) y pedir división/refactor.
 4. **Seguridad (OWASP Top 10) y Arquitectura (MVC)**:
    - ¿Se validó contra el **OWASP Top 10** (inyecciones, control de acceso, secretos, configuración, SSRF)?
