@@ -43,3 +43,4 @@ Procedimiento estándar de producción para entregar cambios verificados con com
    - Entrada: Diff completo, especificación, resultado de pruebas y reporte de las 6 auditorías paralelas.
    - Salida: Veredicto `APPROVE` o `CHANGES_REQUESTED`.
    - Bucle de retroalimentación: Si es `CHANGES_REQUESTED`, volver a **Implement (`@implement`)** → **Verify & Auditorías Paralelas (`@test`)** → **Review (`@reviewer`)** hasta obtener `APPROVE`.
+   - **Integración Gitflow**: Tras `APPROVE`, integrar `feature/<FEAT-ID>-<slug>` con `git merge --no-ff` en `develop` y `qa`. Para pasar a `main`, crear **Pull Request** (prohibido merge directo desde `develop` o `qa`).

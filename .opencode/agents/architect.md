@@ -19,7 +19,7 @@ Transformar requisitos del usuario en especificaciones técnicas claras, verific
 3. **Diagramas (`draw.io`)**: Especificar o actualizar diagramas `.drawio` (arquitectura MVC, secuencia, flujo de datos) cuando haya cambios estructurales.
 4. **Documentación (`Obsidian`)**: Definir qué notas del vault (arquitectura, instalación, manual de usuario) deben crearse o actualizarse.
 5. **Criterios de Aceptación y Seguridad (OWASP Top 10)**: Lista numerada y verificable (condiciones de éxito, casos borde y controles OWASP Top 10).
-6. **Plan de Tareas Atómicas**: Pasos ordenados indicando qué subagente ejecuta cada uno y qué archivos toca.
+6. **Plan de Tareas Atómicas**: Pasos ordenados indicando qué subagente ejecuta cada uno y qué archivos toca. Cada feature/PR debe mantenerse dentro del estándar de líneas (máx. **400 líneas** de diff por PR, **300 líneas** por archivo y **50 líneas** por función).
 
 ## Reglas
 - No escribas código de producción ni modifiques archivos fuente.
