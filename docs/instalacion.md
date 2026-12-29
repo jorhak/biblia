@@ -11,5 +11,9 @@ tags: [instalacion, setup]
 - **Python 3** (para scripts de trazabilidad y validación de PRs)
 
 ## Configuración Inicial
-1. Copiar `.env.example` a `.env` y ajustar variables locales.
-2. Consultar [[arquitectura]] y [[manual-usuario]].
+1. Activar los hooks nativos de Gitflow:
+   ```bash
+   git config core.hooksPath .githooks
+   ```
+2. Copiar `.env.example` a `.env` y ajustar variables locales.
+3. Consultar [[arquitectura]] y [[manual-usuario]].

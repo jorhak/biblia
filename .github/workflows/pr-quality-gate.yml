@@ -1,0 +1,54 @@
+name: Software Factory PR Quality Gate
+
+on:
+  pull_request:
+    branches: [main, develop, qa]
+
+jobs:
+  pr-size-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validar estándar de líneas del PR
+        run: python3 .software-factory/pr_check.py --base "origin/${{ github.base_ref }}" --head HEAD
+
+  backend-go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+      - name: Verificar formato, vet y tests Go
+        run: |
+          if [ -f backend/go.mod ]; then
+            cd backend
+            test -z "$(gofmt -l .)"
+            go vet ./...
+            go test ./...
+          else
+            echo "backend/go.mod no encontrado; omitido."
+          fi
+
+  frontend-nextjs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Verificar lint y build Next.js
+        run: |
+          if [ -f frontend/package.json ]; then
+            cd frontend
+            if [ -f package-lock.json ]; then npm ci; else npm install; fi
+            npm run lint
+            npm run build
+          else
+            echo "frontend/package.json no encontrado; omitido."
+          fi
