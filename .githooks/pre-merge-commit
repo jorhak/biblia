@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+current_branch="$(git rev-parse --abbrev-ref HEAD)"
+if [ "$current_branch" = "main" ]; then
+  echo "[Gitflow Hook] ERROR: Prohibido hacer merge directo hacia 'main'. Usa un Pull Request." >&2
+  exit 1
+fi
