@@ -13,8 +13,12 @@ Este repositorio opera bajo la estrategia de **Software Factory** basada en la c
 
 ## Flujo Git (Gitflow) y Comandos Permitidos
 
-- **Metodología**: **Gitflow** (`main` para producción, `develop` para integración, `feature/*`, `release/*`, `hotfix/*`).
-- **Comandos Git permitidos**: `git init`, `git status`, `git add`, `git commit`, `git log -n`, `git commit --amend`, `git branch`, `git checkout`. Cualquier otro comando de Git requiere confirmación explícita.
+- **Metodología**: **Gitflow** con ramas `main` (producción), `qa` (calidad/pre-producción), `develop` (integración), `feature/<FEAT-ID>-<slug>`, `release/*` y `hotfix/*`.
+- **Reglas de integración**:
+  - `feature/*` puede integrarse mediante `git merge --no-ff` hacia `develop` y `qa`.
+  - **Prohibido** hacer `merge` directo de `develop` o `qa` hacia `main`.
+  - Toda integración hacia `main` debe realizarse únicamente mediante **Pull Request** aprobado (tras pasar `@test` y `@reviewer`).
+- **Comandos Git permitidos**: `git init`, `git status`, `git add`, `git commit`, `git log -n`, `git commit --amend`, `git branch`, `git checkout`, y `git merge --no-ff feature/*` (solo hacia `develop` o `qa`). Cualquier otro comando de Git requiere confirmación explícita.
 
 ## Trazabilidad e Identificadores del Pipeline
 
