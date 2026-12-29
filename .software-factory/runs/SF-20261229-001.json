@@ -1,0 +1,79 @@
+{
+  "run_id": "SF-20261229-001",
+  "feature_id": "FEAT-001",
+  "title": "CI, .githooks y esqueleto base Go/Next.js MVC",
+  "branch": "feature/FEAT-001-base-mvc-ci",
+  "current_phase": "review",
+  "status": "approved",
+  "stopped_at": null,
+  "last_commit": "53fc680",
+  "created_at": "2026-12-29T12:03:28Z",
+  "updated_at": "2026-12-29T12:05:15Z",
+  "phases": {
+    "spec": {
+      "status": "in_progress",
+      "attempts": 1
+    },
+    "research": {
+      "status": "pending",
+      "attempts": 0
+    },
+    "test_first": {
+      "status": "pending",
+      "attempts": 0
+    },
+    "implement": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "CI, .githooks, backend Go MVC y frontend Next.js"
+    },
+    "verify_parallel": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "go test + pr_check OK",
+      "audits": {
+        "seguridad": "PASS",
+        "ux": "PASS",
+        "ui": "PASS",
+        "arquitectura": "PASS",
+        "system_design": "PASS",
+        "patrones": "PASS"
+      }
+    },
+    "review": {
+      "status": "approved",
+      "attempts": 1,
+      "note": "APPROVE: estándar de líneas y MVC validados"
+    }
+  },
+  "history": [
+    {
+      "timestamp": "2026-12-29T12:03:28Z",
+      "phase": "spec",
+      "status": "in_progress",
+      "note": "Inicio de ejecución para FEAT-001: CI, .githooks y esqueleto base Go/Next.js MVC",
+      "commit": "53fc680"
+    },
+    {
+      "timestamp": "2026-12-29T12:05:14Z",
+      "phase": "implement",
+      "status": "passed",
+      "note": "CI, .githooks, backend Go MVC y frontend Next.js",
+      "commit": "53fc680"
+    },
+    {
+      "timestamp": "2026-12-29T12:05:14Z",
+      "phase": "verify_parallel",
+      "status": "passed",
+      "note": "go test + pr_check OK",
+      "commit": "53fc680"
+    },
+    {
+      "timestamp": "2026-12-29T12:05:15Z",
+      "phase": "review",
+      "status": "approved",
+      "note": "APPROVE: estándar de líneas y MVC validados",
+      "commit": "53fc680"
+    }
+  ]
+}
