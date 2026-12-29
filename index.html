@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proyector Bíblico — RVR 1960</title>
+<style>
+  :root {
+    --tamano-versiculo: 52px;
+    --amarillo: #ffd54f;
+    --fondo: #0d0d0d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: Georgia, "Times New Roman", serif;
+    background: var(--fondo);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ---------- Panel de controles ---------- */
+  #panel {
+    background: #1a1a1a;
+    border-bottom: 2px solid #333;
+    padding: 14px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    font-family: system-ui, Arial, sans-serif;
+  }
+  #panel label { font-size: 14px; color: #bbb; margin-right: 4px; }
+  #panel input, #panel select {
+    font-size: 18px;
+    padding: 8px 10px;
+    border: 1px solid #444;
+    border-radius: 6px;
+    background: #111;
+    color: #fff;
+  }
+  #libro { width: 200px; }
+  #capitulo { width: 90px; }
+  #versiculo { width: 130px; }
+  #panel button {
+    font-size: 16px;
+    padding: 9px 16px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    background: #333;
+    color: #fff;
+    transition: background .15s;
+  }
+  #panel button:hover { background: #444; }
+  #modos { display: flex; gap: 6px; }
+  #modos button.activo { background: #455a64; outline: 2px solid #90caf9; }
+  #btn-buscar { background: #1565c0; font-weight: bold; }
+  #btn-buscar:hover { background: #1976d2; }
+  #btn-proyectar { background: #b71c1c; font-weight: bold; font-size: 18px; }
+  #btn-proyectar:hover { background: #c62828; }
+  .grupo { display: flex; align-items: center; gap: 4px; }
+  .separador { width: 1px; height: 30px; background: #333; margin: 0 4px; }
+  #estado { font-size: 13px; color: #888; margin-left: auto; }
+
+  #contenido { flex: 1; min-height: 0; display: flex; }
+  #historial {
+    width: 250px;
+    flex: 0 0 250px;
+    background: #151515;
+    border-right: 1px solid #333;
+    padding: 18px 12px;
+    overflow-y: auto;
+    font-family: system-ui, Arial, sans-serif;
+  }
+  #historial h2 { color: #ffd54f; font-size: 16px; margin: 0 6px 12px; }
+  #lista-historial { list-style: none; display: grid; gap: 7px; }
+  #lista-historial button {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #333;
+    border-radius: 6px;
+    background: #202020;
+    color: #eee;
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+  }
+  #lista-historial button:hover { background: #303030; border-color: #666; }
+  #historial-vacio { color: #777; font-size: 13px; line-height: 1.5; padding: 0 6px; }
+  #editor-cancion-wrap {
+    display: none;
+    width: min(100%, 1100px);
+    height: 75%;
+    flex-direction: column;
+    gap: 10px;
+    font-family: system-ui, Arial, sans-serif;
+  }
+  #editor-cancion-wrap label { color: #aaa; font-size: 14px; }
+  #editor-cancion {
+    flex: 1;
+    resize: none;
+    padding: 18px;
+    border: 1px solid #444;
+    border-radius: 8px;
+    background: #171717;
+    color: #fff;
+    font: 22px/1.5 system-ui, Arial, sans-serif;
+  }
+  #ayuda-cancion { color: #888; font-size: 13px; }
+  body.modo-canciones #historial h2 { color: #90caf9; }
+  body.modo-canciones #texto { display: none; }
+  body.modo-canciones #editor-cancion-wrap { display: flex; }
+
+  /* ---------- Área del versículo ---------- */
+  #escena {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px 60px;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  #referencia {
+    color: var(--amarillo);
+    font-family: system-ui, Arial, sans-serif;
+    font-size: calc(var(--tamano-versiculo) * 0.45);
+    font-weight: bold;
+    letter-spacing: 1px;
+    margin-bottom: 28px;
+    text-transform: uppercase;
+  }
+  #texto {
+    font-size: var(--tamano-versiculo);
+    line-height: 1.35;
+    max-width: 1600px;
+    white-space: pre-wrap;
+  }
+  #texto .vnum {
+    color: var(--amarillo);
+    font-size: 0.55em;
+    vertical-align: super;
+    margin-right: 4px;
+    font-family: system-ui, Arial, sans-serif;
+  }
+  #aviso { color: #e57373; font-size: 24px; display: none; }
+  #pie-inicial { color: #555; font-size: 22px; font-family: system-ui, Arial, sans-serif; }
+
+  /* ---------- Modo proyector (pantalla completa) ---------- */
+  body.proyectando #panel { display: none; }
+  body.proyectando #historial { display: none; }
+  body.proyectando #escena { cursor: default; }
+  @media (max-width: 700px) {
+    #historial { width: 180px; flex-basis: 180px; }
+    #escena { padding: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="panel">
+  <div id="modos">
+    <button type="button" id="modo-biblia" class="activo">📖 Biblia</button>
+    <button type="button" id="modo-canciones">🎵 Canciones</button>
+  </div>
+  <div id="controles-biblia" class="grupo">
+    <div class="grupo">
+      <label for="libro">Libro</label>
+      <input list="lista-libros" id="libro" placeholder="Ej: S. Juan" autocomplete="off">
+      <datalist id="lista-libros"></datalist>
+    </div>
+    <div class="grupo">
+      <label for="capitulo">Capítulo</label>
+      <input type="number" id="capitulo" min="1" placeholder="Ej: 3">
+    </div>
+    <div class="grupo">
+      <label for="versiculo">Versículo(s)</label>
+      <input id="versiculo" placeholder="Ej: 16 o 1-5 o 1,3,5">
+    </div>
+    <button id="btn-buscar">🔍 Buscar</button>
+  </div>
+  <div class="separador"></div>
+  <div class="grupo">
+    <label>Tamaño</label>
+    <button id="btn-menos" title="Reducir letra">A−</button>
+    <button id="btn-mas" title="Aumentar letra">A+</button>
+  </div>
+  <button id="btn-segunda" title="Proyectar Biblia y canciones en el monitor secundario">🖥️ Segunda pantalla</button>
+  <button id="btn-proyectar" title="Pantalla completa (F11)">📽 Proyectar</button>
+  <span id="estado">Listo.</span>
+</div>
+
+<div id="contenido">
+  <aside id="historial" aria-label="Historial y lista de canciones">
+    <h2 id="titulo-lateral">Historial</h2>
+    <p id="historial-vacio">Los versículos buscados aparecerán aquí.</p>
+    <ul id="lista-historial"></ul>
+    <ul id="lista-canciones" style="display:none;list-style:none;gap:7px"></ul>
+  </aside>
+  <main id="escena">
+    <div id="referencia"></div>
+    <div id="texto"></div>
+    <section id="editor-cancion-wrap">
+      <label id="nombre-cancion" for="editor-cancion"></label>
+      <textarea id="editor-cancion" placeholder="Pega o escribe la letra aquí. Separa cada párrafo con una línea en blanco."></textarea>
+      <div id="ayuda-cancion">↑ / ↓ cambia el párrafo que se muestra en la pantalla.</div>
+    </section>
+    <div id="aviso"></div>
+    <div id="pie-inicial">Introduce libro, capítulo y versículo para proyectar la Palabra.</div>
+  </main>
+</div>
+
+<script src="datos.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  const BIBLIA = window.BIBLIA || {};
+  const nombreLibros = Object.keys(BIBLIA);
+  const claveLetras = "letrasCanciones";
+  const titulosCanciones = ["Salmo 8", "La única razón", "Océanos · Hillsong (español)"];
+  const textosGuardados = (function () {
+    try {
+      const guardado = JSON.parse(localStorage.getItem(claveLetras) || "{}");
+      return guardado && typeof guardado === "object" && !Array.isArray(guardado) ? guardado : {};
+    }
+    catch (_) { return {}; }
+  })();
+  const canciones = [
+    { id: "salmo-8", titulo: titulosCanciones[0], texto: textosGuardados["salmo-8"] || Object.values((BIBLIA.Salmos && BIBLIA.Salmos["8"]) || {}).join("\n\n") },
+    { id: "la-unica-razon", titulo: titulosCanciones[1], texto: textosGuardados["la-unica-razon"] || "La única razón de mi adoración eres Tú, mi Jesús.\n\nMi único motivo para vivir eres Tú, mi Señor." },
+    { id: "oceanos", titulo: titulosCanciones[2], texto: textosGuardados.oceanos || "" }
+  ];
+
+  const $libro = document.getElementById("libro");
+  const $capitulo = document.getElementById("capitulo");
+  const $versiculo = document.getElementById("versiculo");
+  const $listaLibros = document.getElementById("lista-libros");
+  const $estado = document.getElementById("estado");
+  const $referencia = document.getElementById("referencia");
+  const $texto = document.getElementById("texto");
+  const $aviso = document.getElementById("aviso");
+  const $pie = document.getElementById("pie-inicial");
+  const $btnSegunda = document.getElementById("btn-segunda");
+  const $listaHistorial = document.getElementById("lista-historial");
+  const $historialVacio = document.getElementById("historial-vacio");
+  const $listaCanciones = document.getElementById("lista-canciones");
+  const $tituloLateral = document.getElementById("titulo-lateral");
+  const $editorCancion = document.getElementById("editor-cancion");
+  const $nombreCancion = document.getElementById("nombre-cancion");
+  const $modoBiblia = document.getElementById("modo-biblia");
+  const $modoCanciones = document.getElementById("modo-canciones");
+  const claveHistorial = "historialVersiculos";
+  let historial = [];
+  const canalProyector = typeof BroadcastChannel !== "undefined"
+    ? new BroadcastChannel("proyectorBiblico") : null;
+  let ventanaProyector = null;
+  let versiculoActual = null;
+  let modoActual = "biblia";
+  let cancionActual = null;
+  let parrafosCancion = [];
+  let indiceParrafo = 0;
+
+  /* ---- Lista de libros con sugerencias ---- */
+  nombreLibros.forEach(function (n) {
+    const op = document.createElement("option");
+    op.value = n;
+    $listaLibros.appendChild(op);
+  });
+
+  /* ---- Normalización para encontrar el libro aunque escriban distinto ---- */
+  function normalizar(s) {
+    return s.toLowerCase()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "") // quita tildes
+      .replace(/\./g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+  const indiceLibros = {};
+  nombreLibros.forEach(function (n) { indiceLibros[normalizar(n)] = n; });
+
+  function buscarLibro(entrada) {
+    const k = normalizar(entrada);
+    if (indiceLibros[k]) return indiceLibros[k];
+    // Búsqueda parcial / sin espacios
+    const kSinEspacios = k.replace(/ /g, "");
+    for (const clave of Object.keys(indiceLibros)) {
+      if (clave.replace(/ /g, "").startsWith(kSinEspacios) || clave === kSinEspacios) {
+        return indiceLibros[clave];
+      }
+    }
+    return null;
+  }
+
+  /* ---- Actualiza la lista de capítulos del libro elegido ---- */
+  function actualizarCapitulos(nombreLibro) {
+    // Vacía cualquier lista previa de capítulos (usa atributo data)
+    let lista = document.getElementById("lista-capitulos");
+    if (!lista) {
+      lista = document.createElement("datalist");
+      lista.id = "lista-capitulos";
+      document.body.appendChild(lista);
+      $capitulo.setAttribute("list", "lista-capitulos");
+    }
+    lista.innerHTML = "";
+    if (!nombreLibro) return;
+    const capitulos = Object.keys(BIBLIA[nombreLibro]).sort(function (a, b) { return a - b; });
+    capitulos.forEach(function (c) {
+      const op = document.createElement("option");
+      op.value = c;
+      lista.appendChild(op);
+    });
+  }
+
+  /* ---- Procesa el campo versículo: "16", "1-5", "1,3,5", "1-3,10" ---- */
+  function parsearVersiculos(txt) {
+    const salida = [];
+    txt.split(/[,;\s]+/).forEach(function (parte) {
+      if (!parte) return;
+      const r = parte.match(/^(\d+)\s*[-–]\s*(\d+)$/);
+      if (r) {
+        let a = parseInt(r[1], 10), b = parseInt(r[2], 10);
+        if (b < a) { const t = a; a = b; b = t; }
+        if (b - a > 200) return; // seguridad
+        for (let i = a; i <= b; i++) salida.push(String(i));
+      } else if (/^\d+$/.test(parte)) {
+        salida.push(parte);
+      }
+    });
+    return salida;
+  }
+
+  /* ---- Mostrar mensaje de error ---- */
+  function mostrarError(msg) {
+    $referencia.textContent = "";
+    $texto.innerHTML = "";
+    $aviso.textContent = msg;
+    $aviso.style.display = "block";
+    $pie.style.display = "none";
+    $estado.textContent = "Sin resultados.";
+  }
+
+  /* ---- Búsqueda principal ---- */
+  function buscar() {
+    const entradaLibro = $libro.value.trim();
+    const cap = $capitulo.value.trim();
+    const vers = $versiculo.value.trim();
+
+    if (!entradaLibro || !cap || !vers) {
+      mostrarError("Completa libro, capítulo y versículo.");
+      return;
+    }
+    const nombre = buscarLibro(entradaLibro);
+    if (!nombre) {
+      mostrarError("No encontré el libro «" + entradaLibro + "».");
+      return;
+    }
+    actualizarCapitulos(nombre);
+
+    const capitulo = BIBLIA[nombre][cap];
+    if (!capitulo) {
+      mostrarError("El libro " + nombre + " no tiene el capítulo " + cap + ".");
+      return;
+    }
+
+    const nums = parsearVersiculos(vers);
+    if (!nums.length) {
+      mostrarError("Versículo no válido. Ejemplos: 16 · 1-5 · 1,3,5");
+      return;
+    }
+
+    const encontrados = [];
+    for (const v of nums) {
+      if (capitulo[v]) encontrados.push(v);
+    }
+    if (!encontrados.length) {
+      mostrarError(nombre + " " + cap + " no tiene el versículo indicado.");
+      return;
+    }
+
+    versiculoActual = { libro: nombre, capitulo: cap, numero: parseInt(encontrados[0], 10) };
+
+    // Renderiza: cada versículo en su propia línea
+    $texto.innerHTML = encontrados.map(function (v) {
+      return '<div><span class="vnum">' + v + '</span>' +
+             escapeHtml(capitulo[v]) + "</div>";
+    }).join("");
+
+    const ref = encontrados.length === 1
+      ? nombre + " " + cap + ":" + encontrados[0]
+      : nombre + " " + cap + ":" + encontrados[0] + "-" + encontrados[encontrados.length - 1];
+    $referencia.textContent = ref;
+    $aviso.style.display = "none";
+    $pie.style.display = "none";
+    $estado.textContent = "Mostrando " + ref + ".";
+    guardarEnHistorial(nombre, cap, vers);
+    sincronizarProyector();
+  }
+
+  function guardarEnHistorial(libro, capitulo, versiculos) {
+    const clave = libro + "|" + capitulo + "|" + versiculos;
+    historial = historial.filter(function (item) {
+      return item.libro + "|" + item.capitulo + "|" + item.versiculos !== clave;
+    });
+    historial.unshift({ libro: libro, capitulo: capitulo, versiculos: versiculos });
+    historial = historial.slice(0, 30);
+    try { localStorage.setItem(claveHistorial, JSON.stringify(historial)); } catch (_) {}
+    dibujarHistorial();
+  }
+
+  function dibujarHistorial() {
+    $listaHistorial.innerHTML = "";
+    $historialVacio.style.display = historial.length ? "none" : "block";
+    historial.forEach(function (item) {
+      const li = document.createElement("li");
+      const boton = document.createElement("button");
+      boton.type = "button";
+      boton.textContent = item.libro + " " + item.capitulo + ":" + item.versiculos;
+      boton.title = "Mostrar " + boton.textContent;
+      boton.addEventListener("click", function () {
+        $libro.value = item.libro;
+        $capitulo.value = item.capitulo;
+        $versiculo.value = item.versiculos;
+        buscar();
+      });
+      li.appendChild(boton);
+      $listaHistorial.appendChild(li);
+    });
+  }
+
+  try {
+    const guardado = JSON.parse(localStorage.getItem(claveHistorial) || "[]");
+    if (Array.isArray(guardado)) {
+      historial = guardado.filter(function (item) {
+        return item && typeof item.libro === "string" && typeof item.capitulo === "string" && typeof item.versiculos === "string";
+      }).slice(0, 30);
+    }
+  } catch (_) { historial = []; }
+  dibujarHistorial();
+
+  function dibujarListaCanciones() {
+    $listaCanciones.innerHTML = "";
+    canciones.forEach(function (cancion) {
+      const li = document.createElement("li");
+      const boton = document.createElement("button");
+      boton.type = "button";
+      boton.textContent = cancion.titulo;
+      boton.style.cssText = "width:100%;padding:10px;border:1px solid #333;border-radius:6px;background:#202020;color:#eee;text-align:left;font:inherit;cursor:pointer";
+      boton.addEventListener("click", function () { seleccionarCancion(cancion.id); });
+      li.appendChild(boton);
+      $listaCanciones.appendChild(li);
+    });
+  }
+
+  function cambiarModo(modo) {
+    modoActual = modo;
+    const esCanciones = modo === "canciones";
+    document.body.classList.toggle("modo-canciones", esCanciones);
+    $modoBiblia.classList.toggle("activo", !esCanciones);
+    $modoCanciones.classList.toggle("activo", esCanciones);
+    $tituloLateral.textContent = esCanciones ? "Canciones para cantar" : "Historial";
+    $historialVacio.style.display = esCanciones ? "none" : (historial.length ? "none" : "block");
+    $listaHistorial.style.display = esCanciones ? "none" : "grid";
+    $listaCanciones.style.display = esCanciones ? "grid" : "none";
+    if (esCanciones) {
+      if (!cancionActual) seleccionarCancion(canciones[0].id);
+      else mostrarParrafoCancion();
+    } else if ($libro.value.trim() && $capitulo.value.trim() && $versiculo.value.trim()) {
+      buscar();
+    } else {
+      $referencia.textContent = "";
+      $texto.innerHTML = "";
+      if (canalProyector) canalProyector.postMessage({ tipo: "limpiar" });
+      if (ventanaProyector && !ventanaProyector.closed) {
+        try { ventanaProyector.postMessage({ tipo: "limpiar" }, "*"); } catch (_) {}
+      }
+    }
+  }
+
+  function seleccionarCancion(id) {
+    cancionActual = canciones.find(function (cancion) { return cancion.id === id; });
+    if (!cancionActual) return;
+    $nombreCancion.textContent = cancionActual.titulo + " · Letra (separa párrafos con una línea en blanco)";
+    $editorCancion.value = cancionActual.texto;
+    indiceParrafo = 0;
+    actualizarParrafosCancion();
+  }
+
+  function actualizarParrafosCancion() {
+    if (!cancionActual) return;
+    parrafosCancion = cancionActual.texto.split(/\n\s*\n/).map(function (parrafo) {
+      return parrafo.trim();
+    }).filter(Boolean);
+    if (!parrafosCancion.length) parrafosCancion = ["Letra pendiente de agregar"];
+    indiceParrafo = Math.min(indiceParrafo, parrafosCancion.length - 1);
+    mostrarParrafoCancion();
+  }
+
+  function mostrarParrafoCancion() {
+    if (!cancionActual || !parrafosCancion.length) return;
+    $referencia.textContent = cancionActual.titulo + " · " + (indiceParrafo + 1) + "/" + parrafosCancion.length;
+    $texto.innerHTML = '<div><span class="vnum">' + (indiceParrafo + 1) + '</span>' +
+      escapeHtml(parrafosCancion[indiceParrafo]).replace(/\n/g, "<br>") + "</div>";
+    $aviso.style.display = "none";
+    $pie.style.display = "none";
+    $estado.textContent = "Canción: " + cancionActual.titulo + " · Párrafo " + (indiceParrafo + 1) + " de " + parrafosCancion.length + ".";
+    sincronizarProyector();
+  }
+
+  $modoBiblia.addEventListener("click", function () { cambiarModo("biblia"); });
+  $modoCanciones.addEventListener("click", function () { cambiarModo("canciones"); });
+  $editorCancion.addEventListener("input", function () {
+    if (!cancionActual) return;
+    cancionActual.texto = $editorCancion.value;
+    textosGuardados[cancionActual.id] = cancionActual.texto;
+    try { localStorage.setItem(claveLetras, JSON.stringify(textosGuardados)); } catch (_) {}
+    actualizarParrafosCancion();
+  });
+  dibujarListaCanciones();
+
+  /* ---- Proyección en ventana separada ---- */
+  function sincronizarProyector() {
+    const mensaje = {
+      tipo: "mostrar",
+      referencia: $referencia.textContent,
+      textoHtml: $texto.innerHTML,
+      tamano: tam
+    };
+    if (canalProyector) canalProyector.postMessage(mensaje);
+    if (ventanaProyector && !ventanaProyector.closed) {
+      try { ventanaProyector.postMessage(mensaje, "*"); } catch (_) {}
+    }
+  }
+
+  $btnSegunda.addEventListener("click", async function () {
+    // Abrir durante el clic conserva el permiso del navegador para ventanas emergentes.
+    const ventana = window.open("proyector.html", "proyectorBiblico", "popup=yes,width=1280,height=720");
+    if (!ventana) {
+      $estado.textContent = "El navegador bloqueó la ventana. Permite ventanas emergentes para este sitio.";
+      return;
+    }
+    ventanaProyector = ventana;
+
+    if (!window.getScreenDetails) {
+      $estado.textContent = "Proyector abierto. Muévelo al monitor secundario y maximízalo.";
+      sincronizarProyector();
+      return;
+    }
+
+    try {
+      const detalles = await window.getScreenDetails();
+      const secundaria = detalles.screens.find(function (pantalla) { return !pantalla.isPrimary; });
+      if (secundaria && ventanaProyector && !ventanaProyector.closed) {
+        try {
+          ventanaProyector.moveTo(secundaria.availLeft, secundaria.availTop);
+          ventanaProyector.resizeTo(secundaria.availWidth, secundaria.availHeight);
+        } catch (_) {}
+        $estado.textContent = "Proyector abierto en la segunda pantalla.";
+      } else {
+        $estado.textContent = "No se detectó una segunda pantalla. Mueve el proyector manualmente.";
+      }
+      sincronizarProyector();
+    } catch (_) {
+      $estado.textContent = "No se autorizó el acceso a pantallas. Mueve el proyector manualmente.";
+      sincronizarProyector();
+    }
+  });
+
+  window.addEventListener("message", function (e) {
+    if (e.data && e.data.tipo === "proyector-listo" && e.source === ventanaProyector) {
+      sincronizarProyector();
+    } else if (e.data && e.data.tipo === "navegar" && e.source === ventanaProyector) {
+      navegarVersiculo(e.data.direccion);
+    }
+  });
+
+  function mostrarVersiculoActual() {
+    if (!versiculoActual) return;
+    const capitulo = BIBLIA[versiculoActual.libro][versiculoActual.capitulo];
+    const numero = String(versiculoActual.numero);
+    $texto.innerHTML = '<div><span class="vnum">' + numero + '</span>' +
+      escapeHtml(capitulo[numero]) + '</div>';
+    $libro.value = versiculoActual.libro;
+    $capitulo.value = versiculoActual.capitulo;
+    $versiculo.value = numero;
+    $referencia.textContent = versiculoActual.libro + " " + versiculoActual.capitulo + ":" + numero;
+    $aviso.style.display = "none";
+    $pie.style.display = "none";
+    $estado.textContent = "Mostrando " + $referencia.textContent + ".";
+    sincronizarProyector();
+  }
+
+  function navegarVersiculo(direccion) {
+    if (direccion !== -1 && direccion !== 1) return;
+    if (modoActual === "canciones") {
+      if (!cancionActual || !parrafosCancion.length) return;
+      const siguienteParrafo = indiceParrafo + direccion;
+      if (siguienteParrafo < 0 || siguienteParrafo >= parrafosCancion.length) return;
+      indiceParrafo = siguienteParrafo;
+      mostrarParrafoCancion();
+      return;
+    }
+    if (!versiculoActual) return;
+    const capitulo = BIBLIA[versiculoActual.libro][versiculoActual.capitulo];
+    const siguiente = versiculoActual.numero + direccion;
+    if (!capitulo[String(siguiente)]) return;
+    versiculoActual.numero = siguiente;
+    mostrarVersiculoActual();
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  /* ---- Tamaño de letra (se recuerda entre sesiones) ---- */
+  let tam = parseInt(localStorage.getItem("tamanoVersiculo"), 10) || 52;
+  aplicarTamano();
+  function aplicarTamano() {
+    document.documentElement.style.setProperty("--tamano-versiculo", tam + "px");
+    localStorage.setItem("tamanoVersiculo", tam);
+  }
+  document.getElementById("btn-mas").addEventListener("click", function () {
+    tam = Math.min(160, tam + 8); aplicarTamano(); sincronizarProyector();
+  });
+  document.getElementById("btn-menos").addEventListener("click", function () {
+    tam = Math.max(18, tam - 8); aplicarTamano(); sincronizarProyector();
+  });
+
+  /* ---- Modo proyector: pantalla completa ---- */
+  const $btnProyectar = document.getElementById("btn-proyectar");
+  $btnProyectar.addEventListener("click", function () {
+    document.body.classList.add("proyectando");
+    const el = document.documentElement;
+    if (el.requestFullscreen) el.requestFullscreen().catch(function(){});
+    else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+    $estado.textContent = "Modo proyector. Pulsa Esc para volver.";
+  });
+
+  function salirProyector() {
+    document.body.classList.remove("proyectando");
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      if (document.exitFullscreen) document.exitFullscreen().catch(function(){});
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+    }
+    $libro.focus();
+  }
+
+  // Escape sale del modo de pantalla completa.
+  document.addEventListener("keydown", function (e) {
+    if (document.body.classList.contains("proyectando") && e.key === "Escape") {
+      salirProyector();
+      return;
+    }
+    if (modoActual === "canciones" && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+      e.preventDefault();
+      navegarVersiculo(e.key === "ArrowUp" ? -1 : 1);
+      return;
+    }
+    if (e.key === "Enter" && document.activeElement &&
+        ["libro", "capitulo", "versiculo"].includes(document.activeElement.id)) {
+      buscar();
+      return;
+    }
+    if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+      if (document.activeElement && ["libro", "capitulo", "versiculo"].includes(document.activeElement.id)) return;
+      e.preventDefault();
+      navegarVersiculo(e.key === "ArrowUp" ? -1 : 1);
+    }
+  });
+
+  // Al salir de pantalla completa por otra vía (F11, etc.), restaurar panel
+  document.addEventListener("fullscreenchange", function () {
+    if (!document.fullscreenElement) document.body.classList.remove("proyectando");
+  });
+
+  /* ---- Eventos ---- */
+  document.getElementById("btn-buscar").addEventListener("click", buscar);
+  $libro.addEventListener("change", function () {
+    const nombre = buscarLibro($libro.value.trim());
+    if (nombre) { $libro.value = nombre; actualizarCapitulos(nombre); }
+  });
+  [$libro, $capitulo, $versiculo].forEach(function (el) {
+    el.addEventListener("keydown", function (e) { if (e.key === "Enter") buscar(); });
+  });
+  $libro.focus();
+})();
+</script>
+</body>
+</html>

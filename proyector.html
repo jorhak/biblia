@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Proyector Bíblico — RVR 1960</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: Georgia, "Times New Roman", serif;
+    background: #000;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    cursor: none;
+  }
+  body.con-mouse { cursor: auto; }
+  #contenedor {
+    width: 90%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 20px;
+  }
+  #referencia {
+    font-family: system-ui, Arial, sans-serif;
+    font-weight: bold;
+    color: #ffd54f;
+    margin-bottom: 30px;
+    letter-spacing: 1px;
+  }
+  #texto {
+    line-height: 1.6;
+    text-shadow: 0 2px 6px rgba(0,0,0,.8);
+  }
+  #texto .vnum {
+    color: #ffd54f;
+    font-size: 0.55em;
+    vertical-align: super;
+    margin-right: 4px;
+    font-family: system-ui, Arial, sans-serif;
+  }
+  #aviso {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    font-family: system-ui, Arial, sans-serif;
+    color: #888;
+    font-size: 28px;
+    gap: 12px;
+    pointer-events: none;
+  }
+  #aviso .punto {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: #333;
+    animation: pulso 1.6s ease-in-out infinite;
+  }
+  @keyframes pulso { 0%,100% { opacity:.3 } 50% { opacity:1 } }
+  body.con-versiculo #aviso { display: none; }
+</style>
+</head>
+<body>
+  <div id="aviso">
+    <div class="punto"></div>
+    <div>Esperando versículo…</div>
+    <div style="font-size:16px;color:#555">Haga doble clic para mostrar/ocultar el cursor &middot; Escape para volver al panel</div>
+  </div>
+  <div id="contenedor">
+    <div id="referencia"></div>
+    <div id="texto"></div>
+  </div>
+
+<script>
+(function () {
+  "use strict";
+  var $texto = document.getElementById("texto");
+  var $referencia = document.getElementById("referencia");
+  var canalProyector = typeof BroadcastChannel !== "undefined"
+    ? new BroadcastChannel("proyectorBiblico") : null;
+
+  function aplicarTamano(px) {
+    px = Math.max(10, Math.min(400, px || 52));
+    $texto.style.fontSize = px + "px";
+    $referencia.style.fontSize = Math.round(px * 0.6) + "px";
+  }
+
+  function recibirMensaje(d) {
+    if (!d || typeof d !== "object") return;
+
+    if (d.tipo === "mostrar") {
+      document.body.classList.add("con-versiculo");
+      $referencia.textContent = d.referencia || "";
+      $texto.innerHTML = d.textoHtml || "";
+      if (d.tamano) aplicarTamano(d.tamano);
+    } else if (d.tipo === "tamano") {
+      aplicarTamano(d.px);
+    } else if (d.tipo === "limpiar") {
+      document.body.classList.remove("con-versiculo");
+      $referencia.textContent = "";
+      $texto.textContent = "";
+    }
+  }
+
+  window.addEventListener("message", function (e) { recibirMensaje(e.data); });
+  if (canalProyector) canalProyector.addEventListener("message", function (e) {
+    recibirMensaje(e.data);
+  });
+
+  // Aviso cuando se abre directamente sin ventana principal (p.ej. pantalla completa sola)
+  if (window.opener === null && location.protocol !== "about:blank") {
+    // No hay ventana padre: seguimos esperando mensajes por consola u otro medio,
+    // pero mostramos el aviso de todas formas (por defecto es visible).
+  }
+
+  // Mostrar/ocultar cursor con doble clic
+  window.addEventListener("dblclick", function () {
+    document.body.classList.toggle("con-mouse");
+  });
+
+  // Escape: cerrar si es popup; si no, no hacer nada
+  window.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && window.opener && window.opener !== window) {
+      window.close();
+    } else if ((e.key === "ArrowUp" || e.key === "ArrowDown") && window.opener) {
+      e.preventDefault();
+      window.opener.postMessage({ tipo: "navegar", direccion: e.key === "ArrowUp" ? -1 : 1 }, "*");
+    }
+  });
+
+  // Anunciar que estamos listos: la ventana principal debe reenviar el contenido actual
+  if (window.opener) {
+    try { window.opener.postMessage({ tipo: "proyector-listo" }, "*"); } catch (_) {}
+  }
+})();
+</script>
+</body>
+</html>

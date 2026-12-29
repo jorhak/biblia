@@ -1,0 +1,11 @@
+# Dependencias y build artifacts
+node_modules/
+.next/
+dist/
+build/
+*.log
+.DS_Store
+__pycache__/
+*.pyc
+.env
+.env.local

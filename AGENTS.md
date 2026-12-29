@@ -1,0 +1,59 @@
+# Software Factory — Guía de Orquestación y Reglas del Proyecto
+
+Este repositorio opera bajo la estrategia de **Software Factory** basada en la configuración de `~/.config/opencode/opencode.json` (proveedor `ollama-aws`), extendida con roles de arquitectura y revisión.
+
+## Stack Tecnológico y Herramientas
+
+- **Backend**: **Go (Golang)** (`gofmt`, `go vet ./...`, `go test ./...`).
+- **Frontend**: **Next.js** (React/TypeScript, `npm run lint`, `npm run build`, pruebas del proyecto).
+- **Arquitectura**: **MVC (Modelo-Vista-Controlador)** — separación estricta entre Modelos (datos y lógica de dominio), Vistas (UI en Next.js) y Controladores (handlers/orquestación en Go).
+- **Seguridad**: Validación obligatoria contra el **OWASP Top 10**.
+- **Diagramas**: **draw.io** (archivos `.drawio` en XML versionables en el repositorio).
+- **Documentación**: **Obsidian** (bóveda/carpeta en Markdown con frontmatter YAML y wikilinks `[[...]]` para documentación técnica, manual de usuario y guía de instalación).
+
+## Flujo Git (Gitflow) y Comandos Permitidos
+
+- **Metodología**: **Gitflow** (`main` para producción, `develop` para integración, `feature/*`, `release/*`, `hotfix/*`).
+- **Comandos Git permitidos**: `git init`, `git status`, `git add`, `git commit`, `git log -n`, `git commit --amend`, `git branch`, `git checkout`. Cualquier otro comando de Git requiere confirmación explícita.
+
+## Trazabilidad e Identificadores del Pipeline
+
+- Cada ejecución del pipeline genera un **Feature ID** (`FEAT-NNN`) y un **Run ID** (`SF-YYYYMMDD-NNN`), creando su rama `feature/<FEAT-ID>-<slug>` desde `develop`.
+- El estado de cada fase (`spec`, `research`, `test_first`, `implement`, `verify_parallel`, `review`) se registra en `.software-factory/runs/<RUN_ID>.json` y se resume en `.software-factory/STATUS.md` usando `python3 .software-factory/trace.py`.
+- Si una fase falla o `@reviewer` emite `CHANGES_REQUESTED`, el registro guarda exactamente **en qué fase se detuvo**, el **motivo de falla** y la **marca de tiempo** antes de volver a `implement`.
+
+## Roles y Modelos
+
+| Rol | Modo | Modelo | Responsabilidad |
+| :--- | :--- | :--- | :--- |
+| **orquestador** | `primary` | `ollama-aws/qwen3.8:27b` | Planifica tareas, descompone en unidades atómicas, delega y coordina el pipeline. No escribe código directamente si puede delegarlo. |
+| **architect** | `subagent` | `ollama-aws/qwen4:latest` | Define especificaciones técnicas, contratos, criterios de aceptación y plan de descomposición antes de implementar. |
+| **research** | `subagent` | `ollama-aws/qwen3.8:27b` | Investiga documentación, APIs, patrones y código existente. Devuelve resúmenes concisos con fuentes citadas (`archivo:línea` o URL). No escribe código de producción. |
+| **test** | `subagent` | `ollama-aws/qwen4:latest` | Diseña casos de prueba (incluyendo borde y error), ejecuta la suite y reporta fallos con pasos de reproducción. Criterio adversarial. |
+| **implement** | `subagent` | `ollama-aws/muse-glimmer:30b` | Escribe y refactoriza código de producción limpio siguiendo el plan y las convenciones del repo. Lee antes de escribir. |
+| **reviewer** | `subagent` | `ollama-aws/qwen4:latest` | Audita calidad, seguridad, cumplimiento de la especificación y cobertura de pruebas antes de cerrar la entrega. |
+
+## Pipeline de Software Factory
+
+Todo cambio no trivial sigue este flujo con compuertas de calidad (*quality gates*) y bucle de retroalimentación:
+
+1. **Spec (`architect`)**: Definir alcance, criterios de aceptación y tareas atómicas.
+2. **Research (`research`)**: Mapear archivos afectados, dependencias y restricciones con citas exactas.
+3. **Test-First (`test`)**: Definir o preparar pruebas que validen los criterios de aceptación y casos borde.
+4. **Implement (`implement`)**: Ejecutar la implementación mínima y limpia por tarea atómica.
+5. **Verify & Auditorías en Paralelo (`test`)**: Ejecutar la suite de pruebas y lanzar en paralelo 6 verificaciones especializadas:
+   - **Seguridad**
+   - **UX** (Experiencia de usuario)
+   - **UI** (Interfaz de usuario)
+   - **Arquitectura**
+   - **System Design**
+   - **Patrones de Diseño**
+6. **Review Gate (`reviewer`)**: Evaluar si se cumplió con lo especificado y emitir `APPROVE` o `CHANGES_REQUESTED`.
+   - **Bucle de corrección**: Si `reviewer` emite `CHANGES_REQUESTED`, el flujo vuelve a **Implement (`implement`)** → **Verify & Auditorías en Paralelo (`test`)** → **Review Gate (`reviewer`)** hasta obtener `APPROVE`.
+
+## Reglas Operativas
+
+- **Sin suposiciones sin verificar**: Leer archivos antes de modificarlos; citar rutas y líneas exactas.
+- **Cambios atómicos**: Un cambio por responsabilidad; no mezclar refactors no solicitados.
+- **Seguridad**: Nunca ejecutar comandos destructivos sin confirmación explícita ni introducir dependencias sin justificación.
+- **Trazabilidad**: Cada entrega debe indicar qué se cambió, cómo se verificó y el resultado real de las pruebas.
