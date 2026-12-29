@@ -19,6 +19,11 @@ Este repositorio opera bajo la estrategia de **Software Factory** basada en la c
   - **Prohibido** hacer `merge` directo de `develop` o `qa` hacia `main`.
   - Toda integración hacia `main` debe realizarse únicamente mediante **Pull Request** aprobado (tras pasar `@test` y `@reviewer`).
 - **Comandos Git permitidos**: `git init`, `git status`, `git add`, `git commit`, `git log -n`, `git commit --amend`, `git branch`, `git checkout`, y `git merge --no-ff feature/*` (solo hacia `develop` o `qa`). Cualquier otro comando de Git requiere confirmación explícita.
+- **Estándar de Tamaño de Pull Request (anti-fatiga visual)**:
+  - Máximo **400 líneas** modificadas por PR (`adiciones + eliminaciones`, excluyendo lockfiles/datos/diagramas).
+  - Máximo **150 líneas** de diff por archivo y **300 líneas** totales por archivo fuente (`.go`, `.ts`, `.tsx`, `.js`, `.py`, `.sh`).
+  - Máximo **50 líneas** por función/método.
+  - Verificación obligatoria con `python3 .software-factory/pr_check.py` antes de abrir un Pull Request hacia `main`; si excede el estándar, dividir en features/PRs más pequeños.
 
 ## Trazabilidad e Identificadores del Pipeline
 

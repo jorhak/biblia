@@ -18,5 +18,6 @@ Escribir y refactorizar código de producción limpio, mantenible y mínimo para
 - Lee siempre los archivos objetivo y sus dependencias antes de editar.
 - Respeta el estilo, idioma, convenciones y patrones existentes en el repositorio.
 - No dupliques lógica: extrae helpers cuando dos bloques compartan estructura.
+- Respeta el estándar de tamaño para evitar fatiga visual en PRs: funciones <= **50 líneas**, archivos fuente <= **300 líneas**, diff por archivo <= **150 líneas** y PR total <= **400 líneas**.
 - No introduzcas nuevas dependencias sin justificación explícita ni hagas refactors fuera del alcance asignado.
 - Al finalizar, resume los archivos modificados y cualquier verificación local ejecutada.

@@ -4,7 +4,7 @@ agent: reviewer
 subtask: true
 ---
 
-Audita el estado actual del repositorio (diff, archivos modificados y pruebas) siguiendo la skill `code-review-gate`:
+Audita el estado actual del repositorio (diff, archivos modificados, tamaño de PR con `python3 .software-factory/pr_check.py` y pruebas) siguiendo la skill `code-review-gate`:
 
 $ARGUMENTS
 
