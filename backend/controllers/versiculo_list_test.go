@@ -10,7 +10,7 @@ import (
 // data len 20 (límite por defecto), limit=20, offset=0, next_offset=20,
 // total=25 (tamaño del dataset fake) y campos por item presentes.
 func TestListadoDefaultCA4(t *testing.T) {
-	h := NewVerseController(newFakeRepo())
+	h := newTestController()
 	rec := get(h, "/versiculos")
 	if rec.Code != http.StatusOK {
 		t.Fatalf("esperado 200, obtenido %d (body=%q)", rec.Code, rec.Body.String())
@@ -51,7 +51,7 @@ func TestListadoDefaultCA4(t *testing.T) {
 // TestListadoLimitExcedeMaximo cubre CA-4: limit=101 (> max 100) → 400
 // con envelope {"error":{"code":"bad_request",...}}.
 func TestListadoLimitExcedeMaximo(t *testing.T) {
-	h := NewVerseController(newFakeRepo())
+	h := newTestController()
 	rec := get(h, "/versiculos?limit=101")
 	if rec.Code != http.StatusBadRequest {
 		t.Fatalf("esperado 400, obtenido %d (body=%q)", rec.Code, rec.Body.String())
@@ -67,7 +67,7 @@ func TestListadoLimitExcedeMaximo(t *testing.T) {
 
 // TestListadoLimitCero cubre CA-4: limit=0 → 400 bad_request.
 func TestListadoLimitCero(t *testing.T) {
-	h := NewVerseController(newFakeRepo())
+	h := newTestController()
 	rec := get(h, "/versiculos?limit=0")
 	if rec.Code != http.StatusBadRequest {
 		t.Fatalf("esperado 400, obtenido %d (body=%q)", rec.Code, rec.Body.String())
@@ -83,7 +83,7 @@ func TestListadoLimitCero(t *testing.T) {
 
 // TestListadoOffsetNegativo cubre CA-4: offset=-1 → 400 bad_request.
 func TestListadoOffsetNegativo(t *testing.T) {
-	h := NewVerseController(newFakeRepo())
+	h := newTestController()
 	rec := get(h, "/versiculos?offset=-1")
 	if rec.Code != http.StatusBadRequest {
 		t.Fatalf("esperado 400, obtenido %d (body=%q)", rec.Code, rec.Body.String())

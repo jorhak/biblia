@@ -11,7 +11,7 @@ import (
 
 // TestCapituloNoEncontrado cubre CA-6: capítulo inexistente → 404 not_found.
 func TestCapituloNoEncontrado(t *testing.T) {
-	h := NewVerseController(newFakeRepo())
+	h := newTestController()
 	rec := get(h, "/versiculos/LibroInexistente/1")
 	if rec.Code != http.StatusNotFound {
 		t.Fatalf("esperado 404, obtenido %d (body=%q)", rec.Code, rec.Body.String())
@@ -27,7 +27,7 @@ func TestCapituloNoEncontrado(t *testing.T) {
 
 // TestMetodoNoPermitido cubre CA-6: POST /versiculos → 405 con header Allow.
 func TestMetodoNoPermitido(t *testing.T) {
-	h := NewVerseController(newFakeRepo())
+	h := newTestController()
 	req := httptest.NewRequest(http.MethodPost, "/versiculos", nil)
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, req)
@@ -42,7 +42,7 @@ func TestMetodoNoPermitido(t *testing.T) {
 // TestCapituloConAcento cubre CA-5: libro acentuado vía URL-encoding
 // (G%C3%A9nesis = Génesis) → 200 con los versículos del cap. 1.
 func TestCapituloConAcento(t *testing.T) {
-	h := NewVerseController(newFakeRepo())
+	h := newTestController()
 	rec := get(h, "/versiculos/G%C3%A9nesis/1")
 	if rec.Code != http.StatusOK {
 		t.Fatalf("esperado 200, obtenido %d (body=%q)", rec.Code, rec.Body.String())
@@ -74,7 +74,7 @@ func TestCapituloConAcento(t *testing.T) {
 func TestListadoErrorRepo(t *testing.T) {
 	repo := newFakeRepo()
 	repo.listErr = errors.New("boom")
-	h := NewVerseController(repo)
+	h := NewVerseController(repo, newFakeResolver(repo))
 	rec := get(h, "/versiculos")
 	if rec.Code != http.StatusInternalServerError {
 		t.Fatalf("esperado 500, obtenido %d (body=%q)", rec.Code, rec.Body.String())

@@ -70,6 +70,45 @@ func (f *fakeVerseRepo) FindByChapter(_ context.Context, libro string, capitulo 
 	return out, nil
 }
 
+// FindVerse mimetiza la búsqueda de un versículo exacto (FEAT-004);
+// nil, nil si no existe.
+func (f *fakeVerseRepo) FindVerse(_ context.Context, libro string, capitulo, versiculo int) (*models.Versiculo, error) {
+	if f.findErr != nil {
+		return nil, f.findErr
+	}
+	for _, v := range f.sorted() {
+		if v.Libro == libro && v.Capitulo == capitulo && v.Versiculo == versiculo {
+			got := v
+			return &got, nil
+		}
+	}
+	return nil, nil
+}
+
+// DistinctBooks mimetiza la lista de nombres canónicos de libro ordenados.
+func (f *fakeVerseRepo) DistinctBooks(_ context.Context) ([]string, error) {
+	seen := map[string]bool{}
+	var out []string
+	for _, v := range f.items {
+		if !seen[v.Libro] {
+			seen[v.Libro] = true
+			out = append(out, v.Libro)
+		}
+	}
+	sort.Strings(out)
+	return out, nil
+}
+
+// newFakeResolver construye el adaptador de libros (FEAT-004) a partir de
+// los nombres canónicos del dataset del fake.
+func newFakeResolver(repo *fakeVerseRepo) *models.BookResolver {
+	names, err := repo.DistinctBooks(context.Background())
+	if err != nil {
+		panic(err)
+	}
+	return models.NewBookResolver(names)
+}
+
 // newFakeRepo construye un dataset pequeño y determinista de 25 versículos
 // (mismo tamaño que el límite por defecto de listado) con: libro acentuado
 // "Génesis" (cap 1 v1 contiene "Principio"), texto con comas internas y
