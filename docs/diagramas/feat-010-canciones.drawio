@@ -1,0 +1,73 @@
+<mxfile host="app.diagrams.net" modified="2026-12-30T00:00:00.000Z" agent="software-factory" version="24.0.0">
+  <diagram id="feat010-canciones" name="FEAT-010 Canciones">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="700" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="fe" value="Frontend (Next.js — Vista)" style="swimlane;horizontal=1;startSize=26;fillColor=#dae8fc;strokeColor=#6c8ebf;" parent="1" vertex="1">
+          <mxGeometry x="20" y="40" width="300" height="600" as="geometry" />
+        </mxCell>
+        <mxCell id="f1" value="app/canciones/page.tsx&#10;/canciones (composition)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;" parent="fe" vertex="1">
+          <mxGeometry x="20" y="50" width="260" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="f2" value="components/&#10;CancionSearch · ProyectarPanel · Navbar&#10;(AC11: navbar solo en / y /canciones)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;" parent="fe" vertex="1">
+          <mxGeometry x="20" y="130" width="260" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="f3" value="lib/busqueda.ts&#10;búsqueda difusa: NFD+strip diacríticos,&#10;substring, Damerau acotado (AC6)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;" parent="fe" vertex="1">
+          <mxGeometry x="20" y="230" width="260" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="f4" value="lib/api.ts&#10;fetch GET /canciones (paginado)&#10;postCancion (preparado)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;" parent="fe" vertex="1">
+          <mxGeometry x="20" y="330" width="260" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="f5" value="lib/cancionCanal + cancionEstado&#10;BroadcastChannel + storage (TTL 6h, dedup)&#10;protocolo retrocompatible (AC8/AC9)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;" parent="fe" vertex="1">
+          <mxGeometry x="20" y="430" width="260" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="f6" value="app/proyector/page.tsx + useProyector&#10;modo canción: párrafos, ↑/↓, Escape" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;" parent="fe" vertex="1">
+          <mxGeometry x="20" y="540" width="260" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="be" value="Backend (Go — MVC)" style="swimlane;horizontal=1;startSize=26;fillColor=#d5e8d4;strokeColor=#82b366;" parent="1" vertex="1">
+          <mxGeometry x="380" y="40" width="300" height="600" as="geometry" />
+        </mxCell>
+        <mxCell id="b1" value="routes/routes.go + cors.go&#10;/canciones (GET listado/detalle, POST)&#10;preflight OPTIONS 204; 405+Allow" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;" parent="be" vertex="1">
+          <mxGeometry x="20" y="50" width="260" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="b2" value="controllers/cancion_controller.go&#10;orquestación; id no numérico → 400" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;" parent="be" vertex="1">
+          <mxGeometry x="20" y="150" width="260" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="b3" value="controllers/cancion_controller_create.go&#10;validación: título≤200, letra≤20000,&#10;año 1000..+1, género enum; 413 &gt;64KiB (AC12)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;" parent="be" vertex="1">
+          <mxGeometry x="20" y="230" width="260" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="b4" value="models/cancion.go&#10;CancionRepository (interfaz) + dominio" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;" parent="be" vertex="1">
+          <mxGeometry x="20" y="340" width="260" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="b5" value="models/pgx_cancion_repo.go&#10;SQL parametrizado $n (sin concatenación)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;" parent="be" vertex="1">
+          <mxGeometry x="20" y="420" width="260" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="b6" value="schema_embed.go (go:embed 03_canciones.sql)&#10;+ initdb/03_canciones.sql — doble vía DDL&#10;fail-fast al arrancar (main.go)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;" parent="be" vertex="1">
+          <mxGeometry x="20" y="500" width="260" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="db" value="Postgres (misma base existente)" style="swimlane;horizontal=1;startSize=26;fillColor=#f8cecc;strokeColor=#b85450;" parent="1" vertex="1">
+          <mxGeometry x="740" y="180" width="320" height="320" as="geometry" />
+        </mxCell>
+        <mxCell id="d1" value="tabla canciones&#10;id · titulo · cantante (nullable)&#10;genero CHECK enum cerrado&#10;(cumbia,pop,himno,alabanzas,adoracion,otros)&#10;anio (nullable) · letra (párrafos \\n)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;" parent="db" vertex="1">
+          <mxGeometry x="20" y="50" width="280" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="d2" value="migración 03_canciones.sql&#10;(initdb + go:embed, idempotente)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;" parent="db" vertex="1">
+          <mxGeometry x="20" y="200" width="280" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;" edge="1" parent="1" source="f1" target="f2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;" edge="1" parent="1" source="f2" target="f3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;" edge="1" parent="1" source="f2" target="f4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e4" value="HTTP JSON" style="edgeStyle=orthogonalEdgeStyle;rounded=1;" edge="1" parent="1" source="f4" target="b1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;" edge="1" parent="1" source="b1" target="b2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e6" value="POST valida" style="edgeStyle=orthogonalEdgeStyle;rounded=1;" edge="1" parent="1" source="b2" target="b3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e7" style="edgeStyle=orthogonalEdgeStyle;rounded=1;" edge="1" parent="1" source="b2" target="b4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e8" style="edgeStyle=orthogonalEdgeStyle;rounded=1;" edge="1" parent="1" source="b4" target="b5"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e9" value="SQL $n" style="edgeStyle=orthogonalEdgeStyle;rounded=1;" edge="1" parent="1" source="b5" target="d1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e10" value="DDL" style="edgeStyle=orthogonalEdgeStyle;rounded=1;" edge="1" parent="1" source="b6" target="d2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e11" value="BroadcastChannel/storage" style="edgeStyle=orthogonalEdgeStyle;rounded=1;" edge="1" parent="1" source="f5" target="f6"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e12" value="selecciona/proyecta" style="edgeStyle=orthogonalEdgeStyle;rounded=1;" edge="1" parent="1" source="f2" target="f5"><mxGeometry relative="1" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

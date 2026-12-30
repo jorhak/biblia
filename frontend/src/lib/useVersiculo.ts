@@ -16,15 +16,43 @@ const HIST_KEY = "biblia:historial";
 /** FEAT-008: fuente única de verdad del versículo actual (compartida con /proyector). */
 export const ACTUAL_KEY = "biblia:actual";
 
+/** FEAT-010: fuente única de verdad de la canción actual (compartida con /proyector).
+ *  Guarda la forma resuelta CancionProyector (párrafos ya divididos + índice). */
+export const CANCION_ACTUAL_KEY = "biblia:cancion-actual";
+
+/** FEAT-010: marcador del modo activo del proyector ("biblia" | "canciones").
+ *  El último actor gana: useVersiculo.aplicar escribe "biblia" y
+ *  useCanciones.emitir escribe "canciones". El proyector lo lee al montar
+ *  para hidratar la fuente correcta (simétrico a ACTUAL_KEY/CANCION_ACTUAL_KEY). */
+export const MODO_PROYECTOR_KEY = "biblia:modo-proyector";
+
 /** FEAT-008: canal de sincronización en vivo ventana↔ventana con /proyector. */
 export const CANAL_PROYECTOR = "proyectorBiblico";
 
-/** FEAT-008: protocolo de mensajes del canal (tipo discriminado compartido). */
+/** FEAT-010 (D6/D8): canción YA resuelta para proyectar — párrafos divididos
+ *  en cliente y el índice del párrafo actual. El receptor (/proyector) no
+ *  vuelve a dividir la letra. */
+export type CancionProyector = {
+  id: number;
+  titulo: string;
+  parrafos: string[];
+  indice: number;
+};
+
+/** FEAT-008: protocolo de mensajes del canal (tipo discriminado compartido).
+ *  FEAT-010 amplía la unión retrócompatiblemente: los dos miembros originales
+ *  no cambian; los nuevos (`cancion`, `navegar_cancion`, `limpiar_cancion`)
+ *  los ignora todo consumidor que solo los filtre por `tipo` (AC10: no
+ *  regresión). */
 export type MensajeProyector =
   | { tipo: "mostrar"; versiculo: Versiculo }
-  | { tipo: "navegar"; direccion: -1 | 1 };
+  | { tipo: "navegar"; direccion: -1 | 1 }
+  | { tipo: "cancion"; cancion: CancionProyector }
+  | { tipo: "navegar_cancion"; direccion: -1 | 1 }
+  | { tipo: "limpiar_cancion" };
 
-function leerJSON<T>(key: string, fallback: T): T {
+/** FEAT-010: exportado para reutilización sin duplicar (lo usa useCanciones). */
+export function leerJSON<T>(key: string, fallback: T): T {
   if (typeof window === "undefined") return fallback;
   try {
     return JSON.parse(window.localStorage.getItem(key) ?? "") as T;
@@ -100,6 +128,8 @@ export function useVersiculo() {
     setError(null);
     if (typeof window === "undefined") return;
     window.localStorage.setItem(ACTUAL_KEY, JSON.stringify(v));
+    // FEAT-010: la biblia pasa a ser el último contenido proyectado.
+    window.localStorage.setItem(MODO_PROYECTOR_KEY, "biblia");
     publicarProyector(v); // FEAT-008: sincronización en vivo ventana↔ventana
     if (!registrarHistorial) return;
     // FEAT-009: nueva entrada con ts actual; dedup por clave de versículo,

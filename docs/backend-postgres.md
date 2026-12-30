@@ -17,6 +17,10 @@ API HTTP en **Go** que sirve los **31.104 versículos RVR1960** desde **Postgres
 | `GET` | `/versiculos` | Versículos paginados (parámetros `offset`, `limit` 1–100, default 20). |
 | `GET` | `/versiculos/{libro}/{capitulo}` | Todos los versículos de un capítulo. |
 | `GET` | `/versiculo/{libro}/{capitulo}/{versiculo}` | Versículo singular (FEAT-004); el adaptador resuelve acentos/mayúsculas y nombres con "S." (`%20`). |
+| `GET` | `/canciones` | Canciones paginadas (FEAT-010; parámetros `limit` 1–100, `offset` ≥0, `genero` enum cerrado). |
+| `GET` | `/canciones/{id}` | Canción singular (FEAT-010); 400 si el id no es un entero positivo, 404 si no existe. |
+| `POST` | `/canciones` | Alta de canción (FEAT-010); 201 + `Location: /canciones/{id}`, 400 validación, 413 si el cuerpo supera 64 KiB. |
+| `OPTIONS` | `/canciones`, `/canciones/{id}` | Preflight CORS → 204 sin cuerpo. |
 
 Todos los endpoints responden `Content-Type: application/json; charset=utf-8` (ver [[instalacion]] para ejecutar).
 
@@ -142,11 +146,51 @@ Content-Type: application/json; charset=utf-8
 {"error":{"code":"method_not_allowed","message":"método no permitido; use GET"}}
 ```
 
+## FEAT-010 — Canciones `/canciones` (capturas verbatim vía curl contra :8080, 2026-12-30)
+
+Cancionero: registro de canciones (título, cantante opcional, género enum cerrado, año opcional, letra multi-párrafo) y listado paginado. **La búsqueda difusa es 100 % cliente** (`frontend/src/lib/busqueda.ts`): la API `GET /canciones` **no** tiene parámetro `q`; el filtrado por género sí es servidor (`?genero=`).
+
+### Contrato (verificado en código y en vivo)
+
+| Petición | Éxito | Error |
+|---|---|---|
+| `GET /canciones?limit=&offset=&genero=` | 200 `{"data":[...],"limit":N,"next_offset":N,"offset":N,"total":N}` | 400 `bad_request` (limit 1–100, offset ≥0, genero enum) |
+| `GET /canciones/{id}` | 200 `{"data":{...}}` | 400 id no positivo/no numérico; 404 `not_found` |
+| `POST /canciones` | 201 + `Location: /canciones/{id}` | 400 validación; 413 `payload_too_large` si body >64 KiB |
+| `PUT`/`DELETE /canciones/{id}` | — | 405 `method_not_allowed` con `Allow: GET, POST` |
+| `OPTIONS /canciones` | 204 sin cuerpo | — |
+
+Validaciones del `POST` (controlador autoritativo, AC12): título 1–200 caracteres, género dentro del enum cerrado `{cumbia,pop,himno,alabanzas,adoracion,otros}`, letra 1–20000 caracteres, cantante ≤200 caracteres (opcional), año entre 1000 y añoActual+1 (opcional).
+
+### Capturas verbatim
+
+| # | Petición | Código | Cuerpo |
+|---|---|---|---|
+| 1 | `GET /canciones?limit=2` | 200 | `{"data":[{"id":2,"titulo":"con-datos-integracion","cantante":"Artista X","genero":"himno","anio":1999,"letra":"letra"},{"id":5,...}],"limit":2,"next_offset":2,"offset":0,"total":34}` |
+| 2 | `GET /canciones/1` | 200 | `{"data":{"id":1,"titulo":"sin-datos-integracion","cantante":null,"genero":"cumbia","anio":null,"letra":"verso 1\nverso 2"}}` |
+| 3 | `GET /canciones/abc` | 400 | `{"error":{"code":"bad_request","message":"id debe ser un entero positivo"}}` |
+| 4 | `GET /canciones?genero=noexiste` | 400 | `{"error":{"code":"bad_request","message":"genero fuera del enum cerrado {cumbia,pop,himno,alabanzas,adoracion,otros}"}}` |
+| 5 | `DELETE /canciones/1` | 405 | `{"error":{"code":"method_not_allowed","message":"método no permitido; use GET"}}` |
+| 6 | `OPTIONS /canciones` | 204 | (sin cuerpo) |
+| 7 | `POST /canciones` válido | 201 | `{"data":{"id":40,"titulo":"Doc FEAT-010","cantante":"Coro","genero":"himno","anio":2001,"letra":"Verso 1\nVerso 2"}}` + header `Location: /canciones/40` |
+| 8 | `POST` género inválido (`reggae`) | 400 | `{"error":{"code":"bad_request","message":"genero fuera del enum cerrado {cumbia,pop,himno,alabanzas,adoracion,otros}"}}` |
+| 9 | `POST` sin título | 400 | `{"error":{"code":"bad_request","message":"titulo es obligatorio y debe tener entre 1 y 200 caracteres"}}` |
+| 10 | `POST` letra vacía | 400 | `{"error":{"code":"bad_request","message":"letra es obligatoria y debe tener entre 1 y 20000 caracteres"}}` |
+| 11 | `POST` año 999 | 400 | `{"error":{"code":"bad_request","message":"anio debe estar entre 1000 y 2027"}}` |
+| 12 | `POST` body >64 KiB (letra 70 000 chars) | 413 | `{"error":{"code":"payload_too_large","message":"el cuerpo supera el límite de 64 KiB"}}` |
+| 13 | `PUT /canciones/1` | 405 | `{"error":{"code":"method_not_allowed","message":"método no permitido; use GET"}}` |
+| 15 | `GET /canciones?limit=0` | 400 | `{"error":{"code":"bad_request","message":"limit debe ser un entero entre 1 y 100"}}` |
+| 16 | `GET /canciones?offset=-1` | 400 | `{"error":{"code":"bad_request","message":"offset debe ser un entero mayor o igual a 0"}}` |
+| 17 | `GET /canciones/999999` | 404 | `{"error":{"code":"not_found","message":"canción no encontrada"}}` |
+| 18 | `GET /canciones?genero=cumbia&limit=1` | 200 | `{"data":[{"id":31,"titulo":"Revisión FEAT-010","cantante":"Artista","genero":"cumbia","anio":2026,"letra":"párrafo uno\n\npárrafo dos"}],"limit":1,"next_offset":1,"offset":0,"total":7}` |
+
+> Capturas completas en `/tmp/opencode/capturas-feat010.txt` y `/tmp/opencode/capturas-feat010-b.txt` (curl contra el binario de la rama `feature/FEAT-010-canciones`, puerto 8080). Diferencia registrada respecto a versículos: en canciones, un id **no numérico** responde **400** (no 404), decisión de diseño de FEAT-010 revisada y aprobada en el review gate.
+
 ## Componentes
 
-- **Modelo**: `backend/models/pgx_verse_repo.go` — acceso a datos con `pgx` y consultas preparadas; `backend/models/books.go` — adaptador de nombres de libros (`NormalizeBookName` + `BookResolver`, sin dependencias externas).
-- **Controladores**: `backend/controllers/versiculo_controller.go`, `backend/controllers/health_controller.go` — validación de entrada, charset UTF-8 y errores JSON (OWASP Top 10: validación, inyección SQL vía parámetros).
-- **Rutas**: `backend/routes/routes.go` — enrutamiento y método permitido.
+- **Modelo**: `backend/models/pgx_verse_repo.go` — acceso a datos con `pgx` y consultas preparadas; `backend/models/books.go` — adaptador de nombres de libros (`NormalizeBookName` + `BookResolver`, sin dependencias externas). FEAT-010: `backend/models/cancion.go` (tipo `Cancion` + interfaz `CancionRepository`) y `backend/models/pgx_cancion_repo.go` (implementación `pgx/v5`).
+- **Controladores**: `backend/controllers/versiculo_controller.go`, `backend/controllers/health_controller.go` — validación de entrada, charset UTF-8 y errores JSON (OWASP Top 10: validación, inyección SQL vía parámetros). FEAT-010: `backend/controllers/cancion_controller.go` (listado/singular/OPTIONS/405) y `cancion_controller_create.go` (validaciones del POST, 64 KiB → 413).
+- **Rutas**: `backend/routes/routes.go` — enrutamiento y método permitido; FEAT-010 monta `/canciones` solo cuando existe `cancionRepo`.
 - **Diagrama**: `docs/diagramas/backend-postgres.drawio`.
 
 ## Documentación Relacionada

@@ -8,6 +8,16 @@ export type Versiculo = {
   texto: string;
 };
 
+/** FEAT-010: canción tal como la sirve el backend (envelope {data}). */
+export type Cancion = {
+  id: number;
+  titulo: string;
+  cantante: string | null;
+  genero: string;
+  anio: number | null;
+  letra: string;
+};
+
 export const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
 
 async function errorMessage(r: Response): Promise<string> {
@@ -39,4 +49,60 @@ export async function fetchCapitulo(libro: string, capitulo: number): Promise<Ve
   if (!r.ok) throw new Error(await errorMessage(r));
   const body = (await r.json()) as { versiculos?: Versiculo[] };
   return body.versiculos ?? [];
+}
+
+/** FEAT-010: envelope del listado de canciones (mismo shape que /versiculos:
+ *  {data, limit, offset, total, next_offset}; next_offset = offset + limit). */
+export type ListadoCanciones = {
+  data: Cancion[];
+  limit: number;
+  offset: number;
+  total: number;
+  next_offset: number;
+};
+
+/** FEAT-010: payload de alta de canción (cantante/anio opcionales según D3). */
+export type NuevaCancion = {
+  titulo: string;
+  cantante?: string | null;
+  genero: string;
+  anio?: number | null;
+  letra: string;
+};
+
+/** GET /canciones?genero=&limit=&offset= — listado paginado; genero inválido
+ *  o fuera de rango → Error con el mensaje del backend (400). */
+export async function fetchCanciones(
+  opts: { genero?: string; limit?: number; offset?: number } = {},
+): Promise<ListadoCanciones> {
+  const q = new URLSearchParams();
+  if (opts.genero) q.set("genero", opts.genero);
+  q.set("limit", String(opts.limit ?? 100));
+  q.set("offset", String(opts.offset ?? 0));
+  const r = await fetch(`${API_BASE}/canciones?${q.toString()}`);
+  if (!r.ok) throw new Error(await errorMessage(r));
+  return r.json() as Promise<ListadoCanciones>;
+}
+
+/** GET /canciones/{id} — canción singular (envelope {data}). */
+export async function fetchCancionById(id: number): Promise<Cancion> {
+  const r = await fetch(`${API_BASE}/canciones/${id}`);
+  if (!r.ok) throw new Error(await errorMessage(r));
+  const body = (await r.json()) as { data?: Cancion };
+  if (!body.data) throw new Error("respuesta inesperada del servidor");
+  return body.data;
+}
+
+/** POST /canciones — alta validada; 400 con mensaje por campo, 413 si body
+ *  supera 64 KiB (AC3/AC12; el servidor es autoritativo). */
+export async function postCancion(nueva: NuevaCancion): Promise<Cancion> {
+  const r = await fetch(`${API_BASE}/canciones`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(nueva),
+  });
+  if (!r.ok) throw new Error(await errorMessage(r));
+  const body = (await r.json()) as { data?: Cancion };
+  if (!body.data) throw new Error("respuesta inesperada del servidor");
+  return body.data;
 }
