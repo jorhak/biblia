@@ -16,6 +16,16 @@ const HIST_KEY = "biblia:historial";
 /** FEAT-008: fuente única de verdad del versículo actual (compartida con /proyector). */
 export const ACTUAL_KEY = "biblia:actual";
 
+/** FEAT-010: fuente única de verdad de la canción actual (compartida con /proyector).
+ *  Guarda la forma resuelta CancionProyector (párrafos ya divididos + índice). */
+export const CANCION_ACTUAL_KEY = "biblia:cancion-actual";
+
+/** FEAT-010: marcador del modo activo del proyector ("biblia" | "canciones").
+ *  El último actor gana: useVersiculo.aplicar escribe "biblia" y
+ *  useCanciones.emitir escribe "canciones". El proyector lo lee al montar
+ *  para hidratar la fuente correcta (simétrico a ACTUAL_KEY/CANCION_ACTUAL_KEY). */
+export const MODO_PROYECTOR_KEY = "biblia:modo-proyector";
+
 /** FEAT-008: canal de sincronización en vivo ventana↔ventana con /proyector. */
 export const CANAL_PROYECTOR = "proyectorBiblico";
 
@@ -116,6 +126,8 @@ export function useVersiculo() {
     setError(null);
     if (typeof window === "undefined") return;
     window.localStorage.setItem(ACTUAL_KEY, JSON.stringify(v));
+    // FEAT-010: la biblia pasa a ser el último contenido proyectado.
+    window.localStorage.setItem(MODO_PROYECTOR_KEY, "biblia");
     publicarProyector(v); // FEAT-008: sincronización en vivo ventana↔ventana
     if (!registrarHistorial) return;
     // FEAT-009: nueva entrada con ts actual; dedup por clave de versículo,

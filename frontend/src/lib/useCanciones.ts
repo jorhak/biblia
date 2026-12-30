@@ -16,7 +16,10 @@ import {
 } from "./proyectar";
 import {
   CANAL_PROYECTOR,
+  CANCION_ACTUAL_KEY,
+  MODO_PROYECTOR_KEY,
   leerJSON,
+  type CancionProyector,
   type MensajeProyector,
 } from "./useVersiculo";
 
@@ -44,14 +47,25 @@ export function useCanciones() {
   const canalRef = useRef<BroadcastChannel | null>(null);
 
   /** FEAT-010: publica {tipo:"cancion"} con la canción YA resuelta
-   *  (párrafos divididos en cliente, spec D6). El proyector no recalcula. */
+   *  (párrafos divididos en cliente, spec D6). El proyector no recalcula.
+   *  Además persiste la forma resuelta bajo CANCION_ACTUAL_KEY y escribe el
+   *  marcador de modo "canciones" (FEAT-010): la última emisión gana, simétrico
+   *  a useVersiculo.aplicar → ACTUAL_KEY + "biblia". Así el proyector puede
+   *  hidratarse al abrirse aunque la emisión haya ocurrido antes (misma
+   *  garantía que el flujo de la biblia, FEAT-008). */
   const emitir = useCallback((c: Cancion, idx: number) => {
-    if (typeof window === "undefined" || typeof BroadcastChannel === "undefined") return;
-    if (!canalRef.current) canalRef.current = new BroadcastChannel(CANAL_PROYECTOR);
-    const mensaje: MensajeProyector = {
-      tipo: "cancion",
-      cancion: { id: c.id, titulo: c.titulo, parrafos: dividirParrafos(c.letra), indice: idx },
+    if (typeof window === "undefined") return;
+    const resuelta: CancionProyector = {
+      id: c.id,
+      titulo: c.titulo,
+      parrafos: dividirParrafos(c.letra),
+      indice: idx,
     };
+    window.localStorage.setItem(CANCION_ACTUAL_KEY, JSON.stringify(resuelta));
+    window.localStorage.setItem(MODO_PROYECTOR_KEY, "canciones");
+    if (typeof BroadcastChannel === "undefined") return;
+    if (!canalRef.current) canalRef.current = new BroadcastChannel(CANAL_PROYECTOR);
+    const mensaje: MensajeProyector = { tipo: "cancion", cancion: resuelta };
     canalRef.current.postMessage(mensaje);
   }, []);
 
@@ -67,10 +81,30 @@ export function useCanciones() {
 
   // FEAT-010/AC8: hidratación defensiva del panel tras una recarga —
   // normalizarProyectar descarta formas corruptas y las expiradas (TTL 6 h).
+  // Además restaura la canción actual (CANCION_ACTUAL_KEY) para que ↑/↓
+  // siga funcionando en la ventana principal tras una recarga (AC9),
+  // simétrico a useVersiculo.ts:94 (ACTUAL_KEY).
   useEffect(() => {
     const norm = normalizarProyectar(leerJSON(PANT_KEY, []));
     setEntradas(norm);
     window.localStorage.setItem(PANT_KEY, JSON.stringify(norm));
+    const resuelta = leerJSON<CancionProyector | null>(CANCION_ACTUAL_KEY, null);
+    if (resuelta && typeof resuelta.id === "number" && Array.isArray(resuelta.parrafos)) {
+      // Round-trip fiel: dividirParrafos(parrafos.join("\n")) devuelve los
+      // mismos párrafos (split por saltos de línea + trim + filtro de vacíos).
+      setActual({
+        id: resuelta.id,
+        titulo: resuelta.titulo ?? "",
+        cantante: null,
+        genero: "",
+        anio: null,
+        letra: resuelta.parrafos.join("\n"),
+      });
+      const total = resuelta.parrafos.length;
+      setIndice(typeof resuelta.indice === "number" && total > 0
+        ? Math.min(Math.max(resuelta.indice, 0), total - 1)
+        : 0);
+    }
   }, []);
 
   // FEAT-010/D5: carga el catálogo completo una sola vez, paginando de 100 en
