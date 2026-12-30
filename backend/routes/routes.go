@@ -10,9 +10,10 @@ import (
 // NewRouter registra las rutas HTTP del backend MVC:
 //   - GET /health (healthcheck)
 //   - GET /versiculos y GET /versiculos/{libro}/{capitulo} (versículos)
-func NewRouter(repo models.VerseRepository) http.Handler {
+//   - GET /versiculo/{libro}/{capitulo}/{versiculo} (singular, FEAT-004)
+func NewRouter(repo models.VerseRepository, books *models.BookResolver) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/health", controllers.HealthHandler)
-	mux.Handle("/", controllers.NewVerseController(repo))
+	mux.Handle("/", controllers.NewVerseController(repo, books))
 	return mux
 }
