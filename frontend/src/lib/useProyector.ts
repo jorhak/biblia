@@ -19,59 +19,20 @@ import {
   ACTUAL_KEY,
   CANAL_PROYECTOR,
   CANCION_ACTUAL_KEY,
-  MODO_PROYECTOR_KEY,
   mismaClave,
   type CancionProyector,
   type MensajeProyector,
 } from "./useVersiculo";
-
-/** Modo activo del proyector; "biblia" si el marcador no existe o es inválido. */
-function modoInicial(): "biblia" | "canciones" {
-  if (typeof window === "undefined") return "biblia";
-  try {
-    return window.localStorage.getItem(MODO_PROYECTOR_KEY) === "canciones"
-      ? "canciones"
-      : "biblia";
-  } catch {
-    return "biblia";
-  }
-}
-
-/** Estado de la proyección: modo + contenido del modo activo. */
-type Estado = {
-  modo: "biblia" | "canciones";
-  versiculo: Versiculo | null;
-  cancion: CancionProyector | null;
-};
-
-function leerVersiculo(): Versiculo | null {
-  if (typeof window === "undefined") return null;
-  try {
-    return JSON.parse(window.localStorage.getItem(ACTUAL_KEY) ?? "") as Versiculo | null;
-  } catch {
-    return null;
-  }
-}
-
-function leerCancion(): CancionProyector | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const raw = JSON.parse(window.localStorage.getItem(CANCION_ACTUAL_KEY) ?? "") as
-      | CancionProyector
-      | null;
-    if (!raw || typeof raw.id !== "number" || typeof raw.indice !== "number") return null;
-    return raw;
-  } catch {
-    return null;
-  }
-}
+import {
+  estadoInicial,
+  leerCancion,
+  leerVersiculo,
+  modoInicial,
+  type EstadoProyector,
+} from "./proyectorLectura";
 
 export function useProyector() {
-  const [estado, setEstado] = useState<Estado>({
-    modo: "biblia",
-    versiculo: null,
-    cancion: null,
-  });
+  const [estado, setEstado] = useState<EstadoProyector>(estadoInicial());
   const [conMouse, setConMouse] = useState(false);
   const estadoRef = useRef(estado);
   const canalRef = useRef<BroadcastChannel | null>(null);
