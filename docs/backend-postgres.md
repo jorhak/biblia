@@ -92,9 +92,58 @@ Content-Length: 82
 {"error":{"code":"method_not_allowed","message":"método no permitido; use GET"}}
 ```
 
+## FEAT-004 — Endpoint singular `/versiculo` + adaptador de libros (smoke real :8080)
+
+Evidencia capturada el 2026-12-30 con `curl` contra el binario construido de la rama
+`feature/FEAT-004-versiculo-singular` (puerto 8080).
+
+### 1) `GET /versiculo/{libro}/{capitulo}/{versiculo}` → `200` (variantes con/sin acentos y mayúsculas)
+
+```
+GET /versiculo/Genesis/1/1        → 200
+GET /versiculo/Génesis/1/1       → 200
+GET /versiculo/GENESIS/1/1       → 200
+```
+
+```json
+{"capitulo":1,"libro":"Génesis","texto":"En el principio creó Dios los cielos y la tierra.","versiculo":1}
+```
+
+Libros con prefijo "S." (URL-encoded): `S.%20Mateo/3/16` y `s.%20juan/3/16` → `200`,
+devolviendo el nombre canónico (`S. Mateo`, `S. Juan`).
+
+### 2) El adaptador también resuelve en `/versiculos/{libro}/{capitulo}`
+
+```
+GET /versiculos/genesis/1  → 200   (nombre canónico: Génesis)
+GET /versiculos/GENESIS/1  → 200
+```
+
+### 3) Errores → `404` envelope `{"error":{"code","message"}}`
+
+| Petición | Código | Mensaje |
+|---|---|---|
+| `/versiculo/Génesis/1/999999` | 404 | `versículo no encontrado` |
+| `/versiculo/LibroDesconocido/1/1` | 404 | `libro no encontrado` |
+| `/versiculo/Genesis/1/1/extra` (segmentos de sobra) | 404 | `ruta no encontrada; use /versiculo/{libro}/{capitulo}/{versiculo}` |
+| `/versiculo/genesis/abc/1` | 404 | `capítulo inválido; debe ser un número positivo` |
+| `/versiculo/genesis/0/1` | 404 | `capítulo inválido; debe ser un número positivo` |
+
+### 4) `POST /versiculo` → `405` con `Allow: GET`
+
+```
+HTTP/1.1 405 Method Not Allowed
+Allow: GET
+Content-Type: application/json; charset=utf-8
+```
+
+```json
+{"error":{"code":"method_not_allowed","message":"método no permitido; use GET"}}
+```
+
 ## Componentes
 
-- **Modelo**: `backend/models/pgx_verse_repo.go` — acceso a datos con `pgx` y consultas preparadas.
+- **Modelo**: `backend/models/pgx_verse_repo.go` — acceso a datos con `pgx` y consultas preparadas; `backend/models/books.go` — adaptador de nombres de libros (`NormalizeBookName` + `BookResolver`, sin dependencias externas).
 - **Controladores**: `backend/controllers/versiculo_controller.go`, `backend/controllers/health_controller.go` — validación de entrada, charset UTF-8 y errores JSON (OWASP Top 10: validación, inyección SQL vía parámetros).
 - **Rutas**: `backend/routes/routes.go` — enrutamiento y método permitido.
 - **Diagrama**: `docs/diagramas/backend-postgres.drawio`.
