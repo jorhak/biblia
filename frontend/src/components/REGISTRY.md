@@ -17,5 +17,6 @@ Consulta este catálogo **antes** de crear cualquier componente nuevo en `fronte
 
 | Hook | Ruta | Responsabilidad |
 | :--- | :--- | :--- |
-| `useVersiculo` | `frontend/src/lib/useVersiculo.ts` | Estado del visor: búsqueda, navegación ↑/↓ con salto de capítulo, historial (`localStorage`). |
+| `useVersiculo` | `frontend/src/lib/useVersiculo.ts` | Estado del visor: búsqueda, navegación ↑/↓ con salto de capítulo, historial (`localStorage`). FEAT-008: sincronización en vivo ventana↔ventana (`CANAL_PROYECTOR`, `publicarProyector`, `ACTUAL_KEY`, `mismaClave`, tipo `MensajeProyector`). |
+| `useProyector` | `frontend/src/lib/useProyector.ts` | Controlador del lienzo `/proyector` (FEAT-008): versículo mostrado, toggle de cursor (doble clic), sync en vivo por `BroadcastChannel` + respaldo `storage`, Escape cierra con opener, ↑/↓ publican `{tipo:"navegar"}`. |
 | API cliente | `frontend/src/lib/api.ts` | `fetchVersiculo`, `fetchCapitulo` contra la API Go (`NEXT_PUBLIC_API_URL`). |

@@ -1,0 +1,86 @@
+{
+  "run_id": "SF-20261230-005",
+  "feature_id": "FEAT-008",
+  "title": "Proyector en ventana emergente (no pestana) con lienzo estilo index.html/proyector.html",
+  "branch": "feature/FEAT-008-ventana-proyector",
+  "current_phase": "review",
+  "status": "approved",
+  "stopped_at": null,
+  "last_commit": "704b822",
+  "created_at": "2026-12-30T18:24:41Z",
+  "updated_at": "2026-12-30T19:01:24Z",
+  "phases": {
+    "spec": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "Orquestador descompone FEAT-008 en T1-T3 siguiendo referencias index.html/proyector.html: ventana popup (no pestana) con getScreenDetails, lienzo negro con cursor oculto, sync BroadcastChannel+storage, flechas->opener. Delegado a @implement."
+    },
+    "research": {
+      "status": "pending",
+      "attempts": 0
+    },
+    "test_first": {
+      "status": "pending",
+      "attempts": 0
+    },
+    "implement": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "@implement T1-T3: popup ventana (no pestana) con getScreenDetails, lienzo negro cursor oculto, sync BroadcastChannel+storage, flechas->opener, Escape cierra. lint OK, build OK. diff 222+/24- (4 archivos)."
+    },
+    "verify_parallel": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "Rodeo C1-C9 aplicado y verificado independientemente: hook useProyector.ts (94L) extrae logica de control de proyector/page.tsx (solo presentacion 79L) resuelve MVC FAIL; eliminado canal postMessage muerto (resuelve codigo muerto x3 auditorias); ACTUAL_KEY+MensajeProyector compartidos desde lib; naming moverAPantallaSecundaria; cleanup de canales; aria-live estado proyector; contraste #777; REGISTRY.md actualizado. lint OK, build OK, smoke main:200 proyector:200, backend:8080 200. Diff ~340L < 400/PR."
+    },
+    "review": {
+      "status": "approved",
+      "attempts": 1,
+      "note": "Review gate APPROVE: 8/8 criterios CUMPLE con evidencia; sin regresiones FEAT-006/007; prototipos raiz y backend intactos; lint/build/smoke 200/200/200; 342/400 lineas; 2 MENores no bloqueantes (tsbuildinfo gitignore -> resuelto ahora; docs manuales -> post-merge)."
+    }
+  },
+  "history": [
+    {
+      "timestamp": "2026-12-30T18:24:41Z",
+      "phase": "spec",
+      "status": "in_progress",
+      "note": "Inicio de ejecución para FEAT-008: Proyector en ventana emergente (no pestana) con lienzo estilo index.html/proyector.html",
+      "commit": "704b822"
+    },
+    {
+      "timestamp": "2026-12-30T18:24:56Z",
+      "phase": "spec",
+      "status": "passed",
+      "note": "Orquestador descompone FEAT-008 en T1-T3 siguiendo referencias index.html/proyector.html: ventana popup (no pestana) con getScreenDetails, lienzo negro con cursor oculto, sync BroadcastChannel+storage, flechas->opener. Delegado a @implement.",
+      "commit": "704b822"
+    },
+    {
+      "timestamp": "2026-12-30T18:30:17Z",
+      "phase": "implement",
+      "status": "passed",
+      "note": "@implement T1-T3: popup ventana (no pestana) con getScreenDetails, lienzo negro cursor oculto, sync BroadcastChannel+storage, flechas->opener, Escape cierra. lint OK, build OK. diff 222+/24- (4 archivos).",
+      "commit": "704b822"
+    },
+    {
+      "timestamp": "2026-12-30T18:35:28Z",
+      "phase": "verify_parallel",
+      "status": "changes_requested",
+      "note": "6 auditorias paralelas: Seguridad PASS, UX PASS, UI PASS, SystemDesign PASS-cond, MVC FAIL(1 MAYOR), Patrones CHANGES(1 MAYOR). MAYOR consolidados: (1) canal postMessage muerto proyector->opener sin consumidor x3 auditorias; (2) logica de control en Vista proyector/page.tsx rompe MVC. Bucle a implement.",
+      "commit": "704b822"
+    },
+    {
+      "timestamp": "2026-12-30T18:47:29Z",
+      "phase": "verify_parallel",
+      "status": "passed",
+      "note": "Rodeo C1-C9 aplicado y verificado independientemente: hook useProyector.ts (94L) extrae logica de control de proyector/page.tsx (solo presentacion 79L) resuelve MVC FAIL; eliminado canal postMessage muerto (resuelve codigo muerto x3 auditorias); ACTUAL_KEY+MensajeProyector compartidos desde lib; naming moverAPantallaSecundaria; cleanup de canales; aria-live estado proyector; contraste #777; REGISTRY.md actualizado. lint OK, build OK, smoke main:200 proyector:200, backend:8080 200. Diff ~340L < 400/PR.",
+      "commit": "704b822"
+    },
+    {
+      "timestamp": "2026-12-30T19:01:24Z",
+      "phase": "review",
+      "status": "approved",
+      "note": "Review gate APPROVE: 8/8 criterios CUMPLE con evidencia; sin regresiones FEAT-006/007; prototipos raiz y backend intactos; lint/build/smoke 200/200/200; 342/400 lineas; 2 MENores no bloqueantes (tsbuildinfo gitignore -> resuelto ahora; docs manuales -> post-merge).",
+      "commit": "704b822"
+    }
+  ]
+}
