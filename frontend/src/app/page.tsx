@@ -5,6 +5,8 @@
 // FEAT-008: «Abrir proyector» abre una VENTANA emergente con nombre
 // (proyectorBiblico, 1280×720), la coloca en el monitor secundario si el
 // navegador lo permite y recibe {tipo:"navegar"} por BroadcastChannel.
+// FEAT-009: el historial expira solo 6 h después de registrarse y puede
+// vaciarse con el botón «Eliminar historial» del panel lateral.
 import { useCallback, useEffect, useRef, useState } from "react";
 import HistoryPanel from "@/components/HistoryPanel";
 import VerseDisplay from "@/components/VerseDisplay";
@@ -55,7 +57,7 @@ async function moverAPantallaSecundaria(w: Window): Promise<"secundaria" | "sin-
 }
 
 export default function HomePage() {
-  const { actual, error, cargando, historial, buscar, navegar } = useVersiculo();
+  const { actual, error, cargando, historial, buscar, navegar, limpiarHistorial } = useVersiculo();
   const [errorPopup, setErrorPopup] = useState<string | null>(null);
   // FEAT-008: estado de la ventana proyector para la línea aria-live (C7).
   const [estadoProyector, setEstadoProyector] = useState<string | null>(null);
@@ -110,15 +112,16 @@ export default function HomePage() {
 
   return (
     <main style={{ display: "flex", minHeight: "100vh", fontFamily: "system-ui, sans-serif" }}>
-      <HistoryPanel items={historial} onSelect={onSelectHistorial} actual={actual} />
+      <HistoryPanel items={historial} onSelect={onSelectHistorial} actual={actual} onLimpiar={limpiarHistorial} />
       <section style={{ flex: 1, padding: "1.5rem", maxWidth: 720 }}>
         <h1 style={{ fontSize: "1.5rem" }}>Biblia RVR1960</h1>
         <p style={{ color: "#555", marginTop: 0 }}>
           Busca un versículo o usa las flechas ↑/↓ para navegar (cruza de capítulo en los
           bordes). El historial guarda solo los versículos buscados; navegar con las
-          flechas no los registra. El botón «Abrir proyector» muestra el versículo actual
-          en la ventana de proyección <code>/proyector</code> (ventana emergente,
-          sincronizada en vivo).
+          flechas no los registra. El historial se borra solo 6 horas después de
+          registrarse o con el botón «Eliminar historial» del panel izquierdo. El botón
+          «Abrir proyector» muestra el versículo actual en la ventana de proyección{" "}
+          <code>/proyector</code> (ventana emergente, sincronizada en vivo).
         </p>
         <VerseForm onBuscar={buscar} cargando={cargando} />
         <div style={{ marginTop: "1.5rem" }}>

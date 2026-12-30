@@ -9,6 +9,10 @@
     "esModuleInterop": true,
     "module": "esnext",
     "moduleResolution": "bundler",
+    // FEAT-009: scripts/test-historial.ts se ejecuta con node (type stripping),
+    // que exige extensión .ts explícita en imports relativos; válido porque
+    // noEmit es true.
+    "allowImportingTsExtensions": true,
     "resolveJsonModule": true,
     "isolatedModules": true,
     "jsx": "preserve",

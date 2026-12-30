@@ -1,0 +1,95 @@
+{
+  "run_id": "SF-20261230-006",
+  "feature_id": "FEAT-009",
+  "title": "Boton eliminar historial + expiracion a 6 horas",
+  "branch": "feature/FEAT-009-historial-6h",
+  "current_phase": "review",
+  "status": "approved",
+  "stopped_at": null,
+  "last_commit": "ae206de",
+  "created_at": "2026-12-30T19:15:25Z",
+  "updated_at": "2026-12-30T19:42:54Z",
+  "phases": {
+    "spec": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "AC: (1) boton 'Eliminar historial' visible solo con entradas>=1, con window.confirm, limpia estado+localStorage biblia:historial; (2) entradas expiran 6h despues de registradas (elapsed>=TTL se descarta), purga al cargar, al escribir y con timer 60s con pagina abierta; (3) migracion del formato antiguo Versiculo[] -> {v,ts}[] con ts=now en primera carga, sin perdida de datos; (4) max 20 entradas mas reciente primero intacto; (5) sin regresiones: busqueda, flechas, sync proyector; lint+build verdes; (6) logico puro extraido a lib/historial.ts testeable sin deps nuevas"
+    },
+    "research": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "Mapeo con citas: historial se persiste en useVersiculo.ts:8 (HIST_KEY), :37 (estado Versiculo[]), :62-65 (restaura al montar), :77-81 (escribe max 20 dedup por mismaClave); UI consume items en HistoryPanel.tsx:13-27 (panel) y page.tsx:58,113; /proyector NO lee historial (solo ACTUAL_KEY via useProyector.ts:39) -> impacto acotado a 3 archivos; node v26.15.1 permite ejecutar .ts de prueba con type stripping nativo (sin deps)"
+    },
+    "test_first": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "@test PASS: 12/12 casos de logica pura (node:assert, cero deps) incluyendo golden tests del comportamiento real (normalizarHistorial no deduplica al restaurar; entradasADedup conserva al nuevo incondicionalmente; ts=NaN descartado por purga); smoke DOM real con Chrome headless via CDP nativo (7/7: boton ausente con historial vacio, presente con entrada viva, ausente con entrada expirada 7h, re-persistencia [] tras purga); lint limpio; regresion AC5 200/200/200 + endpoint S. Juan 3:16 correcto; 3 hallazgos INFO para reviewer, 0 bloqueantes"
+    },
+    "implement": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "Implementacion FEAT-009 verificada de forma independiente por el orquestador: npm run lint sin errores; npm run build exit 0 (3 rutas estaticas /, /_not-found, /proyector); node scripts/test-historial.ts OK 6 casos (migracion formato antiguo, frontera TTL 6h exacta y 6h+1ms descartada / 5h59m viva, raw invalido -> [], orden ts desc + corte 20, dedup conserva reciente, purga determinista). Archivos: nuevo frontend/src/lib/historial.ts (67L puro), frontend/scripts/test-historial.ts (95L, solo node:assert); useVersiculo.ts estado EntradaHistorial[] con historial derivado por useMemo (API publica intacta), purga 60s, limpiarHistorial, reexport mismaClave; HistoryPanel.tsx boton 'Eliminar historial' con window.confirm visible solo con >=1 entrada; page.tsx cablea onLimpiar; tsconfig allowImportingTsExtensions (noEmit true); REGISTRY.md actualizado"
+    },
+    "verify_parallel": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "6/6 auditorias en paralelo completadas, todas APPROVE/SEGURO, 0 bloqueantes. Patrones APPROVE (3 MENOR pulido), Seguridad SEGURO (A01-A10 sin vulnerabilidades reales; localStorage validado como entrada no confiable), SystemDesign APPROVE (2 MINOR hardening futuro: safeSetItem, pureza del updater), UX APPROVE (4 MENOR pulido accesibilidad/estilo), Arquitectura MVC APPROVE (separacion Modelo/Controlador/Vista escrupulosa; API publica intacta), UI APPROVE (AC1 verificado en vivo SSR; overflow 20 entradas OK). Temas recurrentes deduplicados: (1) side-effect en updater de setState x2 auditorias (deuda aceptada, migrar a useEffect en iteracion futura), (2) escrituras localStorage sin try/catch (hardening futuro), (3) duplicacion identidad inline HistoryPanel (preexistente), (4) pulido boton destructivo/foco/aria-live/texto confirm (batch UI futuro), (5) manual-usuario.md pendiente compuerta post-merge, (6) pr_check FAIL 426>400 y test-historial.ts 178>150 - decision escalada al usuario (precedente FEAT-006: excepcion aprobada por usuario)"
+    },
+    "review": {
+      "status": "approved",
+      "attempts": 1,
+      "note": "Review gate APPROVE: 6/6 AC con evidencia ejecutable (lint 0 err, 12/12 tests, tsc exit 0, smoke :3000/:8080 200, busqueda end-to-end Juan 3:16 OK, sin deps nuevas). 0 criticos. MENOR-1: pr_check 426>400 con excepcion aprobada por usuario (ERROR #10, precedente FEAT-006). Deuda aceptada recordada. Listo para merge --no-ff a develop/qa."
+    }
+  },
+  "history": [
+    {
+      "timestamp": "2026-12-30T19:15:25Z",
+      "phase": "spec",
+      "status": "in_progress",
+      "note": "Inicio de ejecución para FEAT-009: Boton eliminar historial + expiracion a 6 horas",
+      "commit": "6c4cd78"
+    },
+    {
+      "timestamp": "2026-12-30T19:15:40Z",
+      "phase": "spec",
+      "status": "passed",
+      "note": "AC: (1) boton 'Eliminar historial' visible solo con entradas>=1, con window.confirm, limpia estado+localStorage biblia:historial; (2) entradas expiran 6h despues de registradas (elapsed>=TTL se descarta), purga al cargar, al escribir y con timer 60s con pagina abierta; (3) migracion del formato antiguo Versiculo[] -> {v,ts}[] con ts=now en primera carga, sin perdida de datos; (4) max 20 entradas mas reciente primero intacto; (5) sin regresiones: busqueda, flechas, sync proyector; lint+build verdes; (6) logico puro extraido a lib/historial.ts testeable sin deps nuevas",
+      "commit": "6c4cd78"
+    },
+    {
+      "timestamp": "2026-12-30T19:15:56Z",
+      "phase": "research",
+      "status": "passed",
+      "note": "Mapeo con citas: historial se persiste en useVersiculo.ts:8 (HIST_KEY), :37 (estado Versiculo[]), :62-65 (restaura al montar), :77-81 (escribe max 20 dedup por mismaClave); UI consume items en HistoryPanel.tsx:13-27 (panel) y page.tsx:58,113; /proyector NO lee historial (solo ACTUAL_KEY via useProyector.ts:39) -> impacto acotado a 3 archivos; node v26.15.1 permite ejecutar .ts de prueba con type stripping nativo (sin deps)",
+      "commit": "6c4cd78"
+    },
+    {
+      "timestamp": "2026-12-30T19:26:39Z",
+      "phase": "implement",
+      "status": "passed",
+      "note": "Implementacion FEAT-009 verificada de forma independiente por el orquestador: npm run lint sin errores; npm run build exit 0 (3 rutas estaticas /, /_not-found, /proyector); node scripts/test-historial.ts OK 6 casos (migracion formato antiguo, frontera TTL 6h exacta y 6h+1ms descartada / 5h59m viva, raw invalido -> [], orden ts desc + corte 20, dedup conserva reciente, purga determinista). Archivos: nuevo frontend/src/lib/historial.ts (67L puro), frontend/scripts/test-historial.ts (95L, solo node:assert); useVersiculo.ts estado EntradaHistorial[] con historial derivado por useMemo (API publica intacta), purga 60s, limpiarHistorial, reexport mismaClave; HistoryPanel.tsx boton 'Eliminar historial' con window.confirm visible solo con >=1 entrada; page.tsx cablea onLimpiar; tsconfig allowImportingTsExtensions (noEmit true); REGISTRY.md actualizado",
+      "commit": "6c4cd78"
+    },
+    {
+      "timestamp": "2026-12-30T19:29:22Z",
+      "phase": "test_first",
+      "status": "passed",
+      "note": "@test PASS: 12/12 casos de logica pura (node:assert, cero deps) incluyendo golden tests del comportamiento real (normalizarHistorial no deduplica al restaurar; entradasADedup conserva al nuevo incondicionalmente; ts=NaN descartado por purga); smoke DOM real con Chrome headless via CDP nativo (7/7: boton ausente con historial vacio, presente con entrada viva, ausente con entrada expirada 7h, re-persistencia [] tras purga); lint limpio; regresion AC5 200/200/200 + endpoint S. Juan 3:16 correcto; 3 hallazgos INFO para reviewer, 0 bloqueantes",
+      "commit": "ae206de"
+    },
+    {
+      "timestamp": "2026-12-30T19:37:59Z",
+      "phase": "verify_parallel",
+      "status": "passed",
+      "note": "6/6 auditorias en paralelo completadas, todas APPROVE/SEGURO, 0 bloqueantes. Patrones APPROVE (3 MENOR pulido), Seguridad SEGURO (A01-A10 sin vulnerabilidades reales; localStorage validado como entrada no confiable), SystemDesign APPROVE (2 MINOR hardening futuro: safeSetItem, pureza del updater), UX APPROVE (4 MENOR pulido accesibilidad/estilo), Arquitectura MVC APPROVE (separacion Modelo/Controlador/Vista escrupulosa; API publica intacta), UI APPROVE (AC1 verificado en vivo SSR; overflow 20 entradas OK). Temas recurrentes deduplicados: (1) side-effect en updater de setState x2 auditorias (deuda aceptada, migrar a useEffect en iteracion futura), (2) escrituras localStorage sin try/catch (hardening futuro), (3) duplicacion identidad inline HistoryPanel (preexistente), (4) pulido boton destructivo/foco/aria-live/texto confirm (batch UI futuro), (5) manual-usuario.md pendiente compuerta post-merge, (6) pr_check FAIL 426>400 y test-historial.ts 178>150 - decision escalada al usuario (precedente FEAT-006: excepcion aprobada por usuario)",
+      "commit": "ae206de"
+    },
+    {
+      "timestamp": "2026-12-30T19:42:54Z",
+      "phase": "review",
+      "status": "approved",
+      "note": "Review gate APPROVE: 6/6 AC con evidencia ejecutable (lint 0 err, 12/12 tests, tsc exit 0, smoke :3000/:8080 200, busqueda end-to-end Juan 3:16 OK, sin deps nuevas). 0 criticos. MENOR-1: pr_check 426>400 con excepcion aprobada por usuario (ERROR #10, precedente FEAT-006). Deuda aceptada recordada. Listo para merge --no-ff a develop/qa.",
+      "commit": "ae206de"
+    }
+  ]
+}
