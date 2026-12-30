@@ -1,6 +1,6 @@
 ---
 title: Software Factory - Trazabilidad de Ejecuciones
-updated: 2026-12-30T17:56:35Z
+updated: 2026-12-30T18:09:50Z
 tags: [software-factory, trazabilidad, gitflow]
 ---
 
@@ -8,6 +8,7 @@ tags: [software-factory, trazabilidad, gitflow]
 
 | Run ID | Feature | Rama | Fase Actual | Estado | Detenido / Falla en | Commit | Actualizado |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `SF-20261230-004` | `FEAT-007` Boton abrir /proyector + historial solo con busquedas | `feature/FEAT-007-boton-proyector-historial` | `review` | **approved** | - | `96549d4` | 2026-12-30T18:09:50Z |
 | `SF-20261230-003` | `FEAT-006` Frontend visor de versiculos: inputs, navegacion con flechas, historial y pantalla proyector | `feature/FEAT-006-frontend-versiculos` | `review` | **approved** | - | `6df044c` | 2026-12-30T17:56:35Z |
 | `SF-20261230-002` | `FEAT-005` Claridad documental: orden de arranque, curl copy-paste con salida, manual de usuario, skill docs-update | `feature/FEAT-005-docs-clarity` | `review` | **approved** | - | `5aa15db` | 2026-12-30T17:26:25Z |
 | `SF-20261230-001` | `FEAT-004` Endpoint singular /versiculo + adaptador de libros con/sin acentos | `feature/FEAT-004-versiculo-singular` | `review` | **approved** | - | `4779b00` | 2026-12-30T17:13:58Z |
