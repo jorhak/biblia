@@ -18,7 +18,7 @@ const DENY_PATTERNS = [
   { re: /\bdd\s+if=.*\bof=\/dev\//, reason: "Bloqueado: escritura directa a dispositivo de bloque." },
 ];
 
-const ALLOWED_GIT_SUBCOMMANDS = new Set(["init", "status", "add", "commit", "log", "branch", "checkout", "merge"]);
+const ALLOWED_GIT_SUBCOMMANDS = new Set(["init", "status", "add", "commit", "log", "diff", "branch", "checkout", "merge"]);
 
 function validateJson(filePath) {
   try {
