@@ -1,7 +1,8 @@
-// FEAT-010: pruebas de la lógica PURA del panel «a proyectar» (frontend/src/lib/proyectar.ts)
-// y de dividirParrafos (frontend/src/lib/canciones.ts según spec D6).
-// TEST-FIRST: los módulos aún no existen → la ejecución debe fallar con
-// MODULE_NOT_FOUND (rojo correcto). Ejecutar desde frontend/ con node v26:
+// FEAT-010: runner de las pruebas de la lógica PURA del panel «a proyectar»
+// (frontend/src/lib/proyectar.ts) y dividirParrafos (frontend/src/lib/canciones.ts
+// según spec D6). Dividido para el estándar de PR ≤150 líneas por archivo:
+// fixtures + casos 1-6 viven en test-canciones-fixtures.ts.
+// Ejecutar desde frontend/ con node v26 (type stripping):
 //   node scripts/test-canciones.ts
 // Sin dependencias externas: solo node:assert (patrón test-historial.ts / FEAT-009).
 //
@@ -11,110 +12,14 @@
 //   reciente primero), clave localStorage `biblia:canciones`.
 //   dividirParrafos(letra): split /\r?\n/, trim, descarta vacíos (D6/AC7).
 import assert from "node:assert";
-import {
-  PANT_TTL_MS,
-  PANT_MAX,
-  purgarExpiradas,
-  normalizarProyectar,
-  entradasADedup,
-} from "../src/lib/proyectar.ts";
-// Decisión documentada: la spec D6 sitúa dividirParrafos en lib/canciones.ts
-// (no en proyectar.ts); se importa de ahí para respetar el contrato de la spec.
+import { PANT_TTL_MS, purgarExpiradas, entradasADedup } from "../src/lib/proyectar.ts";
 import { dividirParrafos } from "../src/lib/canciones.ts";
+import { mkC, caso, totalCasos, casosPanel } from "./test-canciones-fixtures.ts";
+import type { CancionFixture } from "./test-canciones-fixtures.ts";
 
-type CancionFixture = {
-  id: number;
-  titulo: string;
-  cantante: string | null;
-  genero: string;
-  anio: number | null;
-  letra: string;
-};
-
-function mkC(i: number, letra = `letra ${i}`): CancionFixture {
-  return { id: i + 1, titulo: `Canción ${i}`, cantante: null, genero: "pop", anio: 2000, letra };
-}
-
-let casos = 0;
-function caso(nombre: string, fn: () => void) {
-  fn();
-  casos += 1;
-  console.log(`  ✓ ${nombre}`);
-}
-
-try {
-  // (1) Constantes de la spec: TTL 6 h y máximo 20 (D7: análogo exacto de historial).
-  caso("constantes: PANT_TTL_MS = 6h y PANT_MAX = 20", () => {
-    assert.equal(PANT_TTL_MS, 6 * 60 * 60 * 1000);
-    assert.equal(PANT_MAX, 20);
-  });
-
-  // (2) Frontera TTL (mismo criterio inclusivo que purgarExpiradas de FEAT-009):
-  //     expirada se purga al hidratar; frontera (elapsed == TTL) se purga; viva se conserva.
-  caso("TTL 6h: expirada se purga al hidratar, vigente se conserva", () => {
-    const AHORA = 10 * PANT_TTL_MS;
-    const raw = [
-      { c: mkC(1), ts: AHORA - PANT_TTL_MS - 1 }, // 6h+1ms → expirada
-      { c: mkC(2), ts: AHORA - PANT_TTL_MS }, //     6h exacta → expirada (frontera)
-      { c: mkC(3), ts: AHORA - (PANT_TTL_MS - 60_000) }, // 5h59m → viva
-    ];
-    const out = normalizarProyectar(raw, AHORA);
-    assert.equal(out.length, 1);
-    // mkC(3) → id 4 (convención del helper: id = i + 1; cf. caso 5)
-    assert.equal(out[0].c.id, 4);
-  });
-
-  // (3) Máximo 20: normalizarProyectar corta a PANT_MAX y ordena ts descendente.
-  caso("máximo 20: corta a PANT_MAX y ordena ts descendente", () => {
-    const AHORA = 1_000_000;
-    const raw = Array.from({ length: 30 }, (_, i) => ({ c: mkC(i), ts: i * 1000 }));
-    const out = normalizarProyectar(raw, AHORA);
-    assert.equal(out.length, PANT_MAX);
-    for (let i = 1; i < out.length; i += 1) assert.ok(out[i - 1].ts >= out[i].ts);
-    assert.equal(out[0].c.id, 30); // el ts mayor primero
-  });
-
-  // (4) localStorage como entrada no confiable: cualquier raw que no sea array
-  //     (JSON inválido parseado a null/string/número/objeto) devuelve [] sin lanzar.
-  caso("raw no-array (null/string/número/{}) devuelve [] sin excepción", () => {
-    for (const raw of [null, "texto", 42, {}, undefined, NaN]) {
-      assert.deepEqual(normalizarProyectar(raw, 0), []);
-    }
-  });
-
-  // (5) Array MIXTO corrupto en localStorage: conserva/migra válidos, descarta
-  //     inválidos (ts no numérico, cancion ausente/campos errados) sin excepciones.
-  //     Decisión documentada: filtrado defensivo, NO migración de formato antiguo
-  //     (no hay formato previo de `biblia:canciones` que migrar, a diferencia de historial).
-  caso("array mixto: conserva válidos, descarta corruptos sin excepción", () => {
-    const AHORA = 2_000_000;
-    const raw = [
-      null, // basura
-      "string", // basura
-      { c: null, ts: 1 }, // basura (canción inválida)
-      { c: mkC(1), ts: "no-numero" }, // basura (ts no numérico)
-      { c: { id: "x", titulo: 42 }, ts: AHORA - 1000 }, // canción mal formada
-      { c: mkC(5), ts: AHORA - 1000 }, // válida y viva
-    ];
-    const out = normalizarProyectar(raw, AHORA);
-    assert.equal(out.length, 1);
-    assert.equal(out[0].c.id, 6); // mkC(5) → id 6
-    assert.equal(out[0].ts, AHORA - 1000);
-  });
-
-  // (6) Dedup por cancion.id (D7): misma canción no se duplica; gana la nueva y
-  //     el resultado se corta a PANT_MAX.
-  caso("dedup por cancion.id: misma canción no se duplica", () => {
-    const prev = Array.from({ length: 25 }, (_, i) => ({ c: mkC(i), ts: i }));
-    const duplicadaAntigua = { c: mkC(0), ts: 0 }; // misma id, más vieja
-    const nueva = { c: mkC(0), ts: 999 };
-    const out = entradasADedup([...prev, duplicadaAntigua], nueva);
-    assert.equal(out.length, PANT_MAX);
-    assert.equal(out[0].c.id, 1); // mkC(0) → id 1
-    assert.equal(out[0].ts, 999); // gana la nueva
-    assert.equal(out.filter((e) => e.c.id === 1).length, 1);
-  });
-
+/** Casos 7-11: dedup por id (no por título), bordes de entradasADedup,
+ *  purgarExpiradas determinista y dividirParrafos (D6/AC7). */
+function casosAvanzados() {
   // (7) Decisión documentada (ambigüedad spec vs. tarea): el dedup se hace por
   //     cancion.id (D7), NO por título normalizado. Dos canciones DISTINTAS con el
   //     mismo título normalizado (ej. mismo nombre, distintos artistas) son dos
@@ -164,8 +69,12 @@ try {
     assert.deepEqual(dividirParrafos("\n\n  \n"), []); // solo blancos → [] (decisión: defensivo)
     assert.deepEqual(dividirParrafos("estrofa entera"), ["estrofa entera"]);
   });
+}
 
-  console.log(`OK ${casos} casos`);
+try {
+  casosPanel();
+  casosAvanzados();
+  console.log(`OK ${totalCasos()} casos`);
 } catch (e) {
   console.error("FALLO:", e);
   process.exit(1);
