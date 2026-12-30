@@ -13,7 +13,11 @@
 | 3 | implement (T1) | Clave duplicada `(libro,capitulo,versiculo)` en CSV: 106 claves repetidas en 10 libros (212 filas) | ✅ resuelto (seed con `DISTINCT ON`; CSV original intacto) |
 | 4 | implement (T1) | Rol `postgres` inexistente en el contenedor (PGR2000) | ✅ resuelto (usuario real `biblia`; `.env` corregido) |
 | 5 | implement (T2) | Suite T2 esperaba primera fila `Génesis 1:1`; el DB ordena `libro` alfabéticamente → `1 Corintios 1:1` | ✅ resuelto (corregida la expectativa del test, NO el repo) |
-| 6 | verify (T5, pr_check) | `pr_check.py --base develop`: PR total 1.515 líneas > 400; `versiculo_controller_test.go` 329 líneas > 150 diff / 300 total | ⚠️ abierto — pendiente decisión del usuario |
+| 6 | verify (T5, pr_check) | `pr_check.py --base develop`: PR total 1.515 líneas > 400; `versiculo_controller_test.go` 329 líneas > 150 diff / 300 total | ✅ resuelto (split en 7 PRs atómicos; FEAT-003) |
+| 7 | implement/integración | Plugin Git Flow: regex de merge coincidía con "main.go" y bloqueaba merges legítimos a develop | ✅ resuelto (regex reescrita; 7/7 casos validados) |
+| 8 | implement (FEAT-007) | Modelos de subagentes inexistentes en el servidor Ollama (`muse-glimmer:30b`) | ✅ resuelto (todos los roles → `qwen4:latest`) |
+| 9 | verify_parallel (FEAT-009) | Error de hidratación reportado por el usuario en navegador | ✅ ambiental (extensión Dark Reader; no es bug de la app) — documentado a petición del usuario |
+| 10 | verify_parallel (FEAT-009) | `pr_check.py --base develop`: PR total 426 > 400; `test-historial.ts` 178 > 150 | ⚠️ desviación con excepción aprobada por el usuario (2026-12-30; precedente FEAT-006) |
 
 ---
 
@@ -112,3 +116,17 @@
 - **Resolución (contingencia)**: el orquestador implementa directamente las tareas atómicas T1–T3 (cambio pequeño ya especificado); la compuerta se envía a `@reviewer` (qwen4:latest, disponible). Pendiente decisión del usuario: hacer `ollama pull` de los modelos faltantes o actualizar los roles en la configuración.
 - **Resolución definitiva (2026-12-30)**: el usuario confirmó que todos los roles deben usar `qwen4:latest`. Alineados los 4 puntos incorrectos: `.opencode/agents/implement.md` (muse-glimmer:30b→qwen4), `.opencode/agents/orquestador.md` y `research.md` (qwen3.8:27b→qwen4), y `opencode.json` del proyecto (modelo por defecto qwen3.8:27b→qwen4). Tabla de roles de `AGENTS.md` actualizada. Las declaraciones de modelos inexistentes en los bloques `provider.models` se conservan (inofensivas).
 - **Estado**: ✅ resuelto — todos los roles en `qwen4:latest`.
+
+## #9 — 2026-12-30 — Error de hidratación reportado por el usuario en navegador (ambiental: extensión Dark Reader)
+- **Fase**: verify_parallel — FEAT-009 (run SF-20261230-006).
+- **Error**: el usuario reportó un error de hidratación en la consola del navegador al usar la app.
+- **Evidencia**: solo reproducible en el navegador del usuario con la extensión Dark Reader activa; la app compila limpia (`npm run build` exit 0), lint sin errores y smoke :3000/:8080 → 200. Las extensiones que modifican el DOM después de la hidratación (Dark Reader inyecta estilos/atributos) son causa ambiental conocida de hydration mismatch en Next.js/React.
+- **Resolución**: sin cambio de código — no es bug de la app. Documentado a petición del usuario (2026-12-30). **Prevención**: ante futuros reportes de error de hidratación, verificar primero en ventana de incógnito sin extensiones antes de investigar código.
+- **Estado**: ✅ cerrado como ambiental (2026-12-30 ~19:41 UTC).
+
+## #10 — 2026-12-30 — Desviación de compuerta de tamaño de PR (pr_check) en FEAT-009
+- **Fase**: verify_parallel — FEAT-009 (run SF-20261230-006).
+- **Error**: `python3 .software-factory/pr_check.py --base develop` → FAIL: total del PR 426 > 400; `frontend/scripts/test-historial.ts` diff 178 > 150 por archivo.
+- **Evidencia**: desglose confirmado por el auditor de Arquitectura MVC y verificado por el orquestador: de las 426, ~74 son metadata del pipeline (`.software-factory/runs/SF-20261230-006.json` 71 + `STATUS.md` 3); código de producción puro = 352 < 400. Exceso real: 26 líneas sobre el límite total.
+- **Resolución**: el usuario aprobó la excepción el 2026-12-30 (precedente FEAT-006, ERROR #6). Registrado en HISTORY.md. El PR hacia la rama de producción continuará vía Pull Request aprobado (nunca merge directo).
+- **Estado**: ⚠️ desviación documentada con excepción aprobada por el usuario (2026-12-30).
