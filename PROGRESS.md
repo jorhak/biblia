@@ -1,6 +1,6 @@
 # PROGRESS — estado detallado
 
-> Actualizado en cada transición de fase. Última actualización: **2026-12-30** (T4 cerrado con commit `a29f60a`; T5 iniciado: suite final verde, auditorías pendientes).
+> Actualizado en cada transición de fase. Última actualización: **2026-12-30** (FEAT-010 CERRADA: run SF-20261230-007 approved, develop `83c6c11`→qa `69f03b8` pusheados; ERROR #11 cerrado).
 
 ## Run: SF-20261229-003 · FEAT-003
 | Fase | Estado | Nota |
@@ -84,3 +84,9 @@
 - **FEAT-009 review gate: APPROVE** — 6/6 AC verificados con evidencia ejecutable (lint 0 errores, 12/12 tests, tsc exit 0, smoke :3000/:8080 200, búsqueda end-to-end S. Juan 3:16 correcta, sin deps nuevas). Run SF-20261230-006 review=approved. Integración: merge --no-ff a develop y qa → compuerta docs-update-after-merge → push → cierre.
 - **FEAT-009 integración completada**: develop `731388c`, qa `2885b94`; compuerta docs post-merge aplicada (manual-usuario, arquitectura, spec FEAT-009 nueva). Pendiente de cierre: push origin develop/qa + borrado de rama feature + registro final del run.
 - **FEAT-009 CERRADA**: run SF-20261230-006 completo (review approved); develop `1312724` y qa sincronizados con contenido idéntico, pusheados a origin; rama feature eliminada; docs post-merge (manual-usuario, arquitectura, specs/FEAT-009) integrados.
+- **FEAT-010 CERRADA** ✅ — run `SF-20261230-007`, rama `feature/FEAT-010-canciones` (eliminada tras integración). Gestión de canciones backend+frontend: registro (POST /canciones, género enum cerrado {cumbia,pop,himno,alabanzas,adoracion,otros}, año opcional, letra en párrafos), listado paginado con filtro `genero`, búsqueda difusa 100 % cliente (`lib/busqueda.ts`: NFD+strip diacríticos, substring, Damerau≤1 acotado), navbar Biblia/Canciones solo en `/` y `/canciones` (AC11), panel izquierdo «a proyectar» con borrado + auto-expiración 6 h (key propia `biblia:canciones`, AC8: no se toca `biblia:historial`), proyección por párrafos al proyector (canal BroadcastChannel reutilizado, protocolo extendido retrocompatible `tipo:"cancion"`/`navegar_cancion`) y navegación ↑/↓.
+  - **Pipeline**: 14 AC; spec `bc71326`; suite roja test-first `c580d00`; backend T1–T3 `aa79e37`; frontend T4–T7 (`c91e72b`,`1183254`,`fac6763`,`b0a65b1`); bug «Limpiar» `b9e6575`; review gate APPROVE sellado `fac87d1`. Contratos verificados 18/18 y 11/11; E2E CDP PASS.
+  - **ERROR #11 (tamaño de PR 8× estándar)**: split en 12 slices atómicos aprobado por el usuario (precedente FEAT-003/ERROR #6). s1–s12 integrados (24 commits), `pr_check --base develop` PASS 0/400 en cada slice; árbol develop == feature (diff 0). Cerrado en ERROR.md.
+  - **Integración Gitflow**: feature→develop `--no-ff` (`beb22d3`); docs post-merge (`83c6c11`: arquitectura anexo MVC canciones, backend-postgres endpoints+18 capturas verbatim curl, manual-usuario sección canciones con ejemplos copiables); develop→qa `--no-ff` (`69f03b8`); push origin develop+qa; rama feature eliminada. Sin regresión Biblia: flujo FEAT-006/008/009 intacto (AC10).
+  - **Decisión AC12**: servidor autoritativo para límites de tamaño (body >64 KiB → 413); validación cliente fuera de alcance hasta existir formulario de alta (opción b del usuario).
+  - **Nota API**: la búsqueda difusa NO tiene parámetro `q` en `GET /canciones` — es función 100 % cliente; documentado en manual-usuario y backend-postgres.
