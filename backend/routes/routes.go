@@ -15,5 +15,6 @@ func NewRouter(repo models.VerseRepository, books *models.BookResolver) http.Han
 	mux := http.NewServeMux()
 	mux.HandleFunc("/health", controllers.HealthHandler)
 	mux.Handle("/", controllers.NewVerseController(repo, books))
-	return mux
+	// FEAT-006: CORS abierto de solo lectura para el frontend Next.js.
+	return withCORS(mux)
 }
