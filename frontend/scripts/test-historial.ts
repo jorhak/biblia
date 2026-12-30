@@ -88,6 +88,89 @@ try {
     assert.deepEqual(purgarExpiradas(entries, AHORA), purgarExpiradas(entries, AHORA));
   });
 
+  // (g) Array MIXTO en localStorage: formato antiguo + formato nuevo + basura
+  //     (null, undefined, string, {}, {v:null}, {v,válido,ts:"no-numero"}).
+  //     Protege: la migración no lanza excepciones con datos corruptos y
+  //     conserva/sólo lo válido (AC3 + robustez defensiva).
+  caso("array mixto: conserva/migra válidos, descarta inválidos sin excepción", () => {
+    const AHORA = 2_000_000;
+    const antiguo = { libro: "Juan", capitulo: 3, versiculo: 16, texto: "Porque..." };
+    const raw = [
+      null, // basura
+      undefined, // basura
+      "string", // basura
+      {}, // basura
+      { v: null, ts: 1 }, // basura (v inválido)
+      { v: { libro: "X", capitulo: 1, versiculo: 1 }, ts: "no-numero" }, // basura (ts no numérico)
+      antiguo, // formato ANTIGUO → migra con ts=AHORA
+      { v: mkV(5), ts: AHORA - 1000 }, // formato NUEVO vivo
+    ];
+    const out = normalizarHistorial(raw, AHORA);
+    assert.equal(out.length, 2);
+    // Orden: ts descendente → el migado (ts=AHORA) primero.
+    assert.deepEqual(out[0].v, antiguo);
+    assert.equal(out[0].ts, AHORA);
+    assert.deepEqual(out[1].v, mkV(5));
+    assert.equal(out[1].ts, AHORA - 1000);
+  });
+
+  // (h) ts EN EL FUTURO (elapsed negativo): la entrada se CONSERVA; un reloj
+  //     adelantado o ts corrupto no debe provocar pérdida errónea (AC2 borde).
+  caso("ts en el futuro se conserva (elapsed negativo no expira)", () => {
+    const AHORA = 1_000_000;
+    const raw = [{ v: mkV(1), ts: AHORA + 3_600_000 }]; // 1 h en el futuro
+    const out = normalizarHistorial(raw, AHORA);
+    assert.equal(out.length, 1);
+    assert.equal(out[0].ts, AHORA + 3_600_000);
+    assert.equal(purgarExpiradas([{ v: mkV(2), ts: AHORA + 1 }], AHORA).length, 1);
+  });
+
+  // (i) entradasADedup con prev vacío devuelve exactamente [nuevo] (AC4 borde).
+  caso("entradasADedup con prev vacío devuelve [nuevo]", () => {
+    const nuevo = { v: mkV(0), ts: 5 };
+    const out = entradasADedup([], nuevo);
+    assert.equal(out.length, 1);
+    assert.deepEqual(out[0], nuevo);
+  });
+
+  // (j) COMPORTAMIENTO REAL: entradasADedup conserva SIEMPRE al nuevo, aunque
+  //     prev tenga una entrada de la misma clave con ts MAYOR. La función NO
+  //     compara ts (a pesar del comentario «conserva el más reciente»); eso es
+  //     seguro sólo porque el único llamador (useVersiculo.aplicar) siempre
+  //     pasa ts=Date.now(). Golden test del contrato real (hallazgo INFO).
+  caso("entradasADedup conserva SIEMPRE al nuevo (no compara ts con prev)", () => {
+    const prev = [{ v: mkV(7), ts: 999_999 }]; // misma clave, ts MAYOR que nuevo
+    const nuevo = { v: mkV(7), ts: 1 };
+    const out = entradasADedup(prev, nuevo);
+    assert.equal(out.length, 1);
+    assert.equal(out[0].ts, 1); // gana el nuevo pese a ser más viejo
+  });
+
+  // (k) GOLDEN: normalizarHistorial NO deduplica por clave al restaurar — sólo
+  //     valida, purga expiradas, ordena ts desc y corta a 20. Si localStorage
+  //     contuviera duplicados de misma clave (p.ej. datos previos a FEAT-007),
+  //     se conservan todos. Fija el comportamiento actual (hallazgo INFO para
+  //     @reviewer; no rompe ningún AC: el dedup vive en el registro).
+  caso("golden: normalizarHistorial NO deduplica por clave (solo ordena+corta)", () => {
+    const AHORA = 1_000_000;
+    const raw = [
+      { v: mkV(3), ts: 5 },
+      { v: mkV(3), ts: 10 }, // misma clave que las anteriores
+      { v: mkV(3), ts: 1 },
+    ];
+    const out = normalizarHistorial(raw, AHORA);
+    assert.equal(out.length, 3); // los duplicados sobreviven a la restauración
+    assert.deepEqual(out.map((e) => e.ts), [10, 5, 1]); // orden ts descendente
+  });
+
+  // (l) OBSERVACIÓN: ts=NaN pasa la validación typeof === "number" pero la
+  //     purga lo descarta (NaN < TTL es false). Comportamiento seguro por
+  //     accidente aritmético; se fija para no romperlo en refactors.
+  caso("observación: ts=NaN pasa validación y se descarta en la purga", () => {
+    const AHORA = 1_000_000;
+    assert.deepEqual(normalizarHistorial([{ v: mkV(1), ts: NaN }], AHORA), []);
+  });
+
   console.log(`OK ${casos} casos`);
 } catch (e) {
   console.error("FALLO:", e);
