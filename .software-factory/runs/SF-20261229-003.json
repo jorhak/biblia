@@ -4,11 +4,11 @@
   "title": "Backend: Postgres + docker-compose con endpoint de versículos",
   "branch": "feature/FEAT-003-backend-postgres-versiculos",
   "current_phase": "implement",
-  "status": "in_progress",
+  "status": "passed",
   "stopped_at": null,
-  "last_commit": "bb9082f",
+  "last_commit": "f37dc7c",
   "created_at": "2026-12-29T13:48:36Z",
-  "updated_at": "2026-12-30T01:07:25Z",
+  "updated_at": "2026-12-30T03:22:17Z",
   "phases": {
     "spec": {
       "status": "passed",
@@ -26,9 +26,9 @@
       "note": "Test-first verificado por ejecucion real desde backend/: go vet ./... OK; gofmt -l . limpio; go test ./... = 7 rojos ESPERADOS contra stubs 500 (TestListadoDefaultCA4, TestListadoLimitExcedeMaximo, TestListadoLimitCero, TestListadoOffsetNegativo, TestCapituloNoEncontrado, TestMetodoNoPermitido, TestCapituloConAcento) cada uno con 'esperado X, obtenido 500 (body=no implementado)' + 1 verde (TestListadoErrorRepo). Los 8 tests de la spec (lineas 44-48) existen en backend/controllers/versiculo_controller_test.go (329 lineas). Rojos se resuelven en T3 (controller real)."
     },
     "implement": {
-      "status": "in_progress",
+      "status": "passed",
       "attempts": 2,
-      "note": "T2 CERRADO (3/3 PASS integración contra DB real); T1+T2 por commitear; en curso T3"
+      "note": "T3 COMPLETO: controller+routes+main (MVC, DI por constructor). Unit 10/10 PASS, integration 3/3 PASS, build/gofmt/vet limpios, gate go-unused-imports OK."
     },
     "verify_parallel": {
       "status": "pending",
@@ -81,6 +81,13 @@
       "status": "in_progress",
       "note": "T2 CERRADO (3/3 PASS integración contra DB real); T1+T2 por commitear; en curso T3",
       "commit": "bb9082f"
+    },
+    {
+      "timestamp": "2026-12-30T03:22:17Z",
+      "phase": "implement",
+      "status": "passed",
+      "note": "T3 COMPLETO: controller+routes+main (MVC, DI por constructor). Unit 10/10 PASS, integration 3/3 PASS, build/gofmt/vet limpios, gate go-unused-imports OK.",
+      "commit": "f37dc7c"
     }
   ]
 }
