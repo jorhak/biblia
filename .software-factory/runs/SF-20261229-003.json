@@ -3,12 +3,17 @@
   "feature_id": "FEAT-003",
   "title": "Backend: Postgres + docker-compose con endpoint de versículos",
   "branch": "feature/FEAT-003-backend-postgres-versiculos",
-  "current_phase": "implement",
-  "status": "passed",
-  "stopped_at": null,
-  "last_commit": "5a79690",
+  "current_phase": "review",
+  "status": "changes_requested",
+  "stopped_at": {
+    "phase": "review",
+    "status": "changes_requested",
+    "reason": "Reviewer CHANGES_REQUESTED 2026-12-30: #MAYOR versiculo_controller_test.go 329l viola PR gate (YA CORREGIDO: split en 4 archivos <=150l, unit 10/10 PASS); #MENOR total PR 2200/400 (resolucion: split en 3 PRs aprobado por usuario); #MENOR higiene arbol (4 untracked fuera de scope -> .gitignore); #MENOR 404 vs 400 capitulo malformado (no bloquea, CA-6 cumplida). Bucle: implement->verify->review.",
+    "timestamp": "2026-12-30T16:44:39Z"
+  },
+  "last_commit": "a29f60a",
   "created_at": "2026-12-29T13:48:36Z",
-  "updated_at": "2026-12-30T03:22:17Z",
+  "updated_at": "2026-12-30T16:44:39Z",
   "phases": {
     "spec": {
       "status": "passed",
@@ -28,15 +33,25 @@
     "implement": {
       "status": "passed",
       "attempts": 2,
-      "note": "T3 COMPLETO: controller+routes+main (MVC, DI por constructor). Unit 10/10 PASS, integration 3/3 PASS, build/gofmt/vet limpios, gate go-unused-imports OK."
+      "note": "T4 commit a29f60a: docs backend-postgres.md + drawio + anexos arquitectura/instalacion + controllers charset/405; unit 10/10, integration 3/3"
     },
     "verify_parallel": {
-      "status": "pending",
-      "attempts": 0
+      "status": "passed",
+      "attempts": 1,
+      "note": "Suite: unit 10/10, integration 3/3, DB 31104|66, health 200. Seguridad: SQL 100% parametrizado (pgx_verse_repo.go:46-50,68-72), sin secretos en codigo (.env gitignored), validacion de entrada en controller (limit 1-100, offset>=0, capitulo>=1). UI=N/A: feature solo backend (frontend fuera de scope segun spec). Arquitectura MVC estricta: models sin imports HTTP, controllers solo HTTP/orquestacion, routes DI. SystemDesign: pgxpool MaxConns=4/lifetime 1h/idle 30m, paginacion LIMIT/OFFSET, handlers stateless con request context. Patrones: Repository + constructor DI + envelope unico writeError, scanVersiculos compartido sin duplicacion.",
+      "audits": {
+        "seguridad": "PASS",
+        "ux": "PASS",
+        "ui": "N-A",
+        "arquitectura": "PASS",
+        "system_design": "PASS",
+        "patrones": "PASS"
+      }
     },
     "review": {
-      "status": "pending",
-      "attempts": 0
+      "status": "changes_requested",
+      "attempts": 1,
+      "note": "Reviewer CHANGES_REQUESTED 2026-12-30: #MAYOR versiculo_controller_test.go 329l viola PR gate (YA CORREGIDO: split en 4 archivos <=150l, unit 10/10 PASS); #MENOR total PR 2200/400 (resolucion: split en 3 PRs aprobado por usuario); #MENOR higiene arbol (4 untracked fuera de scope -> .gitignore); #MENOR 404 vs 400 capitulo malformado (no bloquea, CA-6 cumplida). Bucle: implement->verify->review."
     }
   },
   "history": [
@@ -88,6 +103,27 @@
       "status": "passed",
       "note": "T3 COMPLETO: controller+routes+main (MVC, DI por constructor). Unit 10/10 PASS, integration 3/3 PASS, build/gofmt/vet limpios, gate go-unused-imports OK.",
       "commit": "f37dc7c"
+    },
+    {
+      "timestamp": "2026-12-30T16:34:46Z",
+      "phase": "implement",
+      "status": "passed",
+      "note": "T4 commit a29f60a: docs backend-postgres.md + drawio + anexos arquitectura/instalacion + controllers charset/405; unit 10/10, integration 3/3",
+      "commit": "a29f60a"
+    },
+    {
+      "timestamp": "2026-12-30T16:35:51Z",
+      "phase": "verify_parallel",
+      "status": "passed",
+      "note": "Suite: unit 10/10, integration 3/3, DB 31104|66, health 200. Seguridad: SQL 100% parametrizado (pgx_verse_repo.go:46-50,68-72), sin secretos en codigo (.env gitignored), validacion de entrada en controller (limit 1-100, offset>=0, capitulo>=1). UI=N/A: feature solo backend (frontend fuera de scope segun spec). Arquitectura MVC estricta: models sin imports HTTP, controllers solo HTTP/orquestacion, routes DI. SystemDesign: pgxpool MaxConns=4/lifetime 1h/idle 30m, paginacion LIMIT/OFFSET, handlers stateless con request context. Patrones: Repository + constructor DI + envelope unico writeError, scanVersiculos compartido sin duplicacion.",
+      "commit": "a29f60a"
+    },
+    {
+      "timestamp": "2026-12-30T16:44:39Z",
+      "phase": "review",
+      "status": "changes_requested",
+      "note": "Reviewer CHANGES_REQUESTED 2026-12-30: #MAYOR versiculo_controller_test.go 329l viola PR gate (YA CORREGIDO: split en 4 archivos <=150l, unit 10/10 PASS); #MENOR total PR 2200/400 (resolucion: split en 3 PRs aprobado por usuario); #MENOR higiene arbol (4 untracked fuera de scope -> .gitignore); #MENOR 404 vs 400 capitulo malformado (no bloquea, CA-6 cumplida). Bucle: implement->verify->review.",
+      "commit": "a29f60a"
     }
   ]
 }

@@ -13,6 +13,7 @@
 | 3 | implement (T1) | Clave duplicada `(libro,capitulo,versiculo)` en CSV: 106 claves repetidas en 10 libros (212 filas) | ✅ resuelto (seed con `DISTINCT ON`; CSV original intacto) |
 | 4 | implement (T1) | Rol `postgres` inexistente en el contenedor (PGR2000) | ✅ resuelto (usuario real `biblia`; `.env` corregido) |
 | 5 | implement (T2) | Suite T2 esperaba primera fila `Génesis 1:1`; el DB ordena `libro` alfabéticamente → `1 Corintios 1:1` | ✅ resuelto (corregida la expectativa del test, NO el repo) |
+| 6 | verify (T5, pr_check) | `pr_check.py --base develop`: PR total 1.515 líneas > 400; `versiculo_controller_test.go` 329 líneas > 150 diff / 300 total | ⚠️ abierto — pendiente decisión del usuario |
 
 ---
 
