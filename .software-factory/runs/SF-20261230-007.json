@@ -1,0 +1,124 @@
+{
+  "run_id": "SF-20261230-007",
+  "feature_id": "FEAT-010",
+  "title": "Gestion de canciones: backend + busqueda difusa + proyeccion por parrafos",
+  "branch": "feature/FEAT-010-canciones",
+  "current_phase": "review",
+  "status": "approved",
+  "stopped_at": null,
+  "last_commit": "7886cd3",
+  "created_at": "2026-12-30T20:08:31Z",
+  "updated_at": "2026-12-30T23:44:10Z",
+  "phases": {
+    "spec": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "Spec completa en docs/specs/FEAT-010-canciones.md: schema canciones (titulo<=200, cantante NULL, genero CHECK enum 6 valores, anio NULL, letra<=20000), doble via migracion (initdb 03 + go:embed), 4 endpoints REST con envelope existente, busqueda difusa en cliente (NFD+lowercase+substring+Damerau acotado), TTL 6h patron FEAT-009 key biblia:canciones, protocolo proyector extendido retrocompatible (tipo cancion/navegar_cancion), navbar 2 secciones, 14 AC, 8 tareas T1-T8"
+    },
+    "research": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "Mapeo completo con citas archivo:linea: MVC backend Go (pgx/v5 pgxpool, NO database/sql), routes.go:14-20 punto unico de montaje (montar /canciones antes del catch-all /), envelope {data,limit,offset,total,next_offset} en versiculo_controller.go:43-54,105-111, initdb solo se ejecuta en volumen nuevo (hueco cubierto por doble via go:embed segun spec D1), sin busqueda server-side existente, frontend: historial.ts patron puro TTL 6h a replicar en proyectar.ts, useVersiculo.ts:23-25 MensajeProyector unir de 4 miembros retrocompatible, layout.tsx minimo sin navbar (crear Navbar.tsx cliente solo en / y /canciones), tests node:assert con type stripping, CI go-version 1.22 vs go.mod 1.25.0 (discrepancia registrada)"
+    },
+    "test_first": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "Suite test-first ROJO confirmado: backend/controllers/cancion_controller_test.go (327L, 16 tests/~35 casos) + cancion_fake_test.go (185L) fallan por undefined models.Cancion/CancionRepository; backend/models/pgx_cancion_repo_integration_test.go (223L, tag integration) falla por undefined CancionRepository/PgxCancionRepo; frontend/scripts/test-busqueda.ts (162L, 14 casos) y test-canciones.ts (169L, 11 casos) fallan por ERR_MODULE_NOT_FOUND. Suites existentes intactas (models/routes ok, gofmt limpio). Decisiones test: id no numerico→400, dedup por cancion.id (spec D7), palabras <4 sin tolerancia typo, dividirParrafos ''→[]"
+    },
+    "implement": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "Fix CHANGES_REQUESTED: [MAYOR] creado docs/diagramas/feat-010-canciones.drawio (T8/AC14, XML valido 73 lineas); [MENOR] enmienda AC12 en docs/specs/FEAT-010-canciones.md (validacion cliente fuera de alcance hasta formulario de alta; servidor autoritativo) — decision del usuario. Commit 7886cd3. Batteria post-fix verde: gofmt/vet/go test OK, suites 18/18+11/11+12/12."
+    },
+    "verify_parallel": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "Suite verde: go test OK, gofmt/vet limpio, tsc OK, lint OK, suites 18/18+11/11+historial 12/12, E2E limpiar PASS exit=0. Auditorias paralelas: Seguridad APPROVE (0 ALTA/MEDIA), UX APPROVE, UI APPROVE, Arquitectura MVC APPROVE, System Design APPROVE, Patrones APPROVE. Hallazgos BAJA/MEDIA como backlog no bloqueante.",
+      "audits": {
+        "seguridad": "approve",
+        "ux": "approve",
+        "ui": "approve",
+        "arquitectura": "approve",
+        "system_design": "approve",
+        "patrones": "approve"
+      }
+    },
+    "review": {
+      "status": "approved",
+      "attempts": 1,
+      "note": "Reviewer APPROVE en HEAD 7886cd3: fix [MAYOR] diagrama drawio verificado celda a celda; fix [MENOR] enmienda AC12 verificada; git show 7886cd3 solo docs; gofmt/vet/go test/suites/E2E verdes; 6 auditorias APPROVE; estandar de linhas pre-aprobado via 12 slices (ERROR #11)."
+    }
+  },
+  "history": [
+    {
+      "timestamp": "2026-12-30T20:08:31Z",
+      "phase": "spec",
+      "status": "in_progress",
+      "note": "Inicio de ejecución para FEAT-010: Gestion de canciones: backend + busqueda difusa + proyeccion por parrafos",
+      "commit": "f8d1ff2"
+    },
+    {
+      "timestamp": "2026-12-30T20:14:03Z",
+      "phase": "spec",
+      "status": "passed",
+      "note": "Spec completa en docs/specs/FEAT-010-canciones.md: schema canciones (titulo<=200, cantante NULL, genero CHECK enum 6 valores, anio NULL, letra<=20000), doble via migracion (initdb 03 + go:embed), 4 endpoints REST con envelope existente, busqueda difusa en cliente (NFD+lowercase+substring+Damerau acotado), TTL 6h patron FEAT-009 key biblia:canciones, protocolo proyector extendido retrocompatible (tipo cancion/navegar_cancion), navbar 2 secciones, 14 AC, 8 tareas T1-T8",
+      "commit": "f8d1ff2"
+    },
+    {
+      "timestamp": "2026-12-30T20:15:42Z",
+      "phase": "research",
+      "status": "passed",
+      "note": "Mapeo completo con citas archivo:linea: MVC backend Go (pgx/v5 pgxpool, NO database/sql), routes.go:14-20 punto unico de montaje (montar /canciones antes del catch-all /), envelope {data,limit,offset,total,next_offset} en versiculo_controller.go:43-54,105-111, initdb solo se ejecuta en volumen nuevo (hueco cubierto por doble via go:embed segun spec D1), sin busqueda server-side existente, frontend: historial.ts patron puro TTL 6h a replicar en proyectar.ts, useVersiculo.ts:23-25 MensajeProyector unir de 4 miembros retrocompatible, layout.tsx minimo sin navbar (crear Navbar.tsx cliente solo en / y /canciones), tests node:assert con type stripping, CI go-version 1.22 vs go.mod 1.25.0 (discrepancia registrada)",
+      "commit": "f8d1ff2"
+    },
+    {
+      "timestamp": "2026-12-30T20:39:54Z",
+      "phase": "test_first",
+      "status": "passed",
+      "note": "Suite test-first ROJO confirmado: backend/controllers/cancion_controller_test.go (327L, 16 tests/~35 casos) + cancion_fake_test.go (185L) fallan por undefined models.Cancion/CancionRepository; backend/models/pgx_cancion_repo_integration_test.go (223L, tag integration) falla por undefined CancionRepository/PgxCancionRepo; frontend/scripts/test-busqueda.ts (162L, 14 casos) y test-canciones.ts (169L, 11 casos) fallan por ERR_MODULE_NOT_FOUND. Suites existentes intactas (models/routes ok, gofmt limpio). Decisiones test: id no numerico→400, dedup por cancion.id (spec D7), palabras <4 sin tolerancia typo, dividirParrafos ''→[]",
+      "commit": "f8d1ff2"
+    },
+    {
+      "timestamp": "2026-12-30T21:10:17Z",
+      "phase": "implement",
+      "status": "in_progress",
+      "note": "Backend T1-T3 completo y commiteado (aa79e37): unit+integration verde, smoke POST/GET /canciones OK, 400 genero invalido OK. Frontend T4 (3 modulos puros) en background",
+      "commit": "aa79e37"
+    },
+    {
+      "timestamp": "2026-12-30T22:12:11Z",
+      "phase": "implement",
+      "status": "passed",
+      "note": "T1-T7 completos y commiteados (aa79e37 backend, c91e72b+1183254+fac6763+b0a65b1 frontend). tsc --noEmit OK; suites node 18/18, 11/11, 12/12; backend :8080 y dev :3000 con 200 en /, /canciones, /proyector. T7 reconcile: API FEAT-008 preservada (versiculo/conMouse/alternarCursor/Escape/storage/mismaClave/opener) + modo canciones dual.",
+      "commit": "b0a65b1"
+    },
+    {
+      "timestamp": "2026-12-30T23:23:41Z",
+      "phase": "verify_parallel",
+      "status": "passed",
+      "note": "Suite verde: go test OK, gofmt/vet limpio, tsc OK, lint OK, suites 18/18+11/11+historial 12/12, E2E limpiar PASS exit=0. Auditorias paralelas: Seguridad APPROVE (0 ALTA/MEDIA), UX APPROVE, UI APPROVE, Arquitectura MVC APPROVE, System Design APPROVE, Patrones APPROVE. Hallazgos BAJA/MEDIA como backlog no bloqueante.",
+      "commit": "1861d24"
+    },
+    {
+      "timestamp": "2026-12-30T23:39:20Z",
+      "phase": "review",
+      "status": "changes_requested",
+      "note": "CHANGES_REQUESTED: [MAYOR] falta docs/diagramas/feat-010-canciones.drawio (T8 line 103, AC14 line 88); [MENOR] validación cliente AC12 ausente (postCancion api.ts:98 sin uso; inconsistencia interna de spec). Resto: go test/vet/gofmt GREEN, lint+build GREEN, E2E PASS, pr_check per-file OK (total 3625 pre-aprobado ERROR #11).",
+      "commit": "1861d24"
+    },
+    {
+      "timestamp": "2026-12-30T23:42:59Z",
+      "phase": "implement",
+      "status": "passed",
+      "note": "Fix CHANGES_REQUESTED: [MAYOR] creado docs/diagramas/feat-010-canciones.drawio (T8/AC14, XML valido 73 lineas); [MENOR] enmienda AC12 en docs/specs/FEAT-010-canciones.md (validacion cliente fuera de alcance hasta formulario de alta; servidor autoritativo) — decision del usuario. Commit 7886cd3. Batteria post-fix verde: gofmt/vet/go test OK, suites 18/18+11/11+12/12.",
+      "commit": "7886cd3"
+    },
+    {
+      "timestamp": "2026-12-30T23:44:10Z",
+      "phase": "review",
+      "status": "approved",
+      "note": "Reviewer APPROVE en HEAD 7886cd3: fix [MAYOR] diagrama drawio verificado celda a celda; fix [MENOR] enmienda AC12 verificada; git show 7886cd3 solo docs; gofmt/vet/go test/suites/E2E verdes; 6 auditorias APPROVE; estandar de linhas pre-aprobado via 12 slices (ERROR #11).",
+      "commit": "7886cd3"
+    }
+  ]
+}
