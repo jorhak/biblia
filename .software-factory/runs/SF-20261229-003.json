@@ -4,16 +4,11 @@
   "title": "Backend: Postgres + docker-compose con endpoint de versículos",
   "branch": "feature/FEAT-003-backend-postgres-versiculos",
   "current_phase": "review",
-  "status": "changes_requested",
-  "stopped_at": {
-    "phase": "review",
-    "status": "changes_requested",
-    "reason": "Reviewer CHANGES_REQUESTED 2026-12-30: #MAYOR versiculo_controller_test.go 329l viola PR gate (YA CORREGIDO: split en 4 archivos <=150l, unit 10/10 PASS); #MENOR total PR 2200/400 (resolucion: split en 3 PRs aprobado por usuario); #MENOR higiene arbol (4 untracked fuera de scope -> .gitignore); #MENOR 404 vs 400 capitulo malformado (no bloquea, CA-6 cumplida). Bucle: implement->verify->review.",
-    "timestamp": "2026-12-30T16:44:39Z"
-  },
-  "last_commit": "a29f60a",
+  "status": "approved",
+  "stopped_at": null,
+  "last_commit": "8b03b44",
   "created_at": "2026-12-29T13:48:36Z",
-  "updated_at": "2026-12-30T16:44:39Z",
+  "updated_at": "2026-12-30T16:54:44Z",
   "phases": {
     "spec": {
       "status": "passed",
@@ -49,9 +44,9 @@
       }
     },
     "review": {
-      "status": "changes_requested",
+      "status": "approved",
       "attempts": 1,
-      "note": "Reviewer CHANGES_REQUESTED 2026-12-30: #MAYOR versiculo_controller_test.go 329l viola PR gate (YA CORREGIDO: split en 4 archivos <=150l, unit 10/10 PASS); #MENOR total PR 2200/400 (resolucion: split en 3 PRs aprobado por usuario); #MENOR higiene arbol (4 untracked fuera de scope -> .gitignore); #MENOR 404 vs 400 capitulo malformado (no bloquea, CA-6 cumplida). Bucle: implement->verify->review."
+      "note": "APPROVE re-review gate (@reviewer ses_d38211dc9ffetrlKZdbIURDmm1): CA-1..CA-11 verificadas con evidencia real; gofmt/vet limpios; unit 10/10; integration 3/3; DB 31104|66; smoke 200/404/400/405; hallazgos previos #1/#3 resueltos, #4 aceptado no bloqueante."
     }
   },
   "history": [
@@ -124,6 +119,13 @@
       "status": "changes_requested",
       "note": "Reviewer CHANGES_REQUESTED 2026-12-30: #MAYOR versiculo_controller_test.go 329l viola PR gate (YA CORREGIDO: split en 4 archivos <=150l, unit 10/10 PASS); #MENOR total PR 2200/400 (resolucion: split en 3 PRs aprobado por usuario); #MENOR higiene arbol (4 untracked fuera de scope -> .gitignore); #MENOR 404 vs 400 capitulo malformado (no bloquea, CA-6 cumplida). Bucle: implement->verify->review.",
       "commit": "a29f60a"
+    },
+    {
+      "timestamp": "2026-12-30T16:54:44Z",
+      "phase": "review",
+      "status": "approved",
+      "note": "APPROVE re-review gate (@reviewer ses_d38211dc9ffetrlKZdbIURDmm1): CA-1..CA-11 verificadas con evidencia real; gofmt/vet limpios; unit 10/10; integration 3/3; DB 31104|66; smoke 200/404/400/405; hallazgos previos #1/#3 resueltos, #4 aceptado no bloqueante.",
+      "commit": "8b03b44"
     }
   ]
 }
