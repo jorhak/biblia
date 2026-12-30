@@ -2,13 +2,19 @@
 
 // FEAT-006: estado del visor de versículos (MVC: este hook es el
 // "controlador" cliente; los componentes solo presentan).
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fetchCapitulo, fetchVersiculo, type Versiculo } from "./api";
+// FEAT-009: lógica pura del historial (TTL 6 h, dedup, corte a 20) vive en ./historial.
+import {
+  entradasADedup,
+  normalizarHistorial,
+  purgarExpiradas,
+  type EntradaHistorial,
+} from "./historial";
 
 const HIST_KEY = "biblia:historial";
 /** FEAT-008: fuente única de verdad del versículo actual (compartida con /proyector). */
 export const ACTUAL_KEY = "biblia:actual";
-const HIST_MAX = 20;
 
 /** FEAT-008: canal de sincronización en vivo ventana↔ventana con /proyector. */
 export const CANAL_PROYECTOR = "proyectorBiblico";
@@ -27,14 +33,18 @@ function leerJSON<T>(key: string, fallback: T): T {
   }
 }
 
-export const mismaClave = (a: Versiculo, b: Versiculo) =>
-  a.libro === b.libro && a.capitulo === b.capitulo && a.versiculo === b.versiculo;
+// FEAT-007: la deduplicación del historial usa mismaClave, ahora definida en
+// ./historial (FEAT-009) y reexportada aquí por compatibilidad de imports.
+export { mismaClave } from "./historial";
 
 export function useVersiculo() {
   const [actual, setActual] = useState<Versiculo | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [cargando, setCargando] = useState(false);
-  const [historial, setHistorial] = useState<Versiculo[]>([]);
+  // FEAT-009: el estado guarda entradas con marca temporal (ts); la API
+  // pública del hook no cambia: `historial` se deriva como Versiculo[].
+  const [entradas, setEntradas] = useState<EntradaHistorial[]>([]);
+  const historial = useMemo(() => entradas.map((e) => e.v), [entradas]);
   const maxVersiculoRef = useRef(0);
   // FEAT-008: canal BroadcastChannel creado perezosamente solo en cliente;
   // se cierra en el cleanup del efecto de listeners (abajo) y se
@@ -59,9 +69,27 @@ export function useVersiculo() {
   }, []);
 
   // Restaura historial y último versículo tras una recarga (AC4/AC5).
+  // FEAT-009: normaliza (migra formato antiguo, purga expiradas, ordena y
+  // corta a 20) y re-persista la forma nueva para migrar en la primera carga.
   useEffect(() => {
-    setHistorial(leerJSON<Versiculo[]>(HIST_KEY, []));
+    const norm = normalizarHistorial(leerJSON(HIST_KEY, []));
+    setEntradas(norm);
+    window.localStorage.setItem(HIST_KEY, JSON.stringify(norm));
     setActual(leerJSON<Versiculo | null>(ACTUAL_KEY, null));
+  }, []);
+
+  // FEAT-009: purga cada minuto las entradas expiradas (TTL 6 h) para que
+  // el historial «se borre solo» aunque el usuario no recargue la página.
+  useEffect(() => {
+    const id = setInterval(() => {
+      setEntradas((prev) => {
+        const next = purgarExpiradas(prev, Date.now());
+        if (next.length === prev.length) return prev;
+        window.localStorage.setItem(HIST_KEY, JSON.stringify(next));
+        return next;
+      });
+    }, 60_000);
+    return () => clearInterval(id);
   }, []);
 
   // FEAT-007: registrarHistorial controla si el versículo entra en el historial.
@@ -74,8 +102,10 @@ export function useVersiculo() {
     window.localStorage.setItem(ACTUAL_KEY, JSON.stringify(v));
     publicarProyector(v); // FEAT-008: sincronización en vivo ventana↔ventana
     if (!registrarHistorial) return;
-    setHistorial((prev) => {
-      const next = [v, ...prev.filter((h) => !mismaClave(h, v))].slice(0, HIST_MAX);
+    // FEAT-009: nueva entrada con ts actual; dedup por clave de versículo,
+    // más reciente primero y corte a 20 (lógica pura en ./historial).
+    setEntradas((prev) => {
+      const next = entradasADedup(prev, { v, ts: Date.now() });
       window.localStorage.setItem(HIST_KEY, JSON.stringify(next));
       return next;
     });
@@ -166,5 +196,11 @@ export function useVersiculo() {
     return () => window.removeEventListener("keydown", onKey);
   }, [navegar]);
 
-  return { actual, error, cargando, historial, buscar, navegar };
+  /** FEAT-009: botón «Eliminar historial» — vacía el historial por completo. */
+  const limpiarHistorial = useCallback(() => {
+    window.localStorage.removeItem(HIST_KEY);
+    setEntradas([]);
+  }, []);
+
+  return { actual, error, cargando, historial, buscar, navegar, limpiarHistorial };
 }

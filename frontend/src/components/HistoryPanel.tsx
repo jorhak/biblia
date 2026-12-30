@@ -2,15 +2,42 @@
 
 // FEAT-006: panel de historial (columna izquierda — AC4). Máximo 20
 // entradas, más reciente primero; clic navega al versículo.
+// FEAT-009: botón «Eliminar historial» (prop opcional onLimpiar), visible
+// solo cuando hay entradas; las entradas además expiran solas a las 6 h.
 import type { Versiculo } from "@/lib/api";
 
 type Props = {
   items: Versiculo[];
   onSelect: (v: Versiculo) => void;
   actual?: Versiculo | null;
+  /** FEAT-009: si se define, muestra el botón «Eliminar historial». */
+  onLimpiar?: () => void;
 };
 
-export default function HistoryPanel({ items, onSelect, actual }: Props) {
+/** FEAT-009: botón «Eliminar historial» con confirmación previa. */
+function BotonLimpiar({ onLimpiar }: { onLimpiar: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        if (typeof window !== "undefined" && !window.confirm("¿Eliminar todo el historial?")) return;
+        onLimpiar();
+      }}
+      style={{
+        display: "block",
+        width: "100%",
+        padding: "0.4rem 0.5rem",
+        marginBottom: "0.5rem",
+        cursor: "pointer",
+        fontSize: "0.85rem",
+      }}
+    >
+      🗑 Eliminar historial
+    </button>
+  );
+}
+
+export default function HistoryPanel({ items, onSelect, actual, onLimpiar }: Props) {
   return (
     <aside
       aria-label="Historial de versículos"
@@ -24,6 +51,8 @@ export default function HistoryPanel({ items, onSelect, actual }: Props) {
       }}
     >
       <h2 style={{ fontSize: "1rem", margin: "0 0 0.5rem" }}>Historial</h2>
+      {/* FEAT-009: el botón solo se muestra si hay entradas que limpiar. */}
+      {onLimpiar && items.length > 0 && <BotonLimpiar onLimpiar={onLimpiar} />}
       {items.length === 0 && <p style={{ color: "#666" }}>Aún no hay versículos.</p>}
       <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
         {items.map((v) => {
