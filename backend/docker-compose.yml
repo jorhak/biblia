@@ -1,0 +1,22 @@
+services:
+  db:
+    image: postgres:16
+    container_name: biblia_db
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-biblia}
+      POSTGRES_USER: ${POSTGRES_USER:-biblia}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-biblia}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - biblia_pgdata:/var/lib/postgresql/data
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+      - ../biblia_rvr1960.csv:/seed/biblia_rvr1960.csv:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-biblia} -d ${POSTGRES_DB:-biblia}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  biblia_pgdata:
