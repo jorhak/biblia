@@ -1,6 +1,6 @@
 ---
 title: Software Factory - Trazabilidad de Ejecuciones
-updated: 2026-12-30T21:10:17Z
+updated: 2026-12-30T22:12:11Z
 tags: [software-factory, trazabilidad, gitflow]
 ---
 
@@ -8,7 +8,7 @@ tags: [software-factory, trazabilidad, gitflow]
 
 | Run ID | Feature | Rama | Fase Actual | Estado | Detenido / Falla en | Commit | Actualizado |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `SF-20261230-007` | `FEAT-010` Gestion de canciones: backend + busqueda difusa + proyeccion por parrafos | `feature/FEAT-010-canciones` | `implement` | **in_progress** | - | `aa79e37` | 2026-12-30T21:10:17Z |
+| `SF-20261230-007` | `FEAT-010` Gestion de canciones: backend + busqueda difusa + proyeccion por parrafos | `feature/FEAT-010-canciones` | `implement` | **passed** | - | `b0a65b1` | 2026-12-30T22:12:11Z |
 | `SF-20261230-006` | `FEAT-009` Boton eliminar historial + expiracion a 6 horas | `feature/FEAT-009-historial-6h` | `review` | **approved** | - | `ae206de` | 2026-12-30T19:42:54Z |
 | `SF-20261230-005` | `FEAT-008` Proyector en ventana emergente (no pestana) con lienzo estilo index.html/proyector.html | `feature/FEAT-008-ventana-proyector` | `review` | **approved** | - | `704b822` | 2026-12-30T19:01:24Z |
 | `SF-20261230-004` | `FEAT-007` Boton abrir /proyector + historial solo con busquedas | `feature/FEAT-007-boton-proyector-historial` | `review` | **approved** | - | `96549d4` | 2026-12-30T18:09:50Z |

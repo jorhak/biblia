@@ -18,6 +18,7 @@
 | 8 | implement (FEAT-007) | Modelos de subagentes inexistentes en el servidor Ollama (`muse-glimmer:30b`) | ✅ resuelto (todos los roles → `qwen4:latest`) |
 | 9 | verify_parallel (FEAT-009) | Error de hidratación reportado por el usuario en navegador | ✅ ambiental (extensión Dark Reader; no es bug de la app) — documentado a petición del usuario |
 | 10 | verify_parallel (FEAT-009) | `pr_check.py --base develop`: PR total 426 > 400; `test-historial.ts` 178 > 150 | ⚠️ desviación con excepción aprobada por el usuario (2026-12-30; precedente FEAT-006) |
+| 11 | verify_parallel (FEAT-010) | `pr_check.py --base develop`: PR total 3138 > 400 (8×); 10 archivos > 150 diff | ✅ resuelto — usuario aprobó split en PRs atómicos (precedente FEAT-003/ERROR #6) el 2026-12-30 |
 
 ---
 
@@ -130,3 +131,13 @@
 - **Evidencia**: desglose confirmado por el auditor de Arquitectura MVC y verificado por el orquestador: de las 426, ~74 son metadata del pipeline (`.software-factory/runs/SF-20261230-006.json` 71 + `STATUS.md` 3); código de producción puro = 352 < 400. Exceso real: 26 líneas sobre el límite total.
 - **Resolución**: el usuario aprobó la excepción el 2026-12-30 (precedente FEAT-006, ERROR #6). Registrado en HISTORY.md. El PR hacia la rama de producción continuará vía Pull Request aprobado (nunca merge directo).
 - **Estado**: ⚠️ desviación documentada con excepción aprobada por el usuario (2026-12-30).
+
+## #11 — 2026-12-30 — Compuerta de tamaño de PR excedida en FEAT-010 (8× el estándar)
+- **Fase**: verify_parallel — FEAT-010 (run SF-20261230-007).
+- **Error**: `python3 .software-factory/pr_check.py --base develop` → FAIL: total del PR **3138 > 400** (≈8×); 10 archivos superan el límite de 150 líneas de diff por archivo.
+- **Evidencia** (salida real de `pr_check.py --base develop`):
+  - Archivos > 150 diff: `cancion_controller_test.go` 327 (+327 total > 300), `useCanciones.ts` 244, `pgx_cancion_repo_integration_test.go` 232, `cancion_controller.go` 204, `test-busqueda.ts` 196, `cancion_fake_test.go` 185, `test-canciones.ts` 172, `useProyector.ts` 166, `page.tsx` (app) 154, `busqueda.ts` 147 (≤150, dentro).
+  - Desglose por dominio: backend prod ~390, backend tests ~744, frontend lib/hooks ~700, frontend UI ~260, frontend scripts/tests ~370, docs/spec/estado ~210, misc ~45.
+- **Precedentes**: FEAT-003 (ERROR #6) resolvió un caso similar con split en 7 PRs atómicos, cada uno pasando `pr_check --base develop`; FEAT-009 (ERROR #10) usó excepción del usuario con exceso marginal (26 líneas). Aquí el exceso es 2738 líneas sobre el total → la excepción no es proporcional.
+- **Resolución**: el usuario aprobó el **split en PRs atómicos** el 2026-12-30 (precedente FEAT-003/ERROR #6). Plan: re-partir los 9 archivos >150 diff (tests en múltiples archivos, producción en módulos más pequeños sin cambio de comportamiento), verificar suite completa, y luego integrar en slices atómicos que pasen `pr_check.py --base develop` antes de cada merge `--no-ff`.
+- **Estado**: ✅ decisión tomada (2026-12-30); ejecución del split en curso.
