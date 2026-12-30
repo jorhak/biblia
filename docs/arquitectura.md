@@ -29,4 +29,16 @@ Flujo MVC del backend que sirve los **31.104 versículos RVR1960** (66 libros) d
 | **Bootstrap** | `backend/main.go` | DSN desde `DATABASE_URL` (fallback `postgres://biblia:biblia@localhost:5432/biblia?sslmode=disable`), puerto desde `BACKEND_PORT` (default 8080). |
 | **Infra** | `backend/docker-compose.yml`, `backend/initdb/` | Postgres 16 (`biblia_db`); initdb: `01_schema.sql` (PK compuesta `libro, capitulo, versiculo`) + `02_seed.sql` (`COPY FORMAT csv` con `DISTINCT ON` para las 106 claves duplicadas del CSV). |
 
-**Vista (frontend Next.js)**: pendiente de consumir esta API vía `NEXT_PUBLIC_API_URL` (ver [[instalacion]]); el contrato JSON está fijado en [[backend-postgres]].
+**Vista (frontend Next.js)**: consume esta API vía `NEXT_PUBLIC_API_URL` desde FEAT-006 (ver anexo siguiente); el contrato JSON está fijado en [[backend-postgres]].
+
+## Frontend Next.js (FEAT-006) — Anexo
+
+Visor de versículos MVC en Next.js 15 / React 19 (puerto 3000) que consume la API Go del anexo anterior. El backend añade CORS de solo lectura (`backend/routes/cors.go`: `Access-Control-Allow-Origin: *` en todas las respuestas; los métodos no GET siguen 405), por lo que el navegador llama directamente a `:8080` sin proxies ni rewrites.
+
+| Capa MVC | Archivo(s) | Responsabilidad |
+|---|---|---|
+| **Modelo (datos)** | `frontend/src/lib/api.ts` | Tipo `Versiculo` y funciones `fetchVersiculo` / `fetchCapitulo` contra `NEXT_PUBLIC_API_URL` (default `http://localhost:8080`); desenvuelven el envelope `{versiculos:[...]}`. |
+| **Controlador (estado)** | `frontend/src/lib/useVersiculo.ts` | Hook cliente: búsqueda, navegación ↑/↓ con salto entre capítulos (↑ en versículo 1 → último del capítulo anterior; ↓ en el último → versículo 1 del siguiente, máximo obtenido de `GET /versiculos/{libro}/{capitulo}`), historial máx 20 en `localStorage` (`biblia:historial`), estado actual en `biblia:actual`. Las flechas se ignoran mientras el foco está en un `<input>` (comportamiento nativo). |
+| **Vista** | `frontend/src/app/page.tsx` | Pantalla principal: `HistoryPanel` (izquierda) + `VerseForm` + `VerseDisplay`. |
+| **Vista** | `frontend/src/app/proyector/page.tsx` | `/proyector`: proyector/monitor externo; sincronización en vivo con la pestaña principal vía evento `storage` de `biblia:actual`. |
+| **Componentes** | `frontend/src/components/{VerseForm,HistoryPanel,VerseDisplay}.tsx` | Presentacionales, registrados en `frontend/src/components/REGISTRY.md` (skill `frontend-component-reuse`). |

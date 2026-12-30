@@ -73,9 +73,19 @@ Todas las respuestas de error usan el mismo *envelope*: `{"error":{"code":"...",
 | `/versiculo/Genesis/1/999999` | 404 | `not_found` | `versículo no encontrado` |
 | `POST /health` | 405 | `method_not_allowed` | `método no permitido; use GET` (cabecera `Allow: GET`) |
 
-## Frontend
+## Frontend (FEAT-006)
 
-`http://localhost:3000` (Next.js). Consume la API vía `NEXT_PUBLIC_API_URL` (ver `.env.example` en la raíz). Si la API no está arriba, las vistas fallan: arranca primero el backend (paso 2 de [[instalacion#Orden de arranque de servicios (no cambiar el orden)]]).
+`http://localhost:3000` (Next.js). Consume la API vía `NEXT_PUBLIC_API_URL` (ver `.env.example` en la raíz). Si la API no está arriba, las vistas fallan: arranca primero el backend (paso 2 de [[instalacion#Orden de arranque de servicios (no cambiar el orden)]]). El backend envía `Access-Control-Allow-Origin: *` (solo lectura: los métodos no GET siguen devolviendo 405), por lo que el navegador puede llamarlo directamente desde el frontend sin proxies.
+
+### Pantalla principal `/`
+
+- **Inputs**: libro, capítulo y versículo. El botón *Buscar* (o Enter) pide `GET /versiculo/{libro}/{capitulo}/{versiculo}`.
+- **Navegación con flechas**: `↑` muestra el versículo anterior y `↓` el siguiente. En los bordes hay salto entre capítulos: `↑` en el versículo 1 (con capítulo > 1) lleva al último versículo del capítulo anterior; `↓` en el último versículo lleva al versículo 1 del capítulo siguiente (el máximo se obtiene de `GET /versiculos/{libro}/{capitulo}`). Mientras escribes en un input, el navegador conserva su comportamiento nativo (las flechas no navegan).
+- **Historial** (columna izquierda): los últimos 20 versículos visitados, más reciente primero, sin duplicados consecutivos; se persiste en `localStorage` (`biblia:historial`) y sobrevive a recargas. Clic en una entrada navega a ese versículo.
+
+### Pantalla de proyección `/proyector`
+
+Segunda pantalla para proyector/monitor externo: muestra el versículo actual en grande (texto + referencia) sobre fondo oscuro. Se sincroniza **en vivo** con la pestaña principal mediante el evento `storage` de `localStorage` (`biblia:actual`): cada vez que navegas en `/`, `/proyector` se actualiza sin recargar.
 
 ## Solución de problemas comunes
 

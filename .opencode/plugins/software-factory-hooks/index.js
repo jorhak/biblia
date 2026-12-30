@@ -18,9 +18,10 @@ const DENY_PATTERNS = [
   { re: /\bdd\s+if=.*\bof=\/dev\//, reason: "Bloqueado: escritura directa a dispositivo de bloque." },
 ];
 
-// "push" añadido con confirmación explícita del usuario (FEAT-005, 2026-12-30);
-// el push directo a main sigue bloqueado por la compuerta dedicada más abajo.
-const ALLOWED_GIT_SUBCOMMANDS = new Set(["init", "status", "add", "commit", "log", "diff", "branch", "checkout", "merge", "push"]);
+// 2026-12-30 (instrucción del usuario): todos los subcomandos de git están
+// permitidos. Única excepción: push desde develop o qa hacia main (ver abajo).
+// La integración hacia main debe hacerse siempre mediante PR aprobado.
+const PUSH_TO_MAIN_BLOCKED = /\bgit\s+push\b[^\n]*\b(?:develop|qa)\s*:\s*(?:refs\/heads\/)?main\b/;
 
 function validateJson(filePath) {
   try {
@@ -90,19 +91,12 @@ export default Plugin.define({
         }
       }
 
-      const gitMatch = command.match(/\bgit\s+(\w+)/);
-      if (gitMatch && !ALLOWED_GIT_SUBCOMMANDS.has(gitMatch[1])) {
-        throw new Error(`[SoftwareFactory Git Flow] Solo se permiten subcomandos de Git seguros: ${[...ALLOWED_GIT_SUBCOMMANDS].join(", ")}.`);
-      }
-
-      // Solo se bloquea cuando el DESTINO REAL del merge es main/origin/main (fix Error #7:
-      // el regex anterior escaneaba toda la cadena y daba falso positivo con rutas como backend/main.go).
-      if (/\bgit\s+merge\s+(?:--[\w-]+(?:\s[\w.\/-]+)?\s+)*(?:origin\/)?main\b/.test(command)) {
-        throw new Error("[SoftwareFactory Git Flow] Prohibido merge directo a main. Usa PR desde release/* o hotfix/*.");
-      }
-
-      if (/\bgit\s+push\s+.*\bmain\b/.test(command) && !/\bgit\s+push\s+.*\b--delete\b/.test(command)) {
-        throw new Error("[SoftwareFactory Git Flow] Prohibido push directo a main.");
+      // Única excepción de Git (instrucción del usuario, 2026-12-30): se bloquea
+      // cualquier push cuyo origen sea develop o qa y el destino main (forms:
+      // "develop:main", "qa:refs/heads/main", etc.). El resto de subcomandos git
+      // está permitido; la compuerta destructiva (reset --hard / clean -f) se mantiene.
+      if (PUSH_TO_MAIN_BLOCKED.test(command)) {
+        throw new Error("[SoftwareFactory Git Flow] Prohibido push desde develop o qa hacia main. La integración hacia main debe hacerse mediante PR aprobado.");
       }
 
       if (/\bgit\s+reset\s+--hard/.test(command) || /\bgit\s+clean\s+-f/.test(command)) {

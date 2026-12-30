@@ -19,7 +19,7 @@ Este repositorio opera bajo la estrategia de **Software Factory** basada en la c
   - `feature/*` puede integrarse mediante `git merge --no-ff` hacia `develop` y `qa`.
   - **Prohibido** hacer `merge` directo de `develop` o `qa` hacia `main`.
   - Toda integración hacia `main` debe realizarse únicamente mediante **Pull Request** aprobado (tras pasar `@test` y `@reviewer`).
-- **Comandos Git permitidos**: `git init`, `git status`, `git add`, `git commit`, `git log -n`, `git commit --amend`, `git branch`, `git checkout`, y `git merge --no-ff feature/*` (solo hacia `develop` o `qa`). Cualquier otro comando de Git requiere confirmación explícita.
+- **Comandos Git permitidos**: **todos** los subcomandos de Git están permitidos por el plugin `software-factory-hooks` (instrucción del usuario, 2026-12-30). Única excepción bloqueada por compuerta: `push` desde `develop` o `qa` hacia `main` (forms `develop:main`, `qa:refs/heads/main`, etc.). La integración hacia `main` debe hacerse siempre mediante PR aprobado; los merges `--no-ff feature/*` siguen dirigiéndose solo a `develop` o `qa`.
 - **Estándar de Tamaño de Pull Request (anti-fatiga visual)**:
   - Máximo **400 líneas** modificadas por PR (`adiciones + eliminaciones`, excluyendo lockfiles/datos/diagramas).
   - Máximo **150 líneas** de diff por archivo y **300 líneas** totales por archivo fuente (`.go`, `.ts`, `.tsx`, `.js`, `.py`, `.sh`).
