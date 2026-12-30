@@ -60,7 +60,8 @@ try {
     ];
     const out = normalizarProyectar(raw, AHORA);
     assert.equal(out.length, 1);
-    assert.equal(out[0].c.id, 3);
+    // mkC(3) → id 4 (convención del helper: id = i + 1; cf. caso 5)
+    assert.equal(out[0].c.id, 4);
   });
 
   // (3) Máximo 20: normalizarProyectar corta a PANT_MAX y ordena ts descendente.
@@ -145,7 +146,8 @@ try {
       { c: mkC(4), ts: AHORA + 3_600_000 }, //       futura → conservada
     ];
     const out = purgarExpiradas(entries, AHORA);
-    assert.deepEqual(out.map((e) => e.c.id), [4, 3]);
+    // Conserva orden de entrada: mkC(3)→id 4 (viva), mkC(4)→id 5 (futura)
+    assert.deepEqual(out.map((e) => e.c.id), [4, 5]);
     assert.deepEqual(purgarExpiradas(entries, AHORA), purgarExpiradas(entries, AHORA));
   });
 

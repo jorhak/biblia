@@ -8,6 +8,16 @@ export type Versiculo = {
   texto: string;
 };
 
+/** FEAT-010: canción tal como la sirve el backend (envelope {data}). */
+export type Cancion = {
+  id: number;
+  titulo: string;
+  cantante: string | null;
+  genero: string;
+  anio: number | null;
+  letra: string;
+};
+
 export const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
 
 async function errorMessage(r: Response): Promise<string> {
