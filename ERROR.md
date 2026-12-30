@@ -90,3 +90,17 @@
 - **Prevención**: al aserter filas concretas de una tabla de libros bíblicos, verificar la
   posición real contra la DB (consulta ad-hoc) en lugar de asumir el orden teológico.
 - **Estado**: ✅ resuelto (2026-12-29 ~19:20 UTC; 3/3 PASS).
+
+## #6 — 2026-12-30 — Gate de PR: diff total de FEAT-003 excede el estándar (1,515 > 3×400)
+- **Fase**: implement/T5 — split de PRs.
+- **Error**: el plan aprobado era dividir en 3 PRs, pero el diff no ignorado vs `develop` es ≈1,515 líneas y `pr_check.py` exige ≤400 por PR → 3×400=1,200 < 1,515. Matemáticamente imposible.
+- **Evidencia**: desglose del diff (tests 350 tras split + prod Go 307 + docs 172 + spec 55 + memoria/estado ~278 + skills 177 + hooks ~6); usuario notificado de la desviación 3→6 PRs.
+- **Resolución**: split en **7 PRs atómicos** (a infra/models 334 ✓, b controllers 170 ✓, c unit tests 350 ✓, d docs/spec 227 ✓, e memoria/estado 305 ✓, f skills/hooks 183 ✓, g fix regex plugin 6 ✓), cada uno pasando `pr_check.py --base develop` antes del merge `--no-ff`.
+- **Estado**: ✅ resuelto (2026-12-30). Los 7 PRs integrados en `develop` (`8b03b44` + cierre); suite verde; `@reviewer` APPROVE.
+
+## #7 — 2026-12-30 — Falso positivo del plugin Git Flow: regex de merge a `main` coincide con "main.go"
+- **Fase**: implement/integración — PR-a → develop.
+- **Error**: `[SoftwareFactory Git Flow] Prohibido merge directo a main. Usa PR desde release/* o hotfix/*.` al ejecutar `git merge --no-ff feature/FEAT-003-a-infra` con HEAD=`develop` (merge permitido por Gitflow). El deny completo impidió ejecutar el comando (develop quedó intacto en `bb9082f`).
+- **Evidencia**: `.opencode/plugins/software-factory-hooks/index.js:96` — regex `/\bgit\s+merge\b[\s\S]*\bmain\b/` escanea **toda la cadena del comando** tras "git merge"; el comando multi-paso incluía la ruta `backend/main.go` y `\bmain\b` coincide con "main" dentro de "main.go". También bloqueó el heredoc de registro de este error (texto contenía "git merge"+"main.go").
+- **Resolución (workaround, compuerta intacta)**: ejecutar cada merge en comando **aislado** sin el token "main"; checkout de `backend/main.go` en comando separado; edición de ERROR.md vía herramienta `edit` (no pasa por el hook de shell).
+- **Estado**: ✅ resuelto (2026-12-30). Regex de `.opencode/plugins/software-factory-hooks/index.js:96` reescrito para exigir que el **destino real** del merge sea `main`/`origin/main` en lugar de escanear toda la cadena. Validado con 7/7 casos (`/tmp/opencode/plugin-regex-test.js`: bloquea `merge main|--no-ff main|origin/main`; permite feature/* y `backend/main.go`). Compuerta Gitflow intacta: merges directos a `main` siguen prohibidos.

@@ -57,3 +57,27 @@ func get(handler http.Handler, target string) *httptest.ResponseRecorder {
 	handler.ServeHTTP(rec, req)
 	return rec
 }
+
+// post realiza una petición POST al handler (casos 405).
+func post(handler http.Handler, target string) *httptest.ResponseRecorder {
+	req := httptest.NewRequest(http.MethodPost, target, nil)
+	rec := httptest.NewRecorder()
+	handler.ServeHTTP(rec, req)
+	return rec
+}
+
+// decodeJSON decodifica el cuerpo de la respuesta en got.
+func decodeJSON(t *testing.T, rec *httptest.ResponseRecorder, got any) error {
+	t.Helper()
+	if err := json.NewDecoder(rec.Body).Decode(got); err != nil {
+		return err
+	}
+	return nil
+}
+
+// newTestController devuelve el controlador de versículos con el adaptador
+// de libros construido sobre el dataset del fake (FEAT-004).
+func newTestController() http.Handler {
+	repo := newFakeRepo()
+	return NewVerseController(repo, newFakeResolver(repo))
+}

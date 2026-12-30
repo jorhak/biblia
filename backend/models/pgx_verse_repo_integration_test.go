@@ -135,3 +135,84 @@ func TestPgxVerseRepo_FindByChapter(t *testing.T) {
 		}
 	})
 }
+
+// FEAT-004: FindVerse devuelve el versículo exacto identificado por
+// (libro, capitulo, versiculo); nil, nil si no existe, sin error.
+func TestPgxVerseRepo_FindVerse(t *testing.T) {
+	repo, ctx := testRepo(t)
+
+	t.Run("Génesis 1:1 existe", func(t *testing.T) {
+		v, err := repo.FindVerse(ctx, "Génesis", 1, 1)
+		if err != nil {
+			t.Fatalf("FindVerse(Génesis,1,1): %v", err)
+		}
+		if v == nil {
+			t.Fatal("FindVerse(Génesis,1,1) = nil, quiero el versículo")
+		}
+		if v.Libro != "Génesis" || v.Capitulo != 1 || v.Versiculo != 1 {
+			t.Fatalf("coordenadas inesperadas: %+v", *v)
+		}
+		if v.Texto != "En el principio creó Dios los cielos y la tierra." {
+			t.Fatalf("texto inesperado: %q", v.Texto)
+		}
+	})
+
+	t.Run("S. Juan 3:16 existe", func(t *testing.T) {
+		v, err := repo.FindVerse(ctx, "S. Juan", 3, 16)
+		if err != nil {
+			t.Fatalf("FindVerse(S. Juan,3,16): %v", err)
+		}
+		if v == nil {
+			t.Fatal("FindVerse(S. Juan,3,16) = nil, quiero el versículo")
+		}
+		if v.Versiculo != 16 || v.Texto == "" {
+			t.Fatalf("versículo inesperado: %+v", *v)
+		}
+	})
+
+	t.Run("versículo inexistente devuelve nil sin error", func(t *testing.T) {
+		v, err := repo.FindVerse(ctx, "Génesis", 1, 999999)
+		if err != nil {
+			t.Fatalf("FindVerse(Génesis,1,999999): %v", err)
+		}
+		if v != nil {
+			t.Fatalf("esperado nil, obtenido %+v", *v)
+		}
+	})
+
+	t.Run("libro inexistente devuelve nil sin error", func(t *testing.T) {
+		v, err := repo.FindVerse(ctx, "Juan", 3, 16)
+		if err != nil {
+			t.Fatalf("FindVerse(Juan,3,16): %v", err)
+		}
+		if v != nil {
+			t.Fatalf("esperado nil, obtenido %+v", *v)
+		}
+	})
+}
+
+// FEAT-004: DistinctBooks devuelve los 66 nombres de libro distintos, sin
+// duplicados e incluyendo los nombres con prefijo "S." y acentuados.
+func TestPgxVerseRepo_DistinctBooks(t *testing.T) {
+	repo, ctx := testRepo(t)
+
+	names, err := repo.DistinctBooks(ctx)
+	if err != nil {
+		t.Fatalf("DistinctBooks: %v", err)
+	}
+	if len(names) != 66 {
+		t.Fatalf("DistinctBooks = %d nombres, quiero 66", len(names))
+	}
+	seen := map[string]bool{}
+	for _, name := range names {
+		if seen[name] {
+			t.Fatalf("nombre duplicado en DistinctBooks: %q", name)
+		}
+		seen[name] = true
+	}
+	for _, want := range []string{"Génesis", "Éxodo", "Números", "S. Mateo", "Apocalipsis"} {
+		if !seen[want] {
+			t.Errorf("falta el nombre canónico %q en DistinctBooks", want)
+		}
+	}
+}

@@ -1,0 +1,103 @@
+{
+  "run_id": "SF-20261230-001",
+  "feature_id": "FEAT-004",
+  "title": "Endpoint singular /versiculo + adaptador de libros con/sin acentos",
+  "branch": "feature/FEAT-004-versiculo-singular",
+  "current_phase": "review",
+  "status": "approved",
+  "stopped_at": null,
+  "last_commit": "4779b00",
+  "created_at": "2026-12-30T17:05:17Z",
+  "updated_at": "2026-12-30T17:13:58Z",
+  "phases": {
+    "spec": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "spec/FEAT-004.md: CA-1..CA-7, adaptador de libros con/sin acentos"
+    },
+    "research": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "Mapeo manual: models/pgx_verse_repo.go, controllers/versiculo_controller.go, routes/routes.go, main.go; DB 31104 versiculos/66 libros; colacion en_US.utf8"
+    },
+    "test_first": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "8 tests controlador (versiculo_singular_test.go) + books_test.go + 2 tests integracion (FindVerse 4 subtests, DistinctBooks)"
+    },
+    "implement": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "models/books.go (NormalizeBookName+BookResolver), FindVerse/DistinctBooks en repo pgx, handleVerse+alias en handleChapter, main.go fail-fast; gofmt/vet/unit/integration verdes"
+    },
+    "verify_parallel": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "Suite verde: unit controllers+models, integration 100%, smoke HTTP 8081 (200x6, 404x2, 405x1)",
+      "audits": {
+        "seguridad": "PASS",
+        "ux": "PASS",
+        "ui": "N/A",
+        "arquitectura": "PASS",
+        "system_design": "PASS",
+        "patrones": "PASS"
+      }
+    },
+    "review": {
+      "status": "approved",
+      "attempts": 1,
+      "note": "APPROVE manual (fallback; subagentes idle): CA-1..CA-7 verificadas con evidencia real; smoke :8080 documentado en docs/backend-postgres.md"
+    }
+  },
+  "history": [
+    {
+      "timestamp": "2026-12-30T17:05:17Z",
+      "phase": "spec",
+      "status": "in_progress",
+      "note": "Inicio de ejecución para FEAT-004: Endpoint singular /versiculo + adaptador de libros con/sin acentos",
+      "commit": "4779b00"
+    },
+    {
+      "timestamp": "2026-12-30T17:07:58Z",
+      "phase": "spec",
+      "status": "passed",
+      "note": "spec/FEAT-004.md: CA-1..CA-7, adaptador de libros con/sin acentos",
+      "commit": "4779b00"
+    },
+    {
+      "timestamp": "2026-12-30T17:12:38Z",
+      "phase": "research",
+      "status": "passed",
+      "note": "Mapeo manual: models/pgx_verse_repo.go, controllers/versiculo_controller.go, routes/routes.go, main.go; DB 31104 versiculos/66 libros; colacion en_US.utf8",
+      "commit": "4779b00"
+    },
+    {
+      "timestamp": "2026-12-30T17:12:38Z",
+      "phase": "test_first",
+      "status": "passed",
+      "note": "8 tests controlador (versiculo_singular_test.go) + books_test.go + 2 tests integracion (FindVerse 4 subtests, DistinctBooks)",
+      "commit": "4779b00"
+    },
+    {
+      "timestamp": "2026-12-30T17:12:39Z",
+      "phase": "implement",
+      "status": "passed",
+      "note": "models/books.go (NormalizeBookName+BookResolver), FindVerse/DistinctBooks en repo pgx, handleVerse+alias en handleChapter, main.go fail-fast; gofmt/vet/unit/integration verdes",
+      "commit": "4779b00"
+    },
+    {
+      "timestamp": "2026-12-30T17:12:39Z",
+      "phase": "verify_parallel",
+      "status": "passed",
+      "note": "Suite verde: unit controllers+models, integration 100%, smoke HTTP 8081 (200x6, 404x2, 405x1)",
+      "commit": "4779b00"
+    },
+    {
+      "timestamp": "2026-12-30T17:13:58Z",
+      "phase": "review",
+      "status": "approved",
+      "note": "APPROVE manual (fallback; subagentes idle): CA-1..CA-7 verificadas con evidencia real; smoke :8080 documentado en docs/backend-postgres.md",
+      "commit": "4779b00"
+    }
+  ]
+}

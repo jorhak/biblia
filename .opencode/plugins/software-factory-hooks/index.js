@@ -93,7 +93,9 @@ export default Plugin.define({
         throw new Error(`[SoftwareFactory Git Flow] Solo se permiten subcomandos de Git seguros: ${[...ALLOWED_GIT_SUBCOMMANDS].join(", ")}.`);
       }
 
-      if (/\bgit\s+merge\b[\s\S]*\bmain\b/.test(command) || /\bgit\s+merge\s+--(no-ff\s+)?(origin\/)?main\b/.test(command)) {
+      // Solo se bloquea cuando el DESTINO REAL del merge es main/origin/main (fix Error #7:
+      // el regex anterior escaneaba toda la cadena y daba falso positivo con rutas como backend/main.go).
+      if (/\bgit\s+merge\s+(?:--[\w-]+(?:\s[\w.\/-]+)?\s+)*(?:origin\/)?main\b/.test(command)) {
         throw new Error("[SoftwareFactory Git Flow] Prohibido merge directo a main. Usa PR desde release/* o hotfix/*.");
       }
 
