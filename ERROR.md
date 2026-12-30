@@ -95,8 +95,8 @@
 - **Fase**: implement/T5 — split de PRs.
 - **Error**: el plan aprobado era dividir en 3 PRs, pero el diff no ignorado vs `develop` es ≈1,515 líneas y `pr_check.py` exige ≤400 por PR → 3×400=1,200 < 1,515. Matemáticamente imposible.
 - **Evidencia**: desglose del diff (tests 350 tras split + prod Go 307 + docs 172 + spec 55 + memoria/estado ~278 + skills 177 + hooks ~6); usuario notificado de la desviación 3→6 PRs.
-- **Resolución**: split en **6 PRs atómicos** (a infra/models 334 ✓, b controllers 170 ✓, c unit tests 350 ✓, d docs/spec 227 ✓, e memoria/estado, f skills/hooks), cada uno pasando `pr_check.py --base develop` antes del merge `--no-ff`.
-- **Estado**: 🔄 en resolución — se cerrará al integrar a–f.
+- **Resolución**: split en **7 PRs atómicos** (a infra/models 334 ✓, b controllers 170 ✓, c unit tests 350 ✓, d docs/spec 227 ✓, e memoria/estado 305 ✓, f skills/hooks 183 ✓, g fix regex plugin 6 ✓), cada uno pasando `pr_check.py --base develop` antes del merge `--no-ff`.
+- **Estado**: ✅ resuelto (2026-12-30). Los 7 PRs integrados en `develop` (`8b03b44` + cierre); suite verde; `@reviewer` APPROVE.
 
 ## #7 — 2026-12-30 — Falso positivo del plugin Git Flow: regex de merge a `main` coincide con "main.go"
 - **Fase**: implement/integración — PR-a → develop.

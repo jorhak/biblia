@@ -19,7 +19,7 @@
 | T2 | pgx/v5 v5.7.2 + `models/pgx_verse_repo.go` (en disco) + `pgx_verse_repo_integration_test.go` | ✅ **passed** — 3/3 PASS contra DB real (go1.26.5); skip limpio sin tag; gofmt/vet OK (2026-12-29 ~19:20 UTC) |
 | T3 | Controller real (400/404/405, envelope) + DI | ✅ **passed** — commit `5a79690` (+trace `5bc0540`); unit 10/10 PASS, integration 3/3 PASS contra `biblia_db`; gofmt/vet/build OK; gate `go-unused-imports` OK (2026-12-30) |
 | T4 | Docs con curl+JSON real + diagrama `.drawio` | ✅ **passed** — commit `a29f60a`: `docs/backend-postgres.md` (capturas verbatim 5/5), anexos arquitectura/instalación, `backend-postgres.drawio` (XML válido); 9 archivos, +269/−13 |
-| T5 | Suite final + tests de integración (tag `integration`) | 🔄 en curso — suite verde (integration 3/3, unit 10/10); pendientes: 6 auditorías paralelas + `@reviewer` |
+| T5 | Suite final + tests de integración (tag `integration`) | ✅ CERRADO — suite verde (unit 10/10, integration 3/3); 6 auditorías PASS; `@reviewer` **APPROVE**; 7 PRs (a–g) integrados en `develop` |
 
 ## Entorno (verificado 2026-12-29)
 - Docker 20.10.24, Docker Compose v5.8.1 — OK.
@@ -40,5 +40,12 @@
 - **PR-b** controllers MVC + routes + health: **170/400 PASS** → merge `8e7fb7e`.
 - **PR-c** unit tests controllers (4 archivos ≤150 l.): **350/400 PASS** → merge `5579d31`.
 - **PR-d** docs + spec + drawio: **227/400 PASS** → merge `aae1a6b`.
-- **PR-e** memoria + estado + .gitignore: en curso. **PR-f** skills + hooks: pendiente.
+- **PR-e** memoria + estado + .gitignore: **305/400 PASS** → merge `e9842d9`. **PR-f** skills + hooks: **183/400 PASS** → merge `c72cd18`. **PR-g** fix regex plugin (Error #7 cerrado, 7/7 casos validados): **6/400 PASS** → merge `8b03b44`.
+- **ERROR.md #7 cerrado** (regex del plugin reescrito: solo bloquea destino real `main`/`origin/main`). Suite de `develop` 100% verde: gofmt, vet, unit 10/10, integration 3/3 (`-count=1`), DB `31104|66`, health 200.
+- **En curso**: re-review gate con `@reviewer` NUEVO (`ses_d38211dc9ffetrlKZdbIURDmm1`) → hasta `APPROVE` → cerrar #6 → merge feature `--no-ff` a `develop` y `qa`.
+
+## Annex 2026-12-30 (CIERRE FEAT-003)
+- **Review gate: APPROVE** (`@reviewer` nuevo `ses_d38211dc9ffetrlKZdbIURDmm1`): CA-1..CA-11 verificadas con evidencia real (curl 200/400/404/405, unit 10/10, integration 3/3, DB 31104|66, gofmt/vet limpios). `trace.py review = approved`.
+- **ERROR.md #6 cerrado** (7 PRs a–g con `pr_check.py` PASS: 334/170/350/227/305/183/6). #7 cerrado vía PR-g.
+- **Pendiente final**: merge `--no-ff` de `feature/FEAT-003-backend-postgres-versiculos` a `develop` y `qa` (linaje Gitflow).
 - **ERROR.md #7** registrado (falso positivo plugin: regex `\bmain\b` vs ruta `backend/main.go`); workaround: merges en comandos aislados. #6 en resolución hasta integrar a–f.
