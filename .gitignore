@@ -21,3 +21,9 @@ __pycache__/
 
 # Obsidian estado local
 .obsidian/workspace*.json
+
+# Fuera del alcance de FEAT-003 (assets de despliegue; se versionarán en la feature de deploy)
+/Dockerfile
+/nginx.conf
+/.dockerignore
+/juan-3-16.png
