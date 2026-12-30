@@ -19,12 +19,28 @@ export const ACTUAL_KEY = "biblia:actual";
 /** FEAT-008: canal de sincronización en vivo ventana↔ventana con /proyector. */
 export const CANAL_PROYECTOR = "proyectorBiblico";
 
-/** FEAT-008: protocolo de mensajes del canal (tipo discriminado compartido). */
+/** FEAT-010 (D6/D8): canción YA resuelta para proyectar — párrafos divididos
+ *  en cliente y el índice del párrafo actual. El receptor (/proyector) no
+ *  vuelve a dividir la letra. */
+export type CancionProyector = {
+  id: number;
+  titulo: string;
+  parrafos: string[];
+  indice: number;
+};
+
+/** FEAT-008: protocolo de mensajes del canal (tipo discriminado compartido).
+ *  FEAT-010 amplía la unión retrócompatiblemente: los dos miembros originales
+ *  no cambian; los nuevos (`cancion`, `navegar_cancion`) los ignora todo
+ *  consumidor que solo los filtre por `tipo` (AC10: no regresión). */
 export type MensajeProyector =
   | { tipo: "mostrar"; versiculo: Versiculo }
-  | { tipo: "navegar"; direccion: -1 | 1 };
+  | { tipo: "navegar"; direccion: -1 | 1 }
+  | { tipo: "cancion"; cancion: CancionProyector }
+  | { tipo: "navegar_cancion"; direccion: -1 | 1 };
 
-function leerJSON<T>(key: string, fallback: T): T {
+/** FEAT-010: exportado para reutilización sin duplicar (lo usa useCanciones). */
+export function leerJSON<T>(key: string, fallback: T): T {
   if (typeof window === "undefined") return fallback;
   try {
     return JSON.parse(window.localStorage.getItem(key) ?? "") as T;

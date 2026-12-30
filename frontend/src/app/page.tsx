@@ -7,54 +7,16 @@
 // navegador lo permite y recibe {tipo:"navegar"} por BroadcastChannel.
 // FEAT-009: el historial expira solo 6 h después de registrarse y puede
 // vaciarse con el botón «Eliminar historial» del panel lateral.
+// FEAT-010: la lógica de apertura del proyector se extrajo a
+// lib/abrirProyector.ts (reutilizable desde /canciones); esta página solo
+// la consume — sin cambio de comportamiento observable.
 import { useCallback, useEffect, useRef, useState } from "react";
 import HistoryPanel from "@/components/HistoryPanel";
 import VerseDisplay from "@/components/VerseDisplay";
 import VerseForm from "@/components/VerseForm";
+import { abrirProyector as abrirVentanaProyector } from "@/lib/abrirProyector";
 import type { Versiculo } from "@/lib/api";
 import { CANAL_PROYECTOR, type MensajeProyector, useVersiculo } from "@/lib/useVersiculo";
-
-// FEAT-008: Window Multi-Screen API (getScreenDetails) es experimental y no
-// está en los tipos de lib.dom de TypeScript; se tipa con un tipo mínimo
-// explícito (mejor que @ts-ignore) para no usar `any` sin justificar.
-type ScreenDetailsWindow = Window & {
-  getScreenDetails?: () => Promise<{
-    screens: Array<{
-      isPrimary: boolean;
-      availLeft: number;
-      availTop: number;
-      availWidth: number;
-      availHeight: number;
-    }>;
-  }>;
-};
-
-/** FEAT-008: mueve/escala la ventana del proyector al monitor secundario.
- *  Devuelve "secundaria" si se localizó un monitor no primario,
- *  "sin-secundaria" si la Multi-Screen API no encuentra ninguno, o
- *  "sin-api" si el navegador no la expone (o denegó el permiso). El
- *  posicionamiento en sí puede seguir bloqueado por el navegador. */
-async function moverAPantallaSecundaria(w: Window): Promise<"secundaria" | "sin-secundaria" | "sin-api"> {
-  const win = window as ScreenDetailsWindow;
-  if (typeof win.getScreenDetails !== "function") return "sin-api";
-  try {
-    const detalles = await win.getScreenDetails();
-    const secundaria = detalles.screens.find((pantalla) => !pantalla.isPrimary);
-    if (secundaria && !w.closed) {
-      try {
-        w.moveTo(secundaria.availLeft, secundaria.availTop);
-        w.resizeTo(secundaria.availWidth, secundaria.availHeight);
-      } catch {
-        /* El navegador puede bloquear el posicionamiento; se queda donde lo colocó. */
-      }
-      return "secundaria";
-    }
-  } catch {
-    /* Permiso de multi-pantalla denegado; fallback silencioso. */
-    return "sin-api";
-  }
-  return "sin-secundaria";
-}
 
 export default function HomePage() {
   const { actual, error, cargando, historial, buscar, navegar, limpiarHistorial } = useVersiculo();
@@ -67,19 +29,16 @@ export default function HomePage() {
   // FEAT-008: window.open debe ejecutarse de forma síncrona dentro del gesto
   // de clic para que el navegador no bloquee la ventana emergente; el
   // posicionamiento en el monitor secundario ocurre después (puede fallar).
+  // FEAT-010: la apertura y el posicionamiento viven en lib/abrirProyector;
+  // aquí solo se traducen los estados a mensajes aria-live (C7).
   const abrirProyector = useCallback(async () => {
-    const w = window.open(
-      "/proyector",
-      "proyectorBiblico",
-      "popup=yes,width=1280,height=720",
-    );
-    if (!w) {
+    const destino = await abrirVentanaProyector();
+    if (destino === "bloqueada") {
       setErrorPopup("El navegador bloqueó la ventana emergente; permítela para este sitio.");
       setEstadoProyector(null);
       return;
     }
     setErrorPopup(null);
-    const destino = await moverAPantallaSecundaria(w);
     if (destino === "secundaria") {
       setEstadoProyector("Proyector abierto en la segunda pantalla.");
     } else if (destino === "sin-secundaria") {
