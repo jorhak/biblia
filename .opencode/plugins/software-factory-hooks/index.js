@@ -18,7 +18,9 @@ const DENY_PATTERNS = [
   { re: /\bdd\s+if=.*\bof=\/dev\//, reason: "Bloqueado: escritura directa a dispositivo de bloque." },
 ];
 
-const ALLOWED_GIT_SUBCOMMANDS = new Set(["init", "status", "add", "commit", "log", "diff", "branch", "checkout", "merge"]);
+// "push" añadido con confirmación explícita del usuario (FEAT-005, 2026-12-30);
+// el push directo a main sigue bloqueado por la compuerta dedicada más abajo.
+const ALLOWED_GIT_SUBCOMMANDS = new Set(["init", "status", "add", "commit", "log", "diff", "branch", "checkout", "merge", "push"]);
 
 function validateJson(filePath) {
   try {
