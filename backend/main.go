@@ -35,8 +35,19 @@ func main() {
 	}
 	books := models.NewBookResolver(bookNames)
 
+	// FEAT-010: aplica el DDL embebido e idempotente de `canciones` (doble vía
+	// initdb + embed; cubre volúmenes ya inicializados). Fail-fast como el resto.
+	if err := applyCancionesSchema(context.Background(), dsn); err != nil {
+		log.Fatalf("error aplicando el esquema de canciones: %v", err)
+	}
+	cancionRepo, err := models.NewPgxCancionRepoFromDSN(context.Background(), dsn)
+	if err != nil {
+		log.Fatalf("error inicializando el repositorio de canciones: %v", err)
+	}
+	defer cancionRepo.Close()
+
 	log.Printf("biblia-backend escuchando en :%s (%d libros)", port, len(bookNames))
-	if err := http.ListenAndServe(":"+port, routes.NewRouter(repo, books)); err != nil {
+	if err := http.ListenAndServe(":"+port, routes.NewRouter(repo, books, cancionRepo)); err != nil {
 		log.Fatal(err)
 	}
 }

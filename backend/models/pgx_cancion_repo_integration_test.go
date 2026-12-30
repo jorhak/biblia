@@ -139,6 +139,15 @@ func TestPgxCancionRepo_CreateGetByID(t *testing.T) {
 func TestPgxCancionRepo_ListPaginado(t *testing.T) {
 	repo, ctx := testCancionRepo(t)
 
+	// Fixtures propios: el test debe ser autónomo y no depender de residuos de
+	// otros tests sobre la misma tabla real (idempotente entre ejecuciones).
+	fixtures := []string{"fixture-pagina-1", "fixture-pagina-2", "fixture-pagina-3"}
+	for i, titulo := range fixtures {
+		if _, err := repo.Create(ctx, Cancion{Titulo: titulo, Genero: "otros", Letra: "fixture"}); err != nil {
+			t.Fatalf("Create fixture %d: %v", i+1, err)
+		}
+	}
+
 	rows, err := repo.List(ctx, "", 3, 0)
 	if err != nil {
 		t.Fatalf("List(genero='',3,0): %v", err)
@@ -182,7 +191,7 @@ func TestPgxCancionRepo_ListPaginado(t *testing.T) {
 		}
 	}
 	// Offset fuera de rango: 0 filas, sin error.
-	tail, err := repo.List(ctx, "", 20, total+1000)
+	tail, err := repo.List(ctx, "", 20, int(total+1000))
 	if err != nil {
 		t.Fatalf("List(offset grande): %v", err)
 	}

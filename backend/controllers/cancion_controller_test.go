@@ -30,7 +30,7 @@ func TestCancionesListadoDefault(t *testing.T) {
 	for _, c := range got.Data {
 		titulos = append(titulos, c.Titulo)
 	}
-	esperados := []string{"Amén", "Amén", "Cumbia vieja", "Corazón", "Doxología"}
+	esperados := []string{"Amén", "Amén", "Corazón", "Cumbia vieja", "Doxología"}
 	for i := range esperados {
 		if i >= len(titulos) || titulos[i] != esperados[i] {
 			t.Fatalf("orden incorrecto: obtenido %v, esperado %v", titulos, esperados)
@@ -53,7 +53,7 @@ func TestCancionesListadoPaginacion(t *testing.T) {
 	if len(got.Data) != 2 {
 		t.Fatalf("esperado data len 2, obtenido %d", len(got.Data))
 	}
-	if got.Data[0].Titulo != "Cumbia vieja" || got.Data[1].Titulo != "Corazón" {
+	if got.Data[0].Titulo != "Corazón" || got.Data[1].Titulo != "Cumbia vieja" {
 		t.Errorf("pagina inesperada: %q, %q", got.Data[0].Titulo, got.Data[1].Titulo)
 	}
 	if got.NextOffset != 4 {
