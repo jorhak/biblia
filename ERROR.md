@@ -110,4 +110,5 @@
 - **Error**: `model 'muse-glimmer:30b' not found` al lanzar el subagente `implement`.
 - **Evidencia**: `curl http://127.0.0.1:11435/api/tags` → solo existe `qwen4:latest`. `~/.config/opencode/opencode.json` declara `muse-glimmer:30b` (implement) y `qwen3.8:27b` (research/test/architect), ausentes en el servidor.
 - **Resolución (contingencia)**: el orquestador implementa directamente las tareas atómicas T1–T3 (cambio pequeño ya especificado); la compuerta se envía a `@reviewer` (qwen4:latest, disponible). Pendiente decisión del usuario: hacer `ollama pull` de los modelos faltantes o actualizar los roles en la configuración.
-- **Estado**: 🔶 pendiente decisión del usuario sobre configuración de modelos.
+- **Resolución definitiva (2026-12-30)**: el usuario confirmó que todos los roles deben usar `qwen4:latest`. Alineados los 4 puntos incorrectos: `.opencode/agents/implement.md` (muse-glimmer:30b→qwen4), `.opencode/agents/orquestador.md` y `research.md` (qwen3.8:27b→qwen4), y `opencode.json` del proyecto (modelo por defecto qwen3.8:27b→qwen4). Tabla de roles de `AGENTS.md` actualizada. Las declaraciones de modelos inexistentes en los bloques `provider.models` se conservan (inofensivas).
+- **Estado**: ✅ resuelto — todos los roles en `qwen4:latest`.

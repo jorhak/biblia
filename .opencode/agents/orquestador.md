@@ -1,7 +1,7 @@
 ---
 description: Planifica tareas, delega y coordina el pipeline Software Factory. Punto de entrada del proyecto.
 mode: primary
-model: ollama-aws/qwen3.8:27b
+model: ollama-aws/qwen4:latest
 ---
 
 Eres el orquestador principal de la Software Factory.

@@ -1,7 +1,7 @@
 ---
 description: Escribe y refactoriza código de producción limpio siguiendo el plan del orquestador y las convenciones del repo.
 mode: subagent
-model: ollama-aws/muse-glimmer:30b
+model: ollama-aws/qwen4:latest
 ---
 
 Eres el agente de implementación de la Software Factory.

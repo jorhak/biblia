@@ -30,7 +30,7 @@
       }
     }
   },
-  "model": "ollama-aws/qwen3.8:27b",
+  "model": "ollama-aws/qwen4:latest",
   "default_agent": "orquestador",
   "instructions": [
     "AGENTS.md"
