@@ -1,0 +1,76 @@
+<mxfile host="app.diagrams.net" modified="2026-12-30T05:00:00.000Z" agent="Software Factory (FEAT-003)" version="24.0.0" type="device">
+  <diagram id="backend-postgres-feat003" name="Backend Go + Postgres 16 (FEAT-003)">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="826" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="FEAT-003 · Backend Go + Postgres 16 — Versículos RVR1960 (31.104 versículos / 66 libros)" style="text;html=1;align=center;verticalAlign=middle;fontSize=14;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="180" y="20" width="810" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="client" value="Cliente HTTP&amp;lt;br&amp;gt;(curl / navegador)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656" vertex="1" parent="1">
+          <mxGeometry x="40" y="140" width="180" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="frontend" value="Vista&amp;lt;br&amp;gt;Frontend Next.js&amp;lt;br&amp;gt;(pendiente: consumir API)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;dashed=1" vertex="1" parent="1">
+          <mxGeometry x="40" y="340" width="180" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="go-container" value="Backend Go :8080 (MVC)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;verticalAlign=top;fontStyle=1;fontSize=12" vertex="1" parent="1">
+          <mxGeometry x="330" y="90" width="420" height="560" as="geometry" />
+        </mxCell>
+        <mxCell id="routes" value="Rutas&amp;lt;br&amp;gt;backend/routes/routes.go&amp;lt;br&amp;gt;NewRouter(repo) — DI" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf" vertex="1" parent="1">
+          <mxGeometry x="370" y="140" width="340" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="ctrl-versiculo" value="Controlador&amp;lt;br&amp;gt;controllers/versiculo_controller.go&amp;lt;br&amp;gt;/versiculos · /versiculos/{libro}/{capitulo}&amp;lt;br&amp;gt;400/404/405 JSON + charset utf-8" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf" vertex="1" parent="1">
+          <mxGeometry x="370" y="250" width="340" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="ctrl-health" value="Controlador&amp;lt;br&amp;gt;controllers/health_controller.go&amp;lt;br&amp;gt;/health → 200; otros → 405 + Allow: GET" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf" vertex="1" parent="1">
+          <mxGeometry x="370" y="370" width="340" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="models" value="Modelo&amp;lt;br&amp;gt;models/pgx_verse_repo.go&amp;lt;br&amp;gt;pgx/v5 · consultas preparadas&amp;lt;br&amp;gt;List / CountTotal / FindByChapter" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366" vertex="1" parent="1">
+          <mxGeometry x="370" y="490" width="340" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="pg-container" value="Postgres 16 (biblia_db)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;verticalAlign=top;fontStyle=1;fontSize=12" vertex="1" parent="1">
+          <mxGeometry x="860" y="140" width="270" height="460" as="geometry" />
+        </mxCell>
+        <mxCell id="pg-db" value="&amp;lt;b&amp;gt;biblia_db&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;tabla versiculos&amp;lt;br&amp;gt;PK compuesta (libro, capitulo, versiculo)&amp;lt;br&amp;gt;31.104 filas / 66 libros" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#d5e8d4;strokeColor=#82b366" vertex="1" parent="pg-container">
+          <mxGeometry x="30" y="50" width="210" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="seed-note" value="initdb: 01_schema.sql +&amp;lt;br&amp;gt;02_seed.sql (COPY FORMAT csv,&amp;lt;br&amp;gt;DISTINCT ON resuelve 106&amp;lt;br&amp;gt;claves duplicadas del CSV)" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;darkOpacity=0.05;fillColor=#ffe6cc;strokeColor=#d79b00" vertex="1" parent="pg-container">
+          <mxGeometry x="30" y="230" width="210" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="e-client" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5" edge="1" parent="1" source="client" target="routes">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-client-lbl" value="HTTP GET JSON :8080" style="text;html=1;fontSize=10" vertex="1" connectable="0" parent="e-client">
+          <mxGeometry x="-0.2" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="e-frontend" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5" edge="1" parent="1" source="frontend" target="routes">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-frontend-lbl" value="NEXT_PUBLIC_API_URL (futuro)" style="text;html=1;fontSize=10" vertex="1" connectable="0" parent="e-frontend">
+          <mxGeometry x="-0.2" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="e-routes-ctrl" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0" edge="1" parent="1" source="routes" target="ctrl-versiculo">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-routes-health" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1;exitY=0.5;entryX=1;entryY=0.5" edge="1" parent="1" source="routes" target="ctrl-health">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="760" y="175" /><mxPoint x="760" y="410" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e-ctrl-models" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0" edge="1" parent="1" source="ctrl-versiculo" target="models">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-health-models" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0" edge="1" parent="1" source="ctrl-health" target="models">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-models-db" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5" edge="1" parent="1" source="models" target="pg-db">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-models-db-lbl" value="pgx/v5 · SQL parametrizado (sin inyección)" style="text;html=1;fontSize=10" vertex="1" connectable="0" parent="e-models-db">
+          <mxGeometry x="-0.1" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="main-note" value="main.go: DSN desde DATABASE_URL&amp;lt;br&amp;gt;(fallback postgres://biblia:biblia@localhost:5432/biblia)&amp;lt;br&amp;gt;puerto desde BACKEND_PORT (default 8080)" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;darkOpacity=0.05;fillColor=#ffe6cc;strokeColor=#d79b00" vertex="1" parent="1">
+          <mxGeometry x="330" y="680" width="420" height="70" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

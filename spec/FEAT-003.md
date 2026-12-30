@@ -3,13 +3,20 @@
 Run: `SF-20261229-003` · Rama: `feature/FEAT-003-backend-postgres-versiculos` · Go **1.22** (CI).
 
 ## Contexto
-`GET /versiculos` (lista paginada) y `GET /versiculos/{libro}/{capitulo}` sirviendo los 31.210
-versículos RVR1960 desde `biblia_rvr1960.csv`, persistidos en Postgres 16 (docker-compose).
+`GET /versiculos` (lista paginada) y `GET /versiculos/{libro}/{capitulo}` sirviendo los **31.104
+versículos únicos RVR1960** desde `biblia_rvr1960.csv`, persistidos en Postgres 16 (docker-compose).
+
+> **Resolución de discrepancia (evidencia 2026-12-30)**: el CSV de origen contiene 31.210 filas de
+> datos pero solo 31.104 claves únicas `(libro, capitulo, versiculo)` — **106 claves duplicadas**
+> (verificado en vivo: `total_filas`=31210, `claves_unicas`=31104, `claves_duplicadas`=106).
+> El seed resuelve la duplicidad **determinísticamente** con `DISTINCT ON (libro, capitulo,
+> versiculo) ... ORDER BY texto` (conserva el texto alfabéticamente menor) sin modificar el CSV
+> original. La cifra canónica es **31.104**, confirmada por la API (`"total":31104`).
 
 ## Criterios de aceptación
 | ID | Criterio |
 |----|----------|
-| CA-1 | `docker compose up` en `backend/` levanta Postgres 16 y carga los 31.210 versículos desde el CSV (quoting RFC-4180 vía `COPY ... FORMAT csv`), sin hardcodear secretos (`.env` gitignored + `.env.example` versionado). |
+| CA-1 | `docker compose up` en `backend/` levanta Postgres 16 y carga los **31.104 versículos únicos** desde el CSV (quoting RFC-4180 vía `COPY ... FORMAT csv`; las 106 claves duplicadas del CSV se resuelven determinísticamente con `DISTINCT ON ... ORDER BY texto`), sin hardcodear secretos (`.env` gitignored + `.env.example` versionado). |
 | CA-2 | Schema `versiculos(libro TEXT, capitulo INT, versiculo INT, texto TEXT)`, PK `(libro, capitulo, versiculo)`, `CHECK capitulo>0 AND versiculo>0`. |
 | CA-3 | `GET /versiculos?limit=&offset=` → `{data, limit, offset, total, next_offset}`; `ORDER BY libro, capitulo, versiculo`; limit 1–100 (default 20); offset ≥ 0. |
 | CA-4 | `limit=0`, `limit=101`, `offset=-1` → `400 {"error":{"code":"bad_request",...}}`. |
