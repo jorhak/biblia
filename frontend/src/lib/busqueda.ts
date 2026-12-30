@@ -101,3 +101,47 @@ export function buscarCanciones(q: string, lista: Cancion[]): Cancion[] {
     .sort((a, b) => b.p - a.p)
     .map((x) => x.c);
 }
+
+/** FEAT-010/AC6: distancia Damerau-Levenshtein general, acotada a `max`
+ *  (salida anticipada). La usa solo el aviso «¿querías decir…?» (AC6); la
+ *  búsqueda real (buscarCanciones) sigue acotada a Damerau ≤1 (D5). */
+function distanciaDamerau(a: string, b: string, max: number): number {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  const lb = b.length;
+  let prev = Array.from({ length: lb + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i += 1) {
+    const curr = [i, ...Array.from({ length: lb }, () => 0)];
+    for (let j = 1; j <= lb; j += 1) {
+      const costo = a[i - 1] === b[j - 1] ? 0 : 1;
+      curr[j] = Math.min(curr[j - 1] + 1, prev[j] + 1, prev[j - 1] + costo);
+      // Transposición de adyacentes (Damerau completo).
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        curr[j] = Math.min(curr[j], prev[j - 2] + 1);
+      }
+    }
+    if (Math.min(...curr) > max) return max + 1;
+    prev = curr;
+  }
+  return prev[lb];
+}
+
+/** FEAT-010/AC6: aviso «¿querías decir…?». Devuelve null si la query está
+ *  vacía o la búsqueda ya tiene resultados; si no, el título más cercano
+ *  (Damerau ≤2 por palabra, palabras ≥4 letras: mismo criterio de acotado
+ *  que la búsqueda D5). La UI lo muestra SOLO con cero resultados. */
+export function sugerirTitulo(q: string, lista: Cancion[]): string | null {
+  const qn = normalizarTexto(q).trim();
+  if (!qn || buscarCanciones(qn, lista).length > 0) return null;
+  const tokensQ = qn.split(/\s+/).filter((w) => w.length >= 4);
+  let mejor: { titulo: string; d: number } | null = null;
+  for (const c of lista) {
+    for (const t of normalizarTexto(c.titulo).split(/\s+/)) {
+      if (t.length < 4) continue;
+      for (const w of tokensQ) {
+        const d = distanciaDamerau(w, t, 2);
+        if (d <= 2 && (mejor === null || d < mejor.d)) mejor = { titulo: c.titulo, d };
+      }
+    }
+  }
+  return mejor?.titulo ?? null;
+}

@@ -12,6 +12,9 @@ Consulta este catálogo **antes** de crear cualquier componente nuevo en `fronte
 | `VerseForm` | `frontend/src/components/VerseForm.tsx` | `onBuscar(libro, capitulo, versiculo)`, `cargando` | Formulario de búsqueda por libro/capítulo/versículo (FEAT-006). Cliente. | Activo |
 | `HistoryPanel` | `frontend/src/components/HistoryPanel.tsx` | `items: Versiculo[]`, `onSelect(v)`, `actual?`, `onLimpiar?` | Panel de historial (columna izquierda, máx 20). FEAT-009: botón «Eliminar historial» cuando `onLimpiar` está definido y hay entradas. Cliente. | Activo |
 | `VerseDisplay` | `frontend/src/components/VerseDisplay.tsx` | `versiculo`, `error`, `cargando` | Visualización del versículo actual / mensaje de error. Cliente. | Activo |
+| `Navbar` | `frontend/src/components/Navbar.tsx` | sin props (usa `usePathname`) | Navegación entre secciones Biblia (`/`) y Canciones (`/canciones`). FEAT-010: se renderiza dentro de ambas páginas, NO en el layout raíz (AC11). Cliente. | Activo |
+| `CancionSearch` | `frontend/src/components/CancionSearch.tsx` | `catalogo: Cancion[]`, `onSelect(c)`, `cargando?`, `error?` | Búsqueda difusa FEAT-010 (título/cantante/género; acentos, mayúsculas, substrings, typos ligeros) con aviso «¿querías decir…?» vía `sugerirTitulo` (AC6). Cliente. | Activo |
+| `ProyectarPanel` | `frontend/src/components/ProyectarPanel.tsx` | `items: Cancion[]`, `onSelect(c)`, `actual?`, `onLimpiar?` | Panel izquierdo «a proyectar» FEAT-010 (máx 20; TTL 6 h y purga los gestiona `useCanciones`; botón limpiar con `window.confirm`). Cliente. | Activo |
 
 ## Hooks de lógica cliente (no presentacionales)
 

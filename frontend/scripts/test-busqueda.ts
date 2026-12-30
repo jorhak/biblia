@@ -15,6 +15,7 @@ import {
   normalizarTexto,
   puntajeCancion,
   buscarCanciones,
+  sugerirTitulo,
 } from "../src/lib/busqueda.ts";
 
 type CancionFixture = {
@@ -153,6 +154,38 @@ try {
       const out = buscarCanciones(q, catalogo);
       const hay = out.some((x) => x.id === c.id);
       assert.equal(hay, puntajeCancion(q, c) > 0, `coherencia puntaje/resultado id=${c.id}`);
+    }
+  });
+
+  // (15) AC6: aviso «¿querías decir…?». Typo duro de 2 ediciones («cumisa»):
+  //      la búsqueda NO coincide (Damerau acotado a ≤1, caso 10) pero se
+  //      sugiere como pista (Damerau ≤2 por palabra en sugerirTitulo).
+  caso("sugerirTitulo: typo de 2 ediciones («cumisa») sugiere «Cumbia de Amor»", () => {
+    assert.equal(sugerirTitulo("cumisa", catalogo), "Cumbia de Amor");
+  });
+
+  // (16) AC6: con resultados de búsqueda ya hay respuesta → el aviso no aplica.
+  caso("sugerirTitulo: null cuando hay resultados o la query está vacía", () => {
+    assert.equal(sugerirTitulo("cumbia", catalogo), null);
+    assert.equal(sugerirTitulo("", catalogo), null);
+    assert.equal(sugerirTitulo("   ", catalogo), null);
+    assert.equal(sugerirTitulo("ave maria", catalogo), null);
+  });
+
+  // (17) AC6: typo duro (distancia >2), palabras cortas <4 y lista vacía →
+  //      null. Mismo criterio de acotado que la búsqueda (D5).
+  caso("sugerirTitulo: typo duro, palabras cortas y lista vacía → null", () => {
+    assert.equal(sugerirTitulo("xyzqwerty", catalogo), null);
+    assert.equal(sugerirTitulo("dus", catalogo), null); // <4: sin tolerancia
+    assert.equal(sugerirTitulo("noexiste", []), null);
+  });
+
+  // (18) Coherencia AC6: toda sugerencia implica buscarCanciones vacío;
+  //      nunca se sugiere habiendo resultados.
+  caso("coherencia: sugerencia ⇔ búsqueda vacía (AC6)", () => {
+    for (const q of ["cumisa", "cumbia", "ave maria", "zzz", "alabansa", "xyzqwerty", ""]) {
+      const vacio = buscarCanciones(q, catalogo).length === 0;
+      assert.ok(vacio || sugerirTitulo(q, catalogo) === null, `q=${q}`);
     }
   });
 
