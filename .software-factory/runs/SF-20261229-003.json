@@ -1,0 +1,86 @@
+{
+  "run_id": "SF-20261229-003",
+  "feature_id": "FEAT-003",
+  "title": "Backend: Postgres + docker-compose con endpoint de versículos",
+  "branch": "feature/FEAT-003-backend-postgres-versiculos",
+  "current_phase": "implement",
+  "status": "in_progress",
+  "stopped_at": null,
+  "last_commit": "bb9082f",
+  "created_at": "2026-12-29T13:48:36Z",
+  "updated_at": "2026-12-30T01:07:25Z",
+  "phases": {
+    "spec": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "Spec FEAT-003 entregada por @architect: seed via COPY FORMAT csv en initdb (re-seed = down -v), schema versiculos(libro,capitulo,versiculo,texto) PK compuesta, GET /versiculos (limit 1-100 default 20) + GET /versiculos/{libro}/{capitulo}, error envelope {error:{code,message}}, DATABASE_URL 12-factor, pgx/v5 unica dep (pgxpool MaxConns=4), MVC routes/controllers/models, fake repo en tests unitarios + integration condicionales (TEST_DATABASE_URL), CA-1..CA-11, tareas T1..T5 (T1 infra ~90, T2 modelo ~180, T3 controllers ~240, T4 docs ~140, T5 integration opcional ~60), OWASP A01-A06 cubiertos, PRs <=400 lineas (pr_check.py)"
+    },
+    "research": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "Inventario: wiring backend, edge cases CSV (31.210 filas, 27.847 con comas), .env.example, convenciones docs. Fuentes con archivo:linea."
+    },
+    "test_first": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "Test-first verificado por ejecucion real desde backend/: go vet ./... OK; gofmt -l . limpio; go test ./... = 7 rojos ESPERADOS contra stubs 500 (TestListadoDefaultCA4, TestListadoLimitExcedeMaximo, TestListadoLimitCero, TestListadoOffsetNegativo, TestCapituloNoEncontrado, TestMetodoNoPermitido, TestCapituloConAcento) cada uno con 'esperado X, obtenido 500 (body=no implementado)' + 1 verde (TestListadoErrorRepo). Los 8 tests de la spec (lineas 44-48) existen en backend/controllers/versiculo_controller_test.go (329 lineas). Rojos se resuelven en T3 (controller real)."
+    },
+    "implement": {
+      "status": "in_progress",
+      "attempts": 2,
+      "note": "T2 CERRADO (3/3 PASS integración contra DB real); T1+T2 por commitear; en curso T3"
+    },
+    "verify_parallel": {
+      "status": "pending",
+      "attempts": 0
+    },
+    "review": {
+      "status": "pending",
+      "attempts": 0
+    }
+  },
+  "history": [
+    {
+      "timestamp": "2026-12-29T13:48:36Z",
+      "phase": "spec",
+      "status": "in_progress",
+      "note": "Inicio de ejecución para FEAT-003: Backend: Postgres + docker-compose con endpoint de versículos",
+      "commit": "bb9082f"
+    },
+    {
+      "timestamp": "2026-12-29T14:06:50Z",
+      "phase": "spec",
+      "status": "passed",
+      "note": "Spec FEAT-003 entregada por @architect: seed via COPY FORMAT csv en initdb (re-seed = down -v), schema versiculos(libro,capitulo,versiculo,texto) PK compuesta, GET /versiculos (limit 1-100 default 20) + GET /versiculos/{libro}/{capitulo}, error envelope {error:{code,message}}, DATABASE_URL 12-factor, pgx/v5 unica dep (pgxpool MaxConns=4), MVC routes/controllers/models, fake repo en tests unitarios + integration condicionales (TEST_DATABASE_URL), CA-1..CA-11, tareas T1..T5 (T1 infra ~90, T2 modelo ~180, T3 controllers ~240, T4 docs ~140, T5 integration opcional ~60), OWASP A01-A06 cubiertos, PRs <=400 lineas (pr_check.py)",
+      "commit": "bb9082f"
+    },
+    {
+      "timestamp": "2026-12-29T14:12:34Z",
+      "phase": "research",
+      "status": "passed",
+      "note": "Inventario: wiring backend, edge cases CSV (31.210 filas, 27.847 con comas), .env.example, convenciones docs. Fuentes con archivo:linea.",
+      "commit": "bb9082f"
+    },
+    {
+      "timestamp": "2026-12-29T18:16:20Z",
+      "phase": "test_first",
+      "status": "passed",
+      "note": "Test-first verificado por ejecucion real desde backend/: go vet ./... OK; gofmt -l . limpio; go test ./... = 7 rojos ESPERADOS contra stubs 500 (TestListadoDefaultCA4, TestListadoLimitExcedeMaximo, TestListadoLimitCero, TestListadoOffsetNegativo, TestCapituloNoEncontrado, TestMetodoNoPermitido, TestCapituloConAcento) cada uno con 'esperado X, obtenido 500 (body=no implementado)' + 1 verde (TestListadoErrorRepo). Los 8 tests de la spec (lineas 44-48) existen en backend/controllers/versiculo_controller_test.go (329 lineas). Rojos se resuelven en T3 (controller real).",
+      "commit": "bb9082f"
+    },
+    {
+      "timestamp": "2026-12-29T23:15:22Z",
+      "phase": "implement",
+      "status": "in_progress",
+      "note": "Fallback manual: orquestador ejecuta T1->T5; T1 (docker-compose+.env+initdb+seed 31.104/66) verificado; continúa T2/T3",
+      "commit": "bb9082f"
+    },
+    {
+      "timestamp": "2026-12-30T01:07:25Z",
+      "phase": "implement",
+      "status": "in_progress",
+      "note": "T2 CERRADO (3/3 PASS integración contra DB real); T1+T2 por commitear; en curso T3",
+      "commit": "bb9082f"
+    }
+  ]
+}
