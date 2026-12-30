@@ -85,7 +85,7 @@ Todas las respuestas de error usan el mismo *envelope*: `{"error":{"code":"...",
 
 ### Pantalla de proyección `/proyector`
 
-Segunda pantalla para proyector/monitor externo: muestra el versículo actual en grande (texto + referencia) sobre fondo oscuro. Se sincroniza **en vivo** con la pestaña principal mediante el evento `storage` de `localStorage` (`biblia:actual`): cada vez que navegas en `/`, `/proyector` se actualiza sin recargar. Ábrela desde la pantalla principal con el botón «📽 Abrir proyector» (FEAT-007), que la abre en una **pestaña nueva** — el evento `storage` solo se dispara entre pestañas del mismo origen.
+Segunda pantalla para proyector/monitor externo: muestra el versículo actual en grande (texto + referencia) sobre un lienzo negro con el cursor oculto. Ábrela desde la pantalla principal con el botón «📽 Abrir proyector» (FEAT-007): desde FEAT-008 se abre como **ventana emergente** nombrada `proyectorBiblico` (1280×720) y, si el navegador lo permite (Multi-Screen API), se coloca en el monitor secundario. Se sincroniza **en vivo** con la ventana principal mediante `BroadcastChannel("proyectorBiblico")`, con el evento `storage` de `localStorage` (`biblia:actual`) como respaldo: cada vez que navegas en `/`, el proyector se actualiza sin recargar. En el proyector: `Escape` cierra la ventana, `↑`/`↓` navegan la ventana principal y el doble clic muestra/oculta el cursor. Si el navegador bloquea popups, la pantalla principal lo notifica.
 
 ## Solución de problemas comunes
 
