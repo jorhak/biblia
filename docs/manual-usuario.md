@@ -5,7 +5,7 @@ tags: [manual, usuario, api, uso]
 
 # Manual de Usuario
 
-La aplicación **biblia** sirve los **31.104 versículos de la Biblia RVR1960 (66 libros)** desde Postgres 16 mediante una API HTTP en Go, con un frontend Next.js como capa de presentación. Este manual describe el **uso funcional**; para el arranque de servicios ver [[instalacion]] y para el contrato técnico ver [[backend-postgres]] y [[arquitectura]].
+La aplicación **biblia** sirve los **31.104 versículos de la Biblia RVR1960 (66 libros)** desde Postgres 16 mediante una API HTTP en Go, con un frontend Next.js como capa de presentación. Desde **FEAT-010** incluye además un **cancionero** (`/canciones`) con registro de canciones, búsqueda difusa y proyección por párrafos. Este manual describe el **uso funcional**; para el arranque de servicios ver [[instalacion]] y para el contrato técnico ver [[backend-postgres]] y [[arquitectura]].
 
 ## Puesta en marcha rápida
 
@@ -56,6 +56,37 @@ curl -s http://localhost:8080/versiculo/S.%20Juan/3/16
 #{"capitulo":3,"libro":"S. Juan","texto":"Porque de tal manera amó Dios al mundo, que ha dado a su Hijo unigénito, para que todo aquel que en él cree, no se pierda, mas tenga vida eterna.","versiculo":16}
 ```
 
+### 5. Canciones: listar, filtrar y crear (FEAT-010)
+
+```bash
+curl -s "http://localhost:8080/canciones?limit=2"
+#{"data":[{"id":2,"titulo":"con-datos-integracion","cantante":"Artista X","genero":"himno","anio":1999,"letra":"letra"},{"id":5,"titulo":"con-datos-integracion","cantante":"Artista X","genero":"himno","anio":1999,"letra":"letra"}],"limit":2,"next_offset":2,"offset":0,"total":34}
+
+curl -s "http://localhost:8080/canciones?genero=cumbia&limit=1"
+#{"data":[{"id":31,"titulo":"Revisión FEAT-010","cantante":"Artista","genero":"cumbia","anio":2026,"letra":"párrafo uno\n\npárrafo dos"}],"limit":1,"next_offset":1,"offset":0,"total":7}
+
+curl -s -X POST -H "Content-Type: application/json" -d '{"titulo":"Doc FEAT-010","genero":"himno","letra":"Verso 1\nVerso 2","cantante":"Coro","anio":2001}' http://localhost:8080/canciones
+#{"data":{"id":40,"titulo":"Doc FEAT-010","cantante":"Coro","genero":"himno","anio":2001,"letra":"Verso 1\nVerso 2"}}
+# HTTP 201 Created + cabecera Location: /canciones/40
+```
+
+Parámetros del listado: `limit` (1–100), `offset` (≥0) y `genero` (filtro opcional dentro del enum cerrado `{cumbia,pop,himno,alabanzas,adoracion,otros}`). **No existe parámetro `q`**: la búsqueda difusa (acentos, mayúsculas, typos) es una función 100 % del cliente (`frontend/src/lib/busqueda.ts`) — ver más abajo.
+
+```bash
+curl -s http://localhost:8080/canciones/1
+#{"data":{"id":1,"titulo":"sin-datos-integracion","cantante":null,"genero":"cumbia","anio":null,"letra":"verso 1\nverso 2"}}
+
+curl -s http://localhost:8080/canciones/abc
+#{"error":{"code":"bad_request","message":"id debe ser un entero positivo"}}
+
+curl -s -X POST -H "Content-Type: application/json" -d '{"titulo":"X","genero":"reggae","letra":"l"}' http://localhost:8080/canciones
+#{"error":{"code":"bad_request","message":"genero fuera del enum cerrado {cumbia,pop,himno,alabanzas,adoracion,otros}"}}
+
+curl -s -X DELETE http://localhost:8080/canciones/1
+#{"error":{"code":"method_not_allowed","message":"método no permitido; use GET"}}
+# HTTP 405 + cabecera Allow: GET, POST
+```
+
 ## Nombres de libros
 
 - Los 66 nombres **canónicos** incluyen libros con prefijo "S." (`S. Mateo`, `S. Marcos`, `S. Lucas`, `S. Juan`): el espacio debe ir codificado como `%20` en la URL (`S.%20Juan`).
@@ -86,6 +117,19 @@ Todas las respuestas de error usan el mismo *envelope*: `{"error":{"code":"...",
 ### Pantalla de proyección `/proyector`
 
 Segunda pantalla para proyector/monitor externo: muestra el versículo actual en grande (texto + referencia) sobre un lienzo negro con el cursor oculto. Ábrela desde la pantalla principal con el botón «📽 Abrir proyector» (FEAT-007): desde FEAT-008 se abre como **ventana emergente** nombrada `proyectorBiblico` (1280×720) y, si el navegador lo permite (Multi-Screen API), se coloca en el monitor secundario. Se sincroniza **en vivo** con la ventana principal mediante `BroadcastChannel("proyectorBiblico")`, con el evento `storage` de `localStorage` (`biblia:actual`) como respaldo: cada vez que navegas en `/`, el proyector se actualiza sin recargar. En el proyector: `Escape` cierra la ventana, `↑`/`↓` navegan la ventana principal y el doble clic muestra/oculta el cursor. Si el navegador bloquea popups, la pantalla principal lo notifica.
+
+## Canciones (FEAT-010)
+
+Navbar superior con las secciones **Biblia** (`/`) y **Canciones** (`/canciones`); se renderiza solo en esas dos rutas — no aparece en `/proyector` (AC11).
+
+### Pantalla `/canciones`
+
+- **Búsqueda difusa coherente** (100 % cliente, sin servidor): normaliza acentos y mayúsculas (NFD + strip de diacríticos), busca substrings y tolera typos ligeros (distancia Damerau ≤1, acotado a palabras de ≥4 letras). Con query vacía muestra la lista completa; un typo duro no oculta resultados silenciosamente. El peso por campo prioriza título > cantante > género.
+- **Listado paginado**: consume `GET /canciones` (tope de catálogo en cliente: 1000 canciones, páginas de 100).
+- **Panel izquierdo «a proyectar»**: cada canción proyectada se añade al panel, con botón de borrado por entrada y **auto-expiración a las 6 horas** (mismo mecanismo TTL que el historial de versículos, pero aislado en su propia clave `localStorage` `biblia:canciones` — no se toca `biblia:historial`, AC8).
+- **Proyección**: el botón proyectar divide la letra en **párrafos por saltos de línea** (AC7) y la publica al proyector a través del mismo canal `BroadcastChannel("proyectorBiblico")` de FEAT-008 (con respaldo por evento `storage`); el estado actual se persiste bajo `CANCION_ACTUAL_KEY` + `MODO_PROYECTOR_KEY`, de modo que `/proyector` lo hidrata al montar incluso tras una recarga.
+- **Navegación por párrafos**: con el foco adecuado, las flechas `↑`/`↓` navegan los párrafos de la canción proyectada (el proyector publica `navegar_cancion` y la pantalla principal re-emite la canción actual).
+- **Alta de canción**: el registro vía API (`POST /canciones`, sección «Uso de la API» arriba) es el camino actual; los límites de tamaño son **autoritativos en el servidor** (body >64 KiB → 413; título 1–200, letra 1–20000, cantante ≤200, año 1000–añoActual+1, género enum cerrado). La validación duplicada en cliente queda fuera de alcance hasta que exista formulario de alta (AC12, opción b).
 
 ## Solución de problemas comunes
 
