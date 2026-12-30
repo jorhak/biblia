@@ -47,7 +47,7 @@ for pattern, reason in ask_patterns:
         print(json.dumps({"decision": "ask", "reason": reason}))
         sys.exit(0)
 
-allowed_git = {"init", "status", "add", "commit", "log", "branch", "checkout", "merge"}
+allowed_git = {"init", "status", "add", "commit", "log", "diff", "branch", "checkout", "merge"}
 target_branch = current_branch()
 for segment in re.split(r"(?:&&|\|\||[;|])", cmd):
     chk = re.match(r"^\s*(?:sudo\s+)?git\s+checkout\s+(?:-b\s+)?([^\s]+)", segment)
@@ -60,7 +60,7 @@ for segment in re.split(r"(?:&&|\|\||[;|])", cmd):
     if subcmd not in allowed_git:
         print(json.dumps({
             "decision": "ask",
-            "reason": f"Comando git {subcmd!r} fuera de la lista permitida (init, status, add, commit, log -n, commit --amend, branch, checkout, merge feature/* -> develop|qa)."
+            "reason": f"Comando git {subcmd!r} fuera de la lista permitida (init, status, add, commit, log -n, commit --amend, diff, branch, checkout, merge feature/* -> develop|qa)."
         }))
         sys.exit(0)
     if subcmd == "merge":
