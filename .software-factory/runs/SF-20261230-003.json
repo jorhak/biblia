@@ -1,0 +1,63 @@
+{
+  "run_id": "SF-20261230-003",
+  "feature_id": "FEAT-006",
+  "title": "Frontend visor de versiculos: inputs, navegacion con flechas, historial y pantalla proyector",
+  "branch": "feature/FEAT-006-frontend-versiculos",
+  "current_phase": "research",
+  "status": "passed",
+  "stopped_at": null,
+  "last_commit": "fb41221",
+  "created_at": "2026-12-30T17:37:03Z",
+  "updated_at": "2026-12-30T17:37:28Z",
+  "phases": {
+    "spec": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "Spec en docs/specs/FEAT-006-frontend-versiculos.md: CORS middleware backend (solo GET), MVC, estado via localStorage biblia:actual + evento storage, navegacion flechas con salto de capitulo, historial <=20, 8 AC, 5 tareas atomicas"
+    },
+    "research": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "Contratos verificados: backend/routes/routes.go:13-20 (mux /health + VerseController), controllers/versiculo_controller.go:43-50 (writeJSON/writeError envelope), models/versiculo.go:8-11 (json libro/capitulo/versiculo/texto); frontend vacio (app/layout.tsx, app/page.tsx placeholder, components/REGISTRY.md sin componentes); sin node_modules; sin CORS en backend (grep 0 coincidencias)"
+    },
+    "test_first": {
+      "status": "pending",
+      "attempts": 0
+    },
+    "implement": {
+      "status": "pending",
+      "attempts": 0
+    },
+    "verify_parallel": {
+      "status": "pending",
+      "attempts": 0
+    },
+    "review": {
+      "status": "pending",
+      "attempts": 0
+    }
+  },
+  "history": [
+    {
+      "timestamp": "2026-12-30T17:37:03Z",
+      "phase": "spec",
+      "status": "in_progress",
+      "note": "Inicio de ejecución para FEAT-006: Frontend visor de versiculos: inputs, navegacion con flechas, historial y pantalla proyector",
+      "commit": "fb41221"
+    },
+    {
+      "timestamp": "2026-12-30T17:37:28Z",
+      "phase": "spec",
+      "status": "passed",
+      "note": "Spec en docs/specs/FEAT-006-frontend-versiculos.md: CORS middleware backend (solo GET), MVC, estado via localStorage biblia:actual + evento storage, navegacion flechas con salto de capitulo, historial <=20, 8 AC, 5 tareas atomicas",
+      "commit": "fb41221"
+    },
+    {
+      "timestamp": "2026-12-30T17:37:28Z",
+      "phase": "research",
+      "status": "passed",
+      "note": "Contratos verificados: backend/routes/routes.go:13-20 (mux /health + VerseController), controllers/versiculo_controller.go:43-50 (writeJSON/writeError envelope), models/versiculo.go:8-11 (json libro/capitulo/versiculo/texto); frontend vacio (app/layout.tsx, app/page.tsx placeholder, components/REGISTRY.md sin componentes); sin node_modules; sin CORS en backend (grep 0 coincidencias)",
+      "commit": "fb41221"
+    }
+  ]
+}
