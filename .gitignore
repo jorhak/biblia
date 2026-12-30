@@ -27,3 +27,4 @@ __pycache__/
 /nginx.conf
 /.dockerignore
 /juan-3-16.png
+frontend/tsconfig.tsbuildinfo

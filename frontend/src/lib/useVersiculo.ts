@@ -6,8 +6,17 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchCapitulo, fetchVersiculo, type Versiculo } from "./api";
 
 const HIST_KEY = "biblia:historial";
-const ACTUAL_KEY = "biblia:actual";
+/** FEAT-008: fuente única de verdad del versículo actual (compartida con /proyector). */
+export const ACTUAL_KEY = "biblia:actual";
 const HIST_MAX = 20;
+
+/** FEAT-008: canal de sincronización en vivo ventana↔ventana con /proyector. */
+export const CANAL_PROYECTOR = "proyectorBiblico";
+
+/** FEAT-008: protocolo de mensajes del canal (tipo discriminado compartido). */
+export type MensajeProyector =
+  | { tipo: "mostrar"; versiculo: Versiculo }
+  | { tipo: "navegar"; direccion: -1 | 1 };
 
 function leerJSON<T>(key: string, fallback: T): T {
   if (typeof window === "undefined") return fallback;
@@ -18,7 +27,7 @@ function leerJSON<T>(key: string, fallback: T): T {
   }
 }
 
-const mismaClave = (a: Versiculo, b: Versiculo) =>
+export const mismaClave = (a: Versiculo, b: Versiculo) =>
   a.libro === b.libro && a.capitulo === b.capitulo && a.versiculo === b.versiculo;
 
 export function useVersiculo() {
@@ -27,6 +36,27 @@ export function useVersiculo() {
   const [cargando, setCargando] = useState(false);
   const [historial, setHistorial] = useState<Versiculo[]>([]);
   const maxVersiculoRef = useRef(0);
+  // FEAT-008: canal BroadcastChannel creado perezosamente solo en cliente;
+  // se cierra en el cleanup del efecto de listeners (abajo) y se
+  // reconstruye perezosamente si el hook vuelve a montarse.
+  const canalProyectorRef = useRef<BroadcastChannel | null>(null);
+
+  /** FEAT-008: publica el versículo en vivo hacia la ventana /proyector. */
+  const publicarProyector = useCallback((v: Versiculo) => {
+    if (typeof window === "undefined" || typeof BroadcastChannel === "undefined") return;
+    if (!canalProyectorRef.current) {
+      canalProyectorRef.current = new BroadcastChannel(CANAL_PROYECTOR);
+    }
+    const mensaje: MensajeProyector = { tipo: "mostrar", versiculo: v };
+    canalProyectorRef.current.postMessage(mensaje);
+  }, []);
+
+  // FEAT-008: al desmontar, cierra el canal perezoso (evita fugas);
+  // publicarProyector lo reconstruye si hace falta.
+  useEffect(() => () => {
+    canalProyectorRef.current?.close();
+    canalProyectorRef.current = null;
+  }, []);
 
   // Restaura historial y último versículo tras una recarga (AC4/AC5).
   useEffect(() => {
@@ -42,13 +72,14 @@ export function useVersiculo() {
     setError(null);
     if (typeof window === "undefined") return;
     window.localStorage.setItem(ACTUAL_KEY, JSON.stringify(v));
+    publicarProyector(v); // FEAT-008: sincronización en vivo ventana↔ventana
     if (!registrarHistorial) return;
     setHistorial((prev) => {
       const next = [v, ...prev.filter((h) => !mismaClave(h, v))].slice(0, HIST_MAX);
       window.localStorage.setItem(HIST_KEY, JSON.stringify(next));
       return next;
     });
-  }, []);
+  }, [publicarProyector]);
 
   const cargarCapitulo = useCallback(async (v: Versiculo) => {
     try {
