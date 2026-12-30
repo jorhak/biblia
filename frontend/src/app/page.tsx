@@ -20,15 +20,28 @@ export default function HomePage() {
         <h1 style={{ fontSize: "1.5rem" }}>Biblia RVR1960</h1>
         <p style={{ color: "#555", marginTop: 0 }}>
           Busca un versículo o usa las flechas ↑/↓ para navegar (cruza de capítulo en los
-          bordes). La segunda pantalla <code>/proyector</code> sigue el versículo actual.
+          bordes). El historial guarda solo los versículos buscados; navegar con las
+          flechas no los registra. El botón «Abrir proyector» muestra el versículo actual
+          en la pantalla <code>/proyector</code> (pestaña nueva, sincronizada en vivo).
         </p>
         <VerseForm onBuscar={buscar} cargando={cargando} />
         <div style={{ marginTop: "1.5rem" }}>
           <VerseDisplay versiculo={actual} error={error} cargando={cargando} />
         </div>
-        <p style={{ color: "#888", fontSize: "0.85rem" }}>
-          ↑ versículo anterior · ↓ versículo siguiente
-        </p>
+        <div style={{ marginTop: "1.5rem", display: "flex", alignItems: "center", gap: "0.75rem", flexWrap: "wrap" }}>
+          {/* FEAT-007: abre /proyector en pestaña nueva; el sync en vivo usa el
+              evento `storage`, que solo se dispara entre pestañas del mismo origen. */}
+          <button
+            type="button"
+            onClick={() => window.open("/proyector", "_blank", "noopener,noreferrer")}
+            style={{ padding: "0.5rem 1.25rem", fontSize: "0.95rem", cursor: "pointer" }}
+          >
+            📽 Abrir proyector
+          </button>
+          <span style={{ color: "#888", fontSize: "0.85rem" }}>
+            ↑ versículo anterior · ↓ versículo siguiente
+          </span>
+        </div>
       </section>
     </main>
   );

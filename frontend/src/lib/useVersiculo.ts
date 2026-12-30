@@ -34,11 +34,15 @@ export function useVersiculo() {
     setActual(leerJSON<Versiculo | null>(ACTUAL_KEY, null));
   }, []);
 
-  const aplicar = useCallback((v: Versiculo) => {
+  // FEAT-007: registrarHistorial controla si el versículo entra en el historial.
+  // Solo las búsquedas explícitas (buscar) registran; la navegación con
+  // flechas (navegar) actualiza el versículo actual sin tocar el historial.
+  const aplicar = useCallback((v: Versiculo, registrarHistorial: boolean) => {
     setActual(v);
     setError(null);
     if (typeof window === "undefined") return;
     window.localStorage.setItem(ACTUAL_KEY, JSON.stringify(v));
+    if (!registrarHistorial) return;
     setHistorial((prev) => {
       const next = [v, ...prev.filter((h) => !mismaClave(h, v))].slice(0, HIST_MAX);
       window.localStorage.setItem(HIST_KEY, JSON.stringify(next));
@@ -64,7 +68,7 @@ export function useVersiculo() {
       setError(null);
       try {
         const v = await fetchVersiculo(libro.trim(), capitulo, versiculo);
-        aplicar(v);
+        aplicar(v, true); // FEAT-007: solo la búsqueda registra en el historial
         await cargarCapitulo(v);
       } catch (e) {
         setError(e instanceof Error ? e.message : "Error desconocido");
@@ -93,7 +97,8 @@ export function useVersiculo() {
             return;
           }
           maxVersiculoRef.current = Math.max(...cap.map((x) => x.versiculo));
-          aplicar(cap.reduce((a, b) => (a.versiculo >= b.versiculo ? a : b)));
+          // FEAT-007: la navegación no registra en el historial.
+          aplicar(cap.reduce((a, b) => (a.versiculo >= b.versiculo ? a : b)), false);
         } else if (delta > 0 && versiculo >= maxVersiculoRef.current) {
           const cap = await fetchCapitulo(libro, capitulo + 1);
           if (!cap.length) {
@@ -101,9 +106,9 @@ export function useVersiculo() {
             return;
           }
           maxVersiculoRef.current = Math.max(...cap.map((x) => x.versiculo));
-          aplicar(cap.reduce((a, b) => (a.versiculo <= b.versiculo ? a : b)));
+          aplicar(cap.reduce((a, b) => (a.versiculo <= b.versiculo ? a : b)), false);
         } else {
-          aplicar(await fetchVersiculo(libro, capitulo, versiculo + delta));
+          aplicar(await fetchVersiculo(libro, capitulo, versiculo + delta), false);
         }
       } catch (e) {
         setError(e instanceof Error ? e.message : "Error de red");
