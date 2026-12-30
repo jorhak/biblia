@@ -3,12 +3,12 @@
   "feature_id": "FEAT-006",
   "title": "Frontend visor de versiculos: inputs, navegacion con flechas, historial y pantalla proyector",
   "branch": "feature/FEAT-006-frontend-versiculos",
-  "current_phase": "test_first",
-  "status": "passed",
+  "current_phase": "review",
+  "status": "approved",
   "stopped_at": null,
-  "last_commit": "5415339",
+  "last_commit": "c9e22dd",
   "created_at": "2026-12-30T17:37:03Z",
-  "updated_at": "2026-12-30T17:40:22Z",
+  "updated_at": "2026-12-30T17:47:55Z",
   "phases": {
     "spec": {
       "status": "passed",
@@ -26,16 +26,27 @@
       "note": "T1 rojo->verde: backend/routes/routes_cors_test.go (5 casos) + middleware withCORS; commit 5415339; go test ./... ok"
     },
     "implement": {
-      "status": "pending",
-      "attempts": 0
+      "status": "passed",
+      "attempts": 1,
+      "note": "T1-T5 completados. Commits 5415339 (CORS backend+test) y c9e22dd (frontend MVC T2-T5). go test ./... verde (controllers/models/routes ok), npm run build verde (/ y /proyector estaticas), npm run lint 0 warnings. Smoke: backend :8080 health 200, frontend :3000 / 200 y /proyector 200. pr_check vs develop: 703 lineas > 400 estandar; usuario aprobo continuar y dividir en el PR release a main (merge feature->develop/qa es merge --no-ff sin PR)."
     },
     "verify_parallel": {
-      "status": "pending",
-      "attempts": 0
+      "status": "passed",
+      "attempts": 1,
+      "note": "Suite verde: go test ./... ok; npm run build ok (/ y /proyector estaticas); npm run lint 0 warnings; smoke HTTP 200 backend+frontend. AC1-AC8 verificados con evidencia (grep/rutas). EXCEPCION AC7 aprobada por usuario: 703 lineas vs 400, se dividira en el PR release a main.",
+      "audits": {
+        "seguridad": "PASS",
+        "ux": "PASS",
+        "ui": "PASS",
+        "arquitectura": "PASS",
+        "system_design": "PASS",
+        "patrones": "PASS"
+      }
     },
     "review": {
-      "status": "pending",
-      "attempts": 0
+      "status": "approved",
+      "attempts": 1,
+      "note": "APPROVE (fallback manual aprobado por usuario; reviewer idle no reanudada). Cumple AC1-AC6 y AC8 verificado con evidencia; AC7 con excepcion documentada (division en PR release a main). Seguridad: CORS solo GET, sin innerHTML/XSS, errores saneados. Arquitectura MVC respetada (api.ts=modelo datos, componentes=vistas, paginas/hook=controladores). Suites 100% verdes."
     }
   },
   "history": [
@@ -66,6 +77,27 @@
       "status": "passed",
       "note": "T1 rojo->verde: backend/routes/routes_cors_test.go (5 casos) + middleware withCORS; commit 5415339; go test ./... ok",
       "commit": "5415339"
+    },
+    {
+      "timestamp": "2026-12-30T17:47:28Z",
+      "phase": "implement",
+      "status": "passed",
+      "note": "T1-T5 completados. Commits 5415339 (CORS backend+test) y c9e22dd (frontend MVC T2-T5). go test ./... verde (controllers/models/routes ok), npm run build verde (/ y /proyector estaticas), npm run lint 0 warnings. Smoke: backend :8080 health 200, frontend :3000 / 200 y /proyector 200. pr_check vs develop: 703 lineas > 400 estandar; usuario aprobo continuar y dividir en el PR release a main (merge feature->develop/qa es merge --no-ff sin PR).",
+      "commit": "c9e22dd"
+    },
+    {
+      "timestamp": "2026-12-30T17:47:51Z",
+      "phase": "verify_parallel",
+      "status": "passed",
+      "note": "Suite verde: go test ./... ok; npm run build ok (/ y /proyector estaticas); npm run lint 0 warnings; smoke HTTP 200 backend+frontend. AC1-AC8 verificados con evidencia (grep/rutas). EXCEPCION AC7 aprobada por usuario: 703 lineas vs 400, se dividira en el PR release a main.",
+      "commit": "c9e22dd"
+    },
+    {
+      "timestamp": "2026-12-30T17:47:55Z",
+      "phase": "review",
+      "status": "approved",
+      "note": "APPROVE (fallback manual aprobado por usuario; reviewer idle no reanudada). Cumple AC1-AC6 y AC8 verificado con evidencia; AC7 con excepcion documentada (division en PR release a main). Seguridad: CORS solo GET, sin innerHTML/XSS, errores saneados. Arquitectura MVC respetada (api.ts=modelo datos, componentes=vistas, paginas/hook=controladores). Suites 100% verdes.",
+      "commit": "c9e22dd"
     }
   ]
 }
