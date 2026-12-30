@@ -1,8 +1,7 @@
 "use client";
 
-// FEAT-010: estado cliente de canciones (MVC: este hook es el "controlador"
-// cliente; los componentes solo presentan). Lógica pura en cancionEstado.ts y
-// canal/teclado en cancionCanal.ts; `panel` deriva de las entradas con ts.
+// FEAT-010: estado cliente de canciones (MVC: hook = "controlador" cliente).
+// Lógica pura en cancionEstado.ts; canal/teclado en cancionCanal.ts.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type Cancion } from "./api";
 import { dividirParrafos } from "./canciones";

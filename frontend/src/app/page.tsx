@@ -7,9 +7,7 @@
 // navegador lo permite y recibe {tipo:"navegar"} por BroadcastChannel.
 // FEAT-009: el historial expira solo 6 h después de registrarse y puede
 // vaciarse con el botón «Eliminar historial» del panel lateral.
-// FEAT-010: la lógica de apertura del proyector se extrajo a
-// lib/abrirProyector.ts (reutilizable desde /canciones); esta página solo
-// la consume — sin cambio de comportamiento observable.
+// FEAT-010: la apertura del proyector se extrajo a lib/abrirProyector.ts.
 import { useCallback, useEffect, useRef, useState } from "react";
 import HistoryPanel from "@/components/HistoryPanel";
 import Navbar from "@/components/Navbar";
@@ -30,8 +28,7 @@ export default function HomePage() {
   // FEAT-008: window.open debe ejecutarse de forma síncrona dentro del gesto
   // de clic para que el navegador no bloquee la ventana emergente; el
   // posicionamiento en el monitor secundario ocurre después (puede fallar).
-  // FEAT-010: la apertura y el posicionamiento viven en lib/abrirProyector;
-  // aquí solo se traducen los estados a mensajes aria-live (C7).
+  // FEAT-010: la apertura vive en lib/abrirProyector; aquí solo estados aria-live.
   const abrirProyector = useCallback(async () => {
     const destino = await abrirVentanaProyector();
     if (destino === "bloqueada") {
@@ -71,16 +68,8 @@ export default function HomePage() {
   }, []);
 
   return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        minHeight: "100vh",
-        fontFamily: "system-ui, sans-serif",
-      }}
-    >
-      {/* FEAT-010/D9/AC11: navbar de secciones; se renderiza aquí y en
-          /canciones — NO en el layout raíz (no debe aparecer en /proyector). */}
+    <div style={{ display: "flex", flexDirection: "column", minHeight: "100vh", fontFamily: "system-ui, sans-serif" }}>
+      {/* FEAT-010/D9/AC11: navbar solo en / y /canciones, nunca en /proyector. */}
       <Navbar />
       <main style={{ display: "flex", flex: 1 }}>
         <HistoryPanel items={historial} onSelect={onSelectHistorial} actual={actual} onLimpiar={limpiarHistorial} />
