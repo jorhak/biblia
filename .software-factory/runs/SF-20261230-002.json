@@ -1,0 +1,103 @@
+{
+  "run_id": "SF-20261230-002",
+  "feature_id": "FEAT-005",
+  "title": "Claridad documental: orden de arranque, curl copy-paste con salida, manual de usuario, skill docs-update",
+  "branch": "feature/FEAT-005-docs-clarity",
+  "current_phase": "review",
+  "status": "approved",
+  "stopped_at": null,
+  "last_commit": "5aa15db",
+  "created_at": "2026-12-30T17:23:28Z",
+  "updated_at": "2026-12-30T17:26:25Z",
+  "phases": {
+    "spec": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "Alcance FEAT-005: orden de arranque+conflictos puertos, curl copy-paste con salida real, manual-usuario completo, skill docs-update-after-merge. Docs auditados: instalacion(70L), manual-usuario(11L stub), backend-postgres(155L), arquitectura(32L)"
+    },
+    "research": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "Captura verbatim de 9 respuestas HTTP reales en :8080 (health/lista/capitulo/singular/400/404x2/405); frontend sin node_modules (npm install requerido); .env.example puertos 8080/5432; compose db sin healthcheck failure"
+    },
+    "test_first": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "Casos: cmp byte-a-byte head -c 200 vs doc (MATCH), pr_check --base develop (PASS), DB 31104|66, smoke HTTP 200/404/405"
+    },
+    "implement": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "Commit 5aa15db: docs/instalacion.md reescrito (orden 1-2-3, tabla conflictos puertos, curl+salida), docs/manual-usuario.md completo (86L nuevas), docs/backend-postgres.md +1L (endpoint singular en tabla), skill docs-update-after-merge creada"
+    },
+    "verify_parallel": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "Suite verde: gofmt/vet limpio, unit ok, integration ok (0.235s), DB 31104|66; wikilinks resueltos; sin secretos en docs; pr_check PASS",
+      "audits": {
+        "seguridad": "PASS",
+        "ux": "PASS",
+        "ui": "PASS",
+        "arquitectura": "PASS",
+        "system_design": "PASS",
+        "patrones": "PASS"
+      }
+    },
+    "review": {
+      "status": "approved",
+      "attempts": 1,
+      "note": "Gate manual (fallback aprobado): spec cumplida 4/4 requisitos, evidencia verbatim (cmp byte-a-byte), sin cambios fuera de alcance"
+    }
+  },
+  "history": [
+    {
+      "timestamp": "2026-12-30T17:23:28Z",
+      "phase": "spec",
+      "status": "in_progress",
+      "note": "Inicio de ejecución para FEAT-005: Claridad documental: orden de arranque, curl copy-paste con salida, manual de usuario, skill docs-update",
+      "commit": "ec9b70e"
+    },
+    {
+      "timestamp": "2026-12-30T17:25:56Z",
+      "phase": "spec",
+      "status": "passed",
+      "note": "Alcance FEAT-005: orden de arranque+conflictos puertos, curl copy-paste con salida real, manual-usuario completo, skill docs-update-after-merge. Docs auditados: instalacion(70L), manual-usuario(11L stub), backend-postgres(155L), arquitectura(32L)",
+      "commit": "5aa15db"
+    },
+    {
+      "timestamp": "2026-12-30T17:25:56Z",
+      "phase": "research",
+      "status": "passed",
+      "note": "Captura verbatim de 9 respuestas HTTP reales en :8080 (health/lista/capitulo/singular/400/404x2/405); frontend sin node_modules (npm install requerido); .env.example puertos 8080/5432; compose db sin healthcheck failure",
+      "commit": "5aa15db"
+    },
+    {
+      "timestamp": "2026-12-30T17:25:56Z",
+      "phase": "test_first",
+      "status": "passed",
+      "note": "Casos: cmp byte-a-byte head -c 200 vs doc (MATCH), pr_check --base develop (PASS), DB 31104|66, smoke HTTP 200/404/405",
+      "commit": "5aa15db"
+    },
+    {
+      "timestamp": "2026-12-30T17:25:56Z",
+      "phase": "implement",
+      "status": "passed",
+      "note": "Commit 5aa15db: docs/instalacion.md reescrito (orden 1-2-3, tabla conflictos puertos, curl+salida), docs/manual-usuario.md completo (86L nuevas), docs/backend-postgres.md +1L (endpoint singular en tabla), skill docs-update-after-merge creada",
+      "commit": "5aa15db"
+    },
+    {
+      "timestamp": "2026-12-30T17:26:25Z",
+      "phase": "verify_parallel",
+      "status": "passed",
+      "note": "Suite verde: gofmt/vet limpio, unit ok, integration ok (0.235s), DB 31104|66; wikilinks resueltos; sin secretos en docs; pr_check PASS",
+      "commit": "5aa15db"
+    },
+    {
+      "timestamp": "2026-12-30T17:26:25Z",
+      "phase": "review",
+      "status": "approved",
+      "note": "Gate manual (fallback aprobado): spec cumplida 4/4 requisitos, evidencia verbatim (cmp byte-a-byte), sin cambios fuera de alcance",
+      "commit": "5aa15db"
+    }
+  ]
+}
