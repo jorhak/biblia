@@ -81,11 +81,11 @@ Todas las respuestas de error usan el mismo *envelope*: `{"error":{"code":"...",
 
 - **Inputs**: libro, capítulo y versículo. El botón *Buscar* (o Enter) pide `GET /versiculo/{libro}/{capitulo}/{versiculo}`.
 - **Navegación con flechas**: `↑` muestra el versículo anterior y `↓` el siguiente. En los bordes hay salto entre capítulos: `↑` en el versículo 1 (con capítulo > 1) lleva al último versículo del capítulo anterior; `↓` en el último versículo lleva al versículo 1 del capítulo siguiente (el máximo se obtiene de `GET /versiculos/{libro}/{capitulo}`). Mientras escribes en un input, el navegador conserva su comportamiento nativo (las flechas no navegan).
-- **Historial** (columna izquierda): los últimos 20 versículos visitados, más reciente primero, sin duplicados consecutivos; se persiste en `localStorage` (`biblia:historial`) y sobrevive a recargas. Clic en una entrada navega a ese versículo.
+- **Historial** (columna izquierda): los últimos 20 versículos **buscados**, más reciente primero, sin duplicados consecutivos; la navegación con flechas ↑/↓ **no** registra en el historial (FEAT-007). Se persiste en `localStorage` (`biblia:historial`) y sobrevive a recargas. Clic en una entrada navega a ese versículo.
 
 ### Pantalla de proyección `/proyector`
 
-Segunda pantalla para proyector/monitor externo: muestra el versículo actual en grande (texto + referencia) sobre fondo oscuro. Se sincroniza **en vivo** con la pestaña principal mediante el evento `storage` de `localStorage` (`biblia:actual`): cada vez que navegas en `/`, `/proyector` se actualiza sin recargar.
+Segunda pantalla para proyector/monitor externo: muestra el versículo actual en grande (texto + referencia) sobre fondo oscuro. Se sincroniza **en vivo** con la pestaña principal mediante el evento `storage` de `localStorage` (`biblia:actual`): cada vez que navegas en `/`, `/proyector` se actualiza sin recargar. Ábrela desde la pantalla principal con el botón «📽 Abrir proyector» (FEAT-007), que la abre en una **pestaña nueva** — el evento `storage` solo se dispara entre pestañas del mismo origen.
 
 ## Solución de problemas comunes
 

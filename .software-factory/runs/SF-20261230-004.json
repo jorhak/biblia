@@ -1,0 +1,79 @@
+{
+  "run_id": "SF-20261230-004",
+  "feature_id": "FEAT-007",
+  "title": "Boton abrir /proyector + historial solo con busquedas",
+  "branch": "feature/FEAT-007-boton-proyector-historial",
+  "current_phase": "review",
+  "status": "approved",
+  "stopped_at": null,
+  "last_commit": "96549d4",
+  "created_at": "2026-12-30T18:02:49Z",
+  "updated_at": "2026-12-30T18:09:50Z",
+  "phases": {
+    "spec": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "Cambio pequeno descompuesto por el orquestador (no requiere @architect): T1 useVersiculo.ts aplicar(v, registrarHistorial) — buscar registra, navegar no; T2 page.tsx boton type=button que abre /proyector en pestana nueva (window.open noopener) — el evento storage solo sincroniza entre pestanas; T3 verificacion lint+build+smoke. Sin dependencias nuevas, sin tocar backend."
+    },
+    "research": {
+      "status": "pending",
+      "attempts": 0
+    },
+    "test_first": {
+      "status": "pending",
+      "attempts": 0
+    },
+    "implement": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "Contingencia ERROR.md #8 (modelo muse-glimmer no existe en servidor Ollama): orquestador implementa T1-T3. T1 aplicar(v, registrarHistorial) en useVersiculo.ts; buscar=true, navegar=false (3 sitios). T2 boton type=button window.open(/proyector,_blank,noopener) en page.tsx + texto descriptivo. T3 lint OK, build OK, smoke backend/frontend/proyector 200. Commit 96549d4."
+    },
+    "verify_parallel": {
+      "status": "in_progress",
+      "attempts": 1,
+      "note": "Auditorias pendientes; enviando a @reviewer (qwen4 disponible)."
+    },
+    "review": {
+      "status": "approved",
+      "attempts": 1,
+      "note": "REVIEWER APPROVE FEAT-007: spec cumplida (historial solo busquedas, 3 sitios de navegar con false; boton window.open /proyector _blank noopener), sin regresiones (ACTUAL_KEY siempre se escribe, sync /proyector intacto), pr_check --base develop PASS 36/400. Observaciones menores no bloqueantes: aria-hidden en emoji, re-fetch en click de historial (FEAT-006, fuera de alcance)."
+    }
+  },
+  "history": [
+    {
+      "timestamp": "2026-12-30T18:02:49Z",
+      "phase": "spec",
+      "status": "in_progress",
+      "note": "Inicio de ejecución para FEAT-007: Boton abrir /proyector + historial solo con busquedas",
+      "commit": "0b66823"
+    },
+    {
+      "timestamp": "2026-12-30T18:03:20Z",
+      "phase": "spec",
+      "status": "passed",
+      "note": "Cambio pequeno descompuesto por el orquestador (no requiere @architect): T1 useVersiculo.ts aplicar(v, registrarHistorial) — buscar registra, navegar no; T2 page.tsx boton type=button que abre /proyector en pestana nueva (window.open noopener) — el evento storage solo sincroniza entre pestanas; T3 verificacion lint+build+smoke. Sin dependencias nuevas, sin tocar backend.",
+      "commit": "0b66823"
+    },
+    {
+      "timestamp": "2026-12-30T18:06:46Z",
+      "phase": "implement",
+      "status": "passed",
+      "note": "Contingencia ERROR.md #8 (modelo muse-glimmer no existe en servidor Ollama): orquestador implementa T1-T3. T1 aplicar(v, registrarHistorial) en useVersiculo.ts; buscar=true, navegar=false (3 sitios). T2 boton type=button window.open(/proyector,_blank,noopener) en page.tsx + texto descriptivo. T3 lint OK, build OK, smoke backend/frontend/proyector 200. Commit 96549d4.",
+      "commit": "96549d4"
+    },
+    {
+      "timestamp": "2026-12-30T18:06:46Z",
+      "phase": "verify_parallel",
+      "status": "in_progress",
+      "note": "Auditorias pendientes; enviando a @reviewer (qwen4 disponible).",
+      "commit": "96549d4"
+    },
+    {
+      "timestamp": "2026-12-30T18:09:50Z",
+      "phase": "review",
+      "status": "approved",
+      "note": "REVIEWER APPROVE FEAT-007: spec cumplida (historial solo busquedas, 3 sitios de navegar con false; boton window.open /proyector _blank noopener), sin regresiones (ACTUAL_KEY siempre se escribe, sync /proyector intacto), pr_check --base develop PASS 36/400. Observaciones menores no bloqueantes: aria-hidden en emoji, re-fetch en click de historial (FEAT-006, fuera de alcance).",
+      "commit": "96549d4"
+    }
+  ]
+}
