@@ -27,8 +27,16 @@ func main() {
 	}
 	defer repo.Close()
 
-	log.Printf("biblia-backend escuchando en :%s", port)
-	if err := http.ListenAndServe(":"+port, routes.NewRouter(repo)); err != nil {
+	// FEAT-004: el adaptador de nombres de libros se construye al arrancar
+	// con los nombres canónicos almacenados (fail-fast como el repositorio).
+	bookNames, err := repo.DistinctBooks(context.Background())
+	if err != nil {
+		log.Fatalf("error cargando los nombres de libros: %v", err)
+	}
+	books := models.NewBookResolver(bookNames)
+
+	log.Printf("biblia-backend escuchando en :%s (%d libros)", port, len(bookNames))
+	if err := http.ListenAndServe(":"+port, routes.NewRouter(repo, books)); err != nil {
 		log.Fatal(err)
 	}
 }

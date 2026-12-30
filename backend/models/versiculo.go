@@ -22,4 +22,10 @@ type VerseRepository interface {
 	// FindByChapter devuelve los versículos del capítulo indicado, ordenados
 	// por versiculo. Devuelve slice nil (o vacío) si el capítulo no existe.
 	FindByChapter(ctx context.Context, libro string, capitulo int) ([]Versiculo, error)
+	// FindVerse devuelve el versículo identificado por (libro, capitulo,
+	// versiculo). Devuelve nil, nil si no existe (FEAT-004).
+	FindVerse(ctx context.Context, libro string, capitulo, versiculo int) (*Versiculo, error)
+	// DistinctBooks devuelve los nombres canónicos de libro distintos,
+	// ordenados (FEAT-004).
+	DistinctBooks(ctx context.Context) ([]string, error)
 }

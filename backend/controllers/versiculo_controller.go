@@ -15,21 +15,27 @@ const (
 	maxLimit     = 100
 )
 
-// verseController agrupa el repositorio de versículos para los handlers HTTP.
+// verseController agrupa el repositorio de versículos y el adaptador de
+// nombres de libros para los handlers HTTP.
 type verseController struct {
-	repo models.VerseRepository
+	repo  models.VerseRepository
+	books *models.BookResolver
 }
 
 // NewVerseController devuelve un http.Handler con las rutas de versículos:
 //   - GET /versiculos?limit=&offset= (listado paginado, CA-4/CA-6/CA-7)
 //   - GET /versiculos/{libro}/{capitulo} (capítulo, CA-5/CA-8)
+//   - GET /versiculo/{libro}/{capitulo}/{versiculo} (singular, FEAT-004)
 //
-// Los métodos no GET sobre ambas rutas deben responder 405 method_not_allowed.
-func NewVerseController(repo models.VerseRepository) http.Handler {
-	c := &verseController{repo: repo}
+// El adaptador books resuelve nombres de libros con o sin acentos (FEAT-004).
+// Los métodos no GET sobre las rutas de versículos deben responder 405.
+func NewVerseController(repo models.VerseRepository, books *models.BookResolver) http.Handler {
+	c := &verseController{repo: repo, books: books}
 	mux := http.NewServeMux()
 	mux.HandleFunc("/versiculos", c.handleList)
 	mux.HandleFunc("/versiculos/", c.handleChapter)
+	mux.HandleFunc("/versiculo", c.handleVerse)
+	mux.HandleFunc("/versiculo/", c.handleVerse)
 	return mux
 }
 
@@ -117,6 +123,10 @@ func (c *verseController) handleChapter(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	libro := parts[0]
+	// FEAT-004: resolver variantes sin acentos/mayúsculas al nombre canónico.
+	if resolved, ok := c.books.Resolve(libro); ok {
+		libro = resolved
+	}
 	capitulo, err := strconv.Atoi(parts[1])
 	if err != nil || capitulo < 1 {
 		writeError(w, http.StatusNotFound, "not_found", "capítulo inválido; debe ser un número positivo")
@@ -137,5 +147,51 @@ func (c *verseController) handleChapter(w http.ResponseWriter, r *http.Request) 
 		"libro":      libro,
 		"capitulo":   capitulo,
 		"versiculos": versiculos,
+	})
+}
+
+// handleVerse sirve GET /versiculo/{libro}/{capitulo}/{versiculo} resolviendo
+// variantes del nombre del libro con o sin acentos (FEAT-004).
+func (c *verseController) handleVerse(w http.ResponseWriter, r *http.Request) {
+	if !requireGET(w, r) {
+		return
+	}
+	// r.URL.Path llega ya decodificado: no re-decodificar.
+	parts := strings.Split(strings.TrimPrefix(r.URL.Path, "/versiculo/"), "/")
+	if len(parts) != 3 || parts[0] == "" {
+		writeError(w, http.StatusNotFound, "not_found", "ruta no encontrada; use /versiculo/{libro}/{capitulo}/{versiculo}")
+		return
+	}
+	libro, ok := c.books.Resolve(parts[0])
+	if !ok {
+		writeError(w, http.StatusNotFound, "not_found", "libro no encontrado")
+		return
+	}
+	capitulo, err := strconv.Atoi(parts[1])
+	if err != nil || capitulo < 1 {
+		writeError(w, http.StatusNotFound, "not_found", "capítulo inválido; debe ser un número positivo")
+		return
+	}
+	versiculo, err := strconv.Atoi(parts[2])
+	if err != nil || versiculo < 1 {
+		writeError(w, http.StatusNotFound, "not_found", "versículo inválido; debe ser un número positivo")
+		return
+	}
+
+	v, err := c.repo.FindVerse(r.Context(), libro, capitulo, versiculo)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "internal", "error interno al consultar el versículo")
+		return
+	}
+	if v == nil {
+		writeError(w, http.StatusNotFound, "not_found", "versículo no encontrado")
+		return
+	}
+
+	writeJSON(w, http.StatusOK, map[string]any{
+		"libro":     v.Libro,
+		"capitulo":  v.Capitulo,
+		"versiculo": v.Versiculo,
+		"texto":     v.Texto,
 	})
 }
