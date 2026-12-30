@@ -41,13 +41,15 @@ export type CancionProyector = {
 
 /** FEAT-008: protocolo de mensajes del canal (tipo discriminado compartido).
  *  FEAT-010 amplía la unión retrócompatiblemente: los dos miembros originales
- *  no cambian; los nuevos (`cancion`, `navegar_cancion`) los ignora todo
- *  consumidor que solo los filtre por `tipo` (AC10: no regresión). */
+ *  no cambian; los nuevos (`cancion`, `navegar_cancion`, `limpiar_cancion`)
+ *  los ignora todo consumidor que solo los filtre por `tipo` (AC10: no
+ *  regresión). */
 export type MensajeProyector =
   | { tipo: "mostrar"; versiculo: Versiculo }
   | { tipo: "navegar"; direccion: -1 | 1 }
   | { tipo: "cancion"; cancion: CancionProyector }
-  | { tipo: "navegar_cancion"; direccion: -1 | 1 };
+  | { tipo: "navegar_cancion"; direccion: -1 | 1 }
+  | { tipo: "limpiar_cancion" };
 
 /** FEAT-010: exportado para reutilización sin duplicar (lo usa useCanciones). */
 export function leerJSON<T>(key: string, fallback: T): T {

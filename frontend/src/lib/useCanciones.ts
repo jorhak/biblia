@@ -222,11 +222,29 @@ export function useCanciones() {
     return () => window.removeEventListener("keydown", onKey);
   }, [navegar]);
 
-  /** FEAT-010: botón «Limpiar panel» — vacía el panel por completo (el
-   *  window.confirm vive en el componente, patrón HistoryPanel). */
+  /** FEAT-010: botón «Limpiar panel» — limpieza TOTAL de lo de la canción
+   *  (el window.confirm vive en el componente, patrón HistoryPanel): panel
+   *  «a proyectar», canción actual e índice, las tres keys de localStorage y
+   *  el proyector abierto (vuelve a «Esperando canción…»). El flujo de la
+   *  Biblia queda intacto (AC10): `limpiarHistorial` no se toca. */
   const limpiarPanel = useCallback(() => {
+    if (typeof window === "undefined") return;
     window.localStorage.removeItem(PANT_KEY);
+    window.localStorage.removeItem(CANCION_ACTUAL_KEY);
+    window.localStorage.removeItem(MODO_PROYECTOR_KEY);
     setEntradas([]);
+    setActual(null);
+    setIndice(0);
+    // Respaldo al proyector vivo: el borrado de CANCION_ACTUAL_KEY dispara el
+    // evento `storage` en OTRAS ventanas (useProyector.onStorage →
+    // aplicarCancion(null)); el postMessage garantiza la limpieza también ahí
+    // (doble vía). Esta ventana no recibe su propio storage event, por eso el
+    // estado local se limpia explícitamente arriba.
+    if (typeof BroadcastChannel !== "undefined") {
+      if (!canalRef.current) canalRef.current = new BroadcastChannel(CANAL_PROYECTOR);
+      const mensaje: MensajeProyector = { tipo: "limpiar_cancion" };
+      canalRef.current.postMessage(mensaje);
+    }
   }, []);
 
   return {

@@ -131,6 +131,9 @@ export function useProyector() {
         if (!d || typeof d !== "object") return;
         if (d.tipo === "mostrar" && d.versiculo) aplicarVersiculo(d.versiculo);
         if (d.tipo === "cancion" && d.cancion) aplicarCancion(d.cancion);
+        // FEAT-010: «Limpiar panel» en la ventana principal limpia el lienzo
+        // (modo canciones → «Esperando canción…»); no toca el modo biblia.
+        if (d.tipo === "limpiar_cancion") aplicarCancion(null);
         // {tipo:"navegar"} y {tipo:"navegar_cancion"} son anuncios hacia la
         // ventana principal, no contenido: se ignoran aquí.
       };
