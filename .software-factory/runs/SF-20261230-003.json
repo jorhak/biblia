@@ -3,12 +3,12 @@
   "feature_id": "FEAT-006",
   "title": "Frontend visor de versiculos: inputs, navegacion con flechas, historial y pantalla proyector",
   "branch": "feature/FEAT-006-frontend-versiculos",
-  "current_phase": "research",
+  "current_phase": "test_first",
   "status": "passed",
   "stopped_at": null,
-  "last_commit": "fb41221",
+  "last_commit": "5415339",
   "created_at": "2026-12-30T17:37:03Z",
-  "updated_at": "2026-12-30T17:37:28Z",
+  "updated_at": "2026-12-30T17:40:22Z",
   "phases": {
     "spec": {
       "status": "passed",
@@ -21,8 +21,9 @@
       "note": "Contratos verificados: backend/routes/routes.go:13-20 (mux /health + VerseController), controllers/versiculo_controller.go:43-50 (writeJSON/writeError envelope), models/versiculo.go:8-11 (json libro/capitulo/versiculo/texto); frontend vacio (app/layout.tsx, app/page.tsx placeholder, components/REGISTRY.md sin componentes); sin node_modules; sin CORS en backend (grep 0 coincidencias)"
     },
     "test_first": {
-      "status": "pending",
-      "attempts": 0
+      "status": "passed",
+      "attempts": 1,
+      "note": "T1 rojo->verde: backend/routes/routes_cors_test.go (5 casos) + middleware withCORS; commit 5415339; go test ./... ok"
     },
     "implement": {
       "status": "pending",
@@ -58,6 +59,13 @@
       "status": "passed",
       "note": "Contratos verificados: backend/routes/routes.go:13-20 (mux /health + VerseController), controllers/versiculo_controller.go:43-50 (writeJSON/writeError envelope), models/versiculo.go:8-11 (json libro/capitulo/versiculo/texto); frontend vacio (app/layout.tsx, app/page.tsx placeholder, components/REGISTRY.md sin componentes); sin node_modules; sin CORS en backend (grep 0 coincidencias)",
       "commit": "fb41221"
+    },
+    {
+      "timestamp": "2026-12-30T17:40:22Z",
+      "phase": "test_first",
+      "status": "passed",
+      "note": "T1 rojo->verde: backend/routes/routes_cors_test.go (5 casos) + middleware withCORS; commit 5415339; go test ./... ok",
+      "commit": "5415339"
     }
   ]
 }
