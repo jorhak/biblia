@@ -1,7 +1,7 @@
 ---
 description: Investiga documentación, APIs, patrones y código existente con fuentes citadas.
 mode: subagent
-model: ollama-aws/qwen3.8:27b
+model: ollama-aws/qwen4:latest
 permission:
   edit: deny
   bash:

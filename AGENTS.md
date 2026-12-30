@@ -36,11 +36,11 @@ Este repositorio opera bajo la estrategia de **Software Factory** basada en la c
 
 | Rol | Modo | Modelo | Responsabilidad |
 | :--- | :--- | :--- | :--- |
-| **orquestador** | `primary` | `ollama-aws/qwen3.8:27b` | Planifica tareas, descompone en unidades atómicas, delega y coordina el pipeline. No escribe código directamente si puede delegarlo. |
+| **orquestador** | `primary` | `ollama-aws/qwen4:latest` | Planifica tareas, descompone en unidades atómicas, delega y coordina el pipeline. No escribe código directamente si puede delegarlo. |
 | **architect** | `subagent` | `ollama-aws/qwen4:latest` | Define especificaciones técnicas, contratos, criterios de aceptación y plan de descomposición antes de implementar. |
-| **research** | `subagent` | `ollama-aws/qwen3.8:27b` | Investiga documentación, APIs, patrones y código existente. Devuelve resúmenes concisos con fuentes citadas (`archivo:línea` o URL). No escribe código de producción. |
+| **research** | `subagent` | `ollama-aws/qwen4:latest` | Investiga documentación, APIs, patrones y código existente. Devuelve resúmenes concisos con fuentes citadas (`archivo:línea` o URL). No escribe código de producción. |
 | **test** | `subagent` | `ollama-aws/qwen4:latest` | Diseña casos de prueba (incluyendo borde y error), ejecuta la suite y reporta fallos con pasos de reproducción. Criterio adversarial. |
-| **implement** | `subagent` | `ollama-aws/muse-glimmer:30b` | Escribe y refactoriza código de producción limpio siguiendo el plan y las convenciones del repo. Lee antes de escribir. |
+| **implement** | `subagent` | `ollama-aws/qwen4:latest` | Escribe y refactoriza código de producción limpio siguiendo el plan y las convenciones del repo. Lee antes de escribir. |
 | **reviewer** | `subagent` | `ollama-aws/qwen4:latest` | Audita calidad, seguridad, cumplimiento de la especificación y cobertura de pruebas antes de cerrar la entrega. |
 
 ## Pipeline de Software Factory
