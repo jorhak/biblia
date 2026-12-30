@@ -16,6 +16,7 @@ API HTTP en **Go** que sirve los **31.104 versículos RVR1960** desde **Postgres
 | `GET` | `/health` | Salud del servicio (JSON). |
 | `GET` | `/versiculos` | Versículos paginados (parámetros `offset`, `limit` 1–100, default 20). |
 | `GET` | `/versiculos/{libro}/{capitulo}` | Todos los versículos de un capítulo. |
+| `GET` | `/versiculo/{libro}/{capitulo}/{versiculo}` | Versículo singular (FEAT-004); el adaptador resuelve acentos/mayúsculas y nombres con "S." (`%20`). |
 
 Todos los endpoints responden `Content-Type: application/json; charset=utf-8` (ver [[instalacion]] para ejecutar).
 
