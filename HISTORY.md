@@ -32,3 +32,5 @@
 - **2026-12-30 ~20:40Z** — **FEAT-008 en curso**: proyección en ventana emergente (no pestaña). verify_parallel: 2 [MAYOR] (canal muerto postMessage; MVC Vista con lógica) → bucle a `@implement` con correcciones C1-C9. Run `SF-20261230-005`.
 - **2026-12-30 ~21:00Z** — **FEAT-008 verify_parallel**: rodeo C1-C9 aplicado; re-verificación verde (lint/build/smoke 200/200). Re-auditorías MVC/Patrones/SystemDesign lanzadas.
 - **2026-12-30 ~21:20Z** — **FEAT-008 cerrado**: review gate APPROVE; merge --no-ff a develop y qa. Run `SF-20261230-005` approved.
+- **2026-12-30 ~21:30Z** — **FEAT-008 docs post-merge**: manual-usuario y arquitectura actualizados al mecanismo real (ventana emergente + BroadcastChannel); docs-update-after-merge completado.
+- **2026-12-30 ~21:45Z** — **FEAT-008 cierre definitivo**: run SF-20261230-005 APPROVE (review gate 8/8); docs post-merge actualizados; develop/qa con contenido idéntico y pusheados a origin; rama feature/FEAT-008-ventana-proyector eliminada.
