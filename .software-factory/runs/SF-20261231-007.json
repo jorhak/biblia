@@ -3,12 +3,12 @@
   "feature_id": "FEAT-017",
   "title": "Busqueda de canciones: no mostrar resultados con input en blanco",
   "branch": "feature/FEAT-017-busqueda-blanca-sin-resultados",
-  "current_phase": "verify_parallel",
-  "status": "passed",
+  "current_phase": "review",
+  "status": "approved",
   "stopped_at": null,
-  "last_commit": "18c9c97",
+  "last_commit": "9da91bf",
   "created_at": "2026-12-31T06:11:26Z",
-  "updated_at": "2026-12-31T06:22:07Z",
+  "updated_at": "2026-12-31T06:24:01Z",
   "phases": {
     "spec": {
       "status": "passed",
@@ -36,8 +36,9 @@
       "note": "6 auditorias en paralelo: Seguridad OWASP PASS, Arquitectura MVC PASS, UX PASS, UI PASS, Patrones PASS, SystemDesign APPROVE. Sin hallazgos CRITICOS/MAYORES; menores no bloqueantes: normalizarTexto(null) hardening opcional, aria-live contador (preexistente), redundancia cosmetica catalogo vacio+query, JSDoc puntajeCancion, docs post-merge D5 planificado."
     },
     "review": {
-      "status": "pending",
-      "attempts": 0
+      "status": "approved",
+      "attempts": 1,
+      "note": "Reviewer APPROVE: AC1-AC6 cumplidos, suite 18/18 reejecutada, lint 0 errores, pr_check --base develop PASS 165/400 (FAIL vs main preexistente ARQ-2 backlog). Docs post-merge D5 pendiente de compuerta."
     }
   },
   "history": [
@@ -82,6 +83,13 @@
       "status": "passed",
       "note": "6 auditorias en paralelo: Seguridad OWASP PASS, Arquitectura MVC PASS, UX PASS, UI PASS, Patrones PASS, SystemDesign APPROVE. Sin hallazgos CRITICOS/MAYORES; menores no bloqueantes: normalizarTexto(null) hardening opcional, aria-live contador (preexistente), redundancia cosmetica catalogo vacio+query, JSDoc puntajeCancion, docs post-merge D5 planificado.",
       "commit": "18c9c97"
+    },
+    {
+      "timestamp": "2026-12-31T06:24:01Z",
+      "phase": "review",
+      "status": "approved",
+      "note": "Reviewer APPROVE: AC1-AC6 cumplidos, suite 18/18 reejecutada, lint 0 errores, pr_check --base develop PASS 165/400 (FAIL vs main preexistente ARQ-2 backlog). Docs post-merge D5 pendiente de compuerta.",
+      "commit": "9da91bf"
     }
   ]
 }
