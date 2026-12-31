@@ -1,7 +1,8 @@
 // FEAT-010: lógica PURA de búsqueda difusa coherente (MVC: capa de modelo;
 // sin DOM, testeable con node). Spec D5: substring normalizado (base alta) +
-// tolerancia a typos vía Damerau ≤1 ACOTADO a palabras de ≥4 letras; query
-// vacía → lista completa (coherente, no forzoso).
+// tolerancia a typos vía Damerau ≤1 ACOTADO a palabras de ≥4 letras.
+// FEAT-017 reemplaza la decisión FEAT-010 D5: query vacía/solo espacios → []
+// (el usuario pide que con el input en blanco no se muestre nada).
 import type { Cancion } from "./api";
 
 /** FEAT-010: NFD + strip de diacríticos + lowercase; conserva espacios internos. */
@@ -90,11 +91,11 @@ export function puntajeCancion(q: string, c: Cancion): number {
   );
 }
 
-/** FEAT-010: búsqueda difusa coherente: filtra puntaje > 0 y ordena por
- *  puntaje desc (estable). Query vacía/solo espacios → lista completa. */
+/** FEAT-017 (reemplaza FEAT-010 D5): búsqueda difusa coherente: filtra puntaje
+ *  > 0 y ordena por puntaje desc (estable). Query vacía/solo espacios → []. */
 export function buscarCanciones(q: string, lista: Cancion[]): Cancion[] {
   const qn = normalizarTexto(q).trim();
-  if (!qn) return [...lista];
+  if (!qn) return []; // FEAT-017: input en blanco no muestra resultados
   return lista
     .map((c) => ({ c, p: puntajeCancion(qn, c) }))
     .filter((x) => x.p > 0)
