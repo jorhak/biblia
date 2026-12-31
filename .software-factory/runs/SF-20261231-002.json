@@ -3,12 +3,12 @@
   "feature_id": "FEAT-012",
   "title": "UNIQUE titulo + dedup BD viva + contrato 409",
   "branch": "feature/FEAT-012-unique-titulo",
-  "current_phase": "research",
-  "status": "passed",
+  "current_phase": "review",
+  "status": "approved",
   "stopped_at": null,
-  "last_commit": "cde2150",
+  "last_commit": "d796740",
   "created_at": "2026-12-31T01:13:53Z",
-  "updated_at": "2026-12-31T01:20:43Z",
+  "updated_at": "2026-12-31T02:34:16Z",
   "phases": {
     "spec": {
       "status": "passed",
@@ -21,20 +21,32 @@
       "note": "@research verifico 9 puntos del spec: todos CONFIRMADO (envelope error writeError versiculo_controller.go:50-54; pgconn mismo modulo pgx v5.7.2 sin deps nuevas; applyCancionesSchema main.go:40 log.Fatalf fail-fast; initdb solo primer arranque cubierto por go:embed; collation en_US.utf8 case/space/acento/ñ-sensible resuelve R3; harness 148 lineas extensible; sin cleanup entre tests -> titulos unicos por ejecucion; cadena frontend 409 completa api.ts:115->useCanciones.ts:142->CancionForm role=alert:141; BD 0 filas sin indice unico). 2 discrepancias cosmeticas de cita de linea corregidas en spec."
     },
     "test_first": {
-      "status": "pending",
-      "attempts": 0
+      "status": "passed",
+      "attempts": 1,
+      "note": "T4+T5 listos con rojo esperado verificado: Go integration (AC8) compilea solo con 'undefined: ErrTituloDuplicado' (gap T2 exacto); harness contrato (AC3) falla 201!=409; probe AC4 10/10 iters 2x201/0x409 y AC5 reenvio exacto 201 (sin indice unico = D-SD-1 abierto). Sin regresiones: gofmt/vet/go test ok, npm lint ok, defectos+e2e exit=0."
     },
     "implement": {
-      "status": "pending",
-      "attempts": 0
+      "status": "passed",
+      "attempts": 1,
+      "note": "T1-T3 producción + T4 tests integración + T5 harness: suite integration 13/13 verde en doble corrida, harness 15/15, gofmt/vet/build RC=0 (verificación independiente del orquestador)"
     },
     "verify_parallel": {
-      "status": "pending",
-      "attempts": 0
+      "status": "passed",
+      "attempts": 1,
+      "note": "Registro completo de las 6 auditorias (correccion de flag argparse: un solo --audit con los 6 valores): seguridad=PASS ux=PASS ui=PASS arquitectura=PASS system_design=PASS patrones=PASS. 0 bloqueantes. Verificacion de primera mano del orquestador: gofmt/vet/build/unit RC=0, integration doble corrida RC=0/0, harness 15/15 RC=0. T8 commit d796740.",
+      "audits": {
+        "seguridad": "PASS",
+        "ux": "PASS",
+        "ui": "PASS",
+        "arquitectura": "PASS",
+        "system_design": "PASS",
+        "patrones": "PASS"
+      }
     },
     "review": {
-      "status": "pending",
-      "attempts": 0
+      "status": "approved",
+      "attempts": 1,
+      "note": "APPROVE @reviewer: 11/11 AC verificadas con evidencia ejecutada propia (AC11 docs post-merge por disenio). pr_check --base develop PASS 355/400. RC=0 en gofmt/vet/build/unit/integration x2/harness 15/15/defectos/e2e/lint. Fail-fast AC2 reproducido de forma aislada (RC=1, 23505). Sin bloqueantes. Riesgos post-merge documentados: gate arranque D2 (nota instalacion AC11), colacion D4, trailing newline json.Encoder, CORS* heredado."
     }
   },
   "history": [
@@ -58,6 +70,41 @@
       "status": "passed",
       "note": "@research verifico 9 puntos del spec: todos CONFIRMADO (envelope error writeError versiculo_controller.go:50-54; pgconn mismo modulo pgx v5.7.2 sin deps nuevas; applyCancionesSchema main.go:40 log.Fatalf fail-fast; initdb solo primer arranque cubierto por go:embed; collation en_US.utf8 case/space/acento/ñ-sensible resuelve R3; harness 148 lineas extensible; sin cleanup entre tests -> titulos unicos por ejecucion; cadena frontend 409 completa api.ts:115->useCanciones.ts:142->CancionForm role=alert:141; BD 0 filas sin indice unico). 2 discrepancias cosmeticas de cita de linea corregidas en spec.",
       "commit": "cde2150"
+    },
+    {
+      "timestamp": "2026-12-31T01:28:06Z",
+      "phase": "test_first",
+      "status": "passed",
+      "note": "T4+T5 listos con rojo esperado verificado: Go integration (AC8) compilea solo con 'undefined: ErrTituloDuplicado' (gap T2 exacto); harness contrato (AC3) falla 201!=409; probe AC4 10/10 iters 2x201/0x409 y AC5 reenvio exacto 201 (sin indice unico = D-SD-1 abierto). Sin regresiones: gofmt/vet/go test ok, npm lint ok, defectos+e2e exit=0.",
+      "commit": "a5732b5"
+    },
+    {
+      "timestamp": "2026-12-31T01:51:32Z",
+      "phase": "implement",
+      "status": "passed",
+      "note": "T1-T3 producción + T4 tests integración + T5 harness: suite integration 13/13 verde en doble corrida, harness 15/15, gofmt/vet/build RC=0 (verificación independiente del orquestador)",
+      "commit": "a5732b5"
+    },
+    {
+      "timestamp": "2026-12-31T02:25:31Z",
+      "phase": "verify_parallel",
+      "status": "passed",
+      "note": "6/6 auditorias PASS, 0 bloqueantes. T8 (d796740): DDL inline del test de setup sincronizado con 03_canciones.sql, %w doble en wrapCreateError, fake con unicidad + TestCancionesPostTituloDuplicado. Verificacion independiente del orquestador: gofmt/vet/build/unit RC=0, suite integration doble corrida RC=0/0, harness contrato 15/15 RC=0. BD viva: COUNT=33, last_value=45, 0 duplicados, indice canciones_titulo_uniq presente. Sugerencias no bloqueantes quedan en backlog docs post-merge (S2 regla BD compartida, H2 nota instalacion fail-fast, tonos de error, mensaje red, foco tras 409).",
+      "commit": "d796740"
+    },
+    {
+      "timestamp": "2026-12-31T02:25:48Z",
+      "phase": "verify_parallel",
+      "status": "passed",
+      "note": "Registro completo de las 6 auditorias (correccion de flag argparse: un solo --audit con los 6 valores): seguridad=PASS ux=PASS ui=PASS arquitectura=PASS system_design=PASS patrones=PASS. 0 bloqueantes. Verificacion de primera mano del orquestador: gofmt/vet/build/unit RC=0, integration doble corrida RC=0/0, harness 15/15 RC=0. T8 commit d796740.",
+      "commit": "d796740"
+    },
+    {
+      "timestamp": "2026-12-31T02:34:16Z",
+      "phase": "review",
+      "status": "approved",
+      "note": "APPROVE @reviewer: 11/11 AC verificadas con evidencia ejecutada propia (AC11 docs post-merge por disenio). pr_check --base develop PASS 355/400. RC=0 en gofmt/vet/build/unit/integration x2/harness 15/15/defectos/e2e/lint. Fail-fast AC2 reproducido de forma aislada (RC=1, 23505). Sin bloqueantes. Riesgos post-merge documentados: gate arranque D2 (nota instalacion AC11), colacion D4, trailing newline json.Encoder, CORS* heredado.",
+      "commit": "d796740"
     }
   ]
 }
