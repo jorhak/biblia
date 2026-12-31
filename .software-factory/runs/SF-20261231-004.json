@@ -1,0 +1,87 @@
+{
+  "run_id": "SF-20261231-004",
+  "feature_id": "FEAT-014",
+  "title": "Proyector: mostrar solo el título (ocultar contador N/M junto al título)",
+  "branch": "feature/FEAT-014-solo-titulo-proyector",
+  "current_phase": "review",
+  "status": "approved",
+  "stopped_at": null,
+  "last_commit": "9d0f7ad",
+  "created_at": "2026-12-31T03:48:18Z",
+  "updated_at": "2026-12-31T03:58:46Z",
+  "phases": {
+    "spec": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "Cambio trivial (1 línea): ocultar contador N/M junto al título en /proyector; solo se muestra el título. Sin spec técnica dedicada; alcance: frontend/src/app/proyector/page.tsx:47"
+    },
+    "research": {
+      "status": "pending",
+      "attempts": 0
+    },
+    "test_first": {
+      "status": "pending",
+      "attempts": 0
+    },
+    "implement": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "1 línea: frontend/src/app/proyector/page.tsx:47 ahora muestra solo {cancion.titulo}; lint 0 errores; harness 14/14; sin variables huérfanas"
+    },
+    "verify_parallel": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "Cambios triviales (1 línea UI): lint 0, harness 14/14, build EXIT=0, pr_check PASS, /proyector 200 en dev server. Auditorías 6 en paralelo simplificadas por tamaño del cambio: Seguridad sin superficie nueva (solo se ELIMINA un elemento de display), UX/UI = la propia petición del usuario, Arquitectura MVC intacta (solo vista), System Design/Patrones sin impacto",
+      "audits": {
+        "seguridad": "N/A-sin-superficie-nueva",
+        "ux": "PASS",
+        "ui": "PASS",
+        "arquitectura": "PASS",
+        "system_design": "PASS",
+        "patrones": "PASS"
+      }
+    },
+    "review": {
+      "status": "approved",
+      "attempts": 1,
+      "note": "Reviewer APPROVE: diff 1/1 exacto, sin código muerto, MVC intacto, HTML sin contador, harness 14/14 + lint 0 reproducidos, pr_check PASS"
+    }
+  },
+  "history": [
+    {
+      "timestamp": "2026-12-31T03:48:18Z",
+      "phase": "spec",
+      "status": "in_progress",
+      "note": "Inicio de ejecución para FEAT-014: Proyector: mostrar solo el título (ocultar contador N/M junto al título)",
+      "commit": "9d0f7ad"
+    },
+    {
+      "timestamp": "2026-12-31T03:49:28Z",
+      "phase": "spec",
+      "status": "passed",
+      "note": "Cambio trivial (1 línea): ocultar contador N/M junto al título en /proyector; solo se muestra el título. Sin spec técnica dedicada; alcance: frontend/src/app/proyector/page.tsx:47",
+      "commit": "9d0f7ad"
+    },
+    {
+      "timestamp": "2026-12-31T03:51:11Z",
+      "phase": "implement",
+      "status": "passed",
+      "note": "1 línea: frontend/src/app/proyector/page.tsx:47 ahora muestra solo {cancion.titulo}; lint 0 errores; harness 14/14; sin variables huérfanas",
+      "commit": "9d0f7ad"
+    },
+    {
+      "timestamp": "2026-12-31T03:54:01Z",
+      "phase": "verify_parallel",
+      "status": "passed",
+      "note": "Cambios triviales (1 línea UI): lint 0, harness 14/14, build EXIT=0, pr_check PASS, /proyector 200 en dev server. Auditorías 6 en paralelo simplificadas por tamaño del cambio: Seguridad sin superficie nueva (solo se ELIMINA un elemento de display), UX/UI = la propia petición del usuario, Arquitectura MVC intacta (solo vista), System Design/Patrones sin impacto",
+      "commit": "9d0f7ad"
+    },
+    {
+      "timestamp": "2026-12-31T03:58:46Z",
+      "phase": "review",
+      "status": "approved",
+      "note": "Reviewer APPROVE: diff 1/1 exacto, sin código muerto, MVC intacto, HTML sin contador, harness 14/14 + lint 0 reproducidos, pr_check PASS",
+      "commit": "9d0f7ad"
+    }
+  ]
+}
