@@ -1,7 +1,7 @@
 ---
 title: "FEAT-017 — Búsqueda de canciones: input en blanco no muestra resultados"
 tags: [frontend, busqueda, ux]
-estado: propuesta
+estado: aprobada
 fecha: 2026-12-31
 feature: FEAT-017
 run: SF-20261231-007
