@@ -65,3 +65,15 @@ Cancionero de canciones con registro (título, cantante opcional, género enum c
 | **Vista** | `frontend/src/app/canciones/page.tsx` | Pantalla `/canciones`: buscador, listado paginado, panel izquierdo «a proyectar» con borrado, botón proyectar. |
 | **Componentes** | `frontend/src/components/{CancionSearch,Navbar}.tsx` | `CancionSearch` (entrada de búsqueda con debounce) y `Navbar` (Biblia/Canciones, renderizada solo desde `/` y `/canciones`, ausente en `/proyector` — AC11/D9); registrados en `frontend/src/components/REGISTRY.md`. |
 | **Pruebas** | `frontend/scripts/test-busqueda.ts`, `frontend/scripts/e2e-cdp.ts` | Lógica pura de búsqueda difusa (acentos, mayúsculas, substrings, typos ligeros, query vacía) y E2E real vía CDP con Chrome headless (contratos de la API y flujo de proyección). |
+
+## Formulario de alta de canción (FEAT-011) — Anexo
+
+Formulario «Nueva canción» en la columna derecha de `/canciones` (spec: `docs/specs/FEAT-011-alta-cancion.md`). La validación cliente es mínima (HTML5); el servidor es autoritativo (AC5). El UNIQUE en `titulo` se difiere a FEAT-012 (spec D6).
+
+| Capa MVC | Archivo(s) | Responsabilidad |
+|---|---|---|
+| **Vista** | `frontend/src/components/CancionForm.tsx` | Formulario presentacional (147 líneas): título (requerido, ≤200), cantante (opcional, ≤200), género (select cerrado), año (1000–añoActual+1), letra (requerida, ≤20000); guarda de doble submit (`guardando` + botón deshabilitado, «Guardando…»); mensaje de error del servidor íntegro (`role="alert"`); éxito → reset + confirmación `aria-live` (AC4). Registrado en `frontend/src/components/REGISTRY.md`. |
+| **Modelo (datos)** | `frontend/src/lib/api.ts` | `postCancion`: POST `/canciones` con timeout cliente de 10 s vía `AbortController` (D-SD-2); los errores HTTP se propagan intactos; envelope `{data}` esperado. |
+| **Modelo (lógica pura)** | `frontend/src/lib/cancionEstado.ts` | `construirNuevaCancion` + `GENEROS_CANCION`: payload tipado `NuevaCancion` (trim/defaults) antes del POST. |
+| **Controlador (estado)** | `frontend/src/lib/useCanciones.ts` | `crear`: separa el éxito del POST del fallo de recarga del catálogo (console.warn no bloqueante); el envío nunca usa `fetch` directo desde la vista (AC3/MVC). |
+| **Pruebas** | `frontend/scripts/test-alta-{contrato,defectos,e2e}.ts` | Harnesses de contrato 400/413/201, de casos borde y E2E (se ejecutan con `node scripts/...` desde `frontend/`, type stripping nativo de Node ≥22). |
