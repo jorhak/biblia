@@ -3,12 +3,12 @@
   "feature_id": "FEAT-012",
   "title": "UNIQUE titulo + dedup BD viva + contrato 409",
   "branch": "feature/FEAT-012-unique-titulo",
-  "current_phase": "spec",
+  "current_phase": "research",
   "status": "passed",
   "stopped_at": null,
-  "last_commit": "1542cb7",
+  "last_commit": "cde2150",
   "created_at": "2026-12-31T01:13:53Z",
-  "updated_at": "2026-12-31T01:17:19Z",
+  "updated_at": "2026-12-31T01:20:43Z",
   "phases": {
     "spec": {
       "status": "passed",
@@ -16,8 +16,9 @@
       "note": "spec 11 AC (AC1-AC11), D1-D7, T1-T7; T6 TRUNCATE ejecutada (aprobacion usuario 2026-12-31); pendiente confirmacion usuario D4 (unicidad exacta) y D2 (fail-fast arranque)"
     },
     "research": {
-      "status": "pending",
-      "attempts": 0
+      "status": "passed",
+      "attempts": 1,
+      "note": "@research verifico 9 puntos del spec: todos CONFIRMADO (envelope error writeError versiculo_controller.go:50-54; pgconn mismo modulo pgx v5.7.2 sin deps nuevas; applyCancionesSchema main.go:40 log.Fatalf fail-fast; initdb solo primer arranque cubierto por go:embed; collation en_US.utf8 case/space/acento/ñ-sensible resuelve R3; harness 148 lineas extensible; sin cleanup entre tests -> titulos unicos por ejecucion; cadena frontend 409 completa api.ts:115->useCanciones.ts:142->CancionForm role=alert:141; BD 0 filas sin indice unico). 2 discrepancias cosmeticas de cita de linea corregidas en spec."
     },
     "test_first": {
       "status": "pending",
@@ -50,6 +51,13 @@
       "status": "passed",
       "note": "spec 11 AC (AC1-AC11), D1-D7, T1-T7; T6 TRUNCATE ejecutada (aprobacion usuario 2026-12-31); pendiente confirmacion usuario D4 (unicidad exacta) y D2 (fail-fast arranque)",
       "commit": "1542cb7"
+    },
+    {
+      "timestamp": "2026-12-31T01:20:43Z",
+      "phase": "research",
+      "status": "passed",
+      "note": "@research verifico 9 puntos del spec: todos CONFIRMADO (envelope error writeError versiculo_controller.go:50-54; pgconn mismo modulo pgx v5.7.2 sin deps nuevas; applyCancionesSchema main.go:40 log.Fatalf fail-fast; initdb solo primer arranque cubierto por go:embed; collation en_US.utf8 case/space/acento/ñ-sensible resuelve R3; harness 148 lineas extensible; sin cleanup entre tests -> titulos unicos por ejecucion; cadena frontend 409 completa api.ts:115->useCanciones.ts:142->CancionForm role=alert:141; BD 0 filas sin indice unico). 2 discrepancias cosmeticas de cita de linea corregidas en spec.",
+      "commit": "cde2150"
     }
   ]
 }
