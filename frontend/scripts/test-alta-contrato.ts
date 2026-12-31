@@ -2,6 +2,8 @@
 // Cubre: 201 + Location + envelope {data}; round-trip GET por id; 400 por campo
 // inválido con mensaje EXACTO (validateCancionRequest) y su orden; 413 >64 KiB;
 // JSON malformado; 405/204 en métodos; envelope GET colección. Backend en :8080.
+// FEAT-012 añade: 409 secuencial con envelope exacto (AC3), carrera concurrente
+// Promise.all → 1×201+1×409 (AC4) y semántica exacta D4 caso/acento/espacio (AC5).
 // Ejecutar desde frontend/: node scripts/test-alta-contrato.ts
 import assert from "node:assert";
 
@@ -16,6 +18,23 @@ const MENSAJES = {
   malformado: "JSON malformado",
   grande: "el cuerpo supera el límite de 64 KiB",
 };
+
+// FEAT-012 (AC6): títulos únicos por ejecución para que el harness sea
+// reproducible contra una BD con índice UNIQUE (los títulos fijos de FEAT-011
+// chocarían entre ejecuciones: 2º run → 409 en casos que esperan 201).
+const RUN = Date.now();
+let seq = 0;
+const uniq = (p: string) => `${p}-${RUN}-${(seq += 1)}`;
+
+// Envelope exacto esperado en el 409 de duplicado (spec AC3/D5).
+const ENVELOPE_409 = { error: { code: "conflict", message: "ya existe una canción con ese título" } };
+
+/** Total actual de la colección vía envelope GET /canciones?limit=1. */
+async function total(): Promise<number> {
+  const r = await fetch(`${API}/canciones?limit=1`);
+  const j = (await r.json()) as { total: number };
+  return j.total;
+}
 
 let casos = 0;
 async function caso(nombre: string, fn: () => Promise<void>) {
@@ -37,7 +56,7 @@ async function post(body: unknown): Promise<{ status: number; json: unknown; hea
   return { status: r.status, json, headers: r.headers };
 }
 
-const base = (extra: Record<string, unknown> = {}) => ({ titulo: "CONTRATO-ALTA", cantante: "Artista X", genero: "cumbia", anio: 1990, letra: "verso uno\nverso dos", ...extra });
+const base = (extra: Record<string, unknown> = {}) => ({ titulo: uniq("CONTRATO-ALTA"), cantante: "Artista X", genero: "cumbia", anio: 1990, letra: "verso uno\nverso dos", ...extra });
 
 /** 400 bad_request con mensaje exacto esperado. */
 async function espera400(body: unknown, mensaje: string) {
@@ -48,11 +67,12 @@ async function espera400(body: unknown, mensaje: string) {
 
 try {
   await caso("201 válido: Location /canciones/{id}, envelope {data}, letra con saltos", async () => {
-    const r = await post(base({ titulo: "CONTRATO-OK-201" }));
+    const titulo = uniq("CONTRATO-OK-201");
+    const r = await post(base({ titulo }));
     assert.strictEqual(r.status, 201);
     assert.match(r.headers.get("location") ?? "", /^\/canciones\/\d+$/);
     const data = (r.json as { data: Record<string, unknown> }).data;
-    assert.strictEqual(data.titulo, "CONTRATO-OK-201");
+    assert.strictEqual(data.titulo, titulo);
     assert.strictEqual(data.letra, "verso uno\nverso dos"); // saltos preservados
     assert.strictEqual(data.genero, "cumbia");
     assert.strictEqual(data.anio, 1990);
@@ -75,7 +95,10 @@ try {
     await espera400(base({ titulo: "" }), MENSAJES.titulo);
     await espera400(base({ titulo: undefined }), MENSAJES.titulo);
     await espera400(base({ titulo: "a".repeat(201) }), MENSAJES.titulo);
-    assert.strictEqual((await post(base({ titulo: "a".repeat(200) }))).status, 201);
+    // Frontera 200: único por ejecución (AC6) pero de longitud exacta 200.
+    const t200 = uniq("a").padEnd(200, "a");
+    assert.strictEqual(t200.length, 200);
+    assert.strictEqual((await post(base({ titulo: t200 }))).status, 201);
   });
 
   await caso("400 género: inválido y ausente; los 6 géneros del enum → 201", async () => {
@@ -140,6 +163,50 @@ try {
     assert.ok(Array.isArray(j.data));
     assert.strictEqual((j.data as unknown[]).length, 1);
     for (const k of ["limit", "offset", "total", "next_offset"]) assert.ok(k in j, `falta ${k}`);
+  });
+
+  // ---- FEAT-012: unicidad de título (AC3/AC4/AC5) ----
+
+  await caso("AC3 409 secuencial: duplicado exacto → envelope conflict exacto; no persiste fila", async () => {
+    const titulo = uniq("DUP-SEQ");
+    assert.strictEqual((await post(base({ titulo }))).status, 201);
+    const antes = await total();
+    const dup = await post(base({ titulo }));
+    assert.strictEqual(dup.status, 409, `status esperado 409, obtenido ${dup.status} (backend sin índice único?)`);
+    assert.deepStrictEqual(dup.json, ENVELOPE_409);
+    assert.strictEqual(await total(), antes, "el 409 no debe persistir fila adicional");
+  });
+
+  await caso("AC4 carrera concurrente: Promise.all ×2 mismo título → 1×201+1×409 (10 iteraciones)", async () => {
+    for (let i = 1; i <= 10; i++) {
+      const titulo = uniq(`RACE-${i}`);
+      const rs = await Promise.all([post(base({ titulo })), post(base({ titulo }))]);
+      const ok = rs.filter((r) => r.status === 201).length;
+      const conflict = rs.filter((r) => r.status === 409).length;
+      assert.strictEqual(ok, 1, `iteración ${i}: 201s=${ok}, quiero 1 (índice único ausente?)`);
+      assert.strictEqual(conflict, 1, `iteración ${i}: 409s=${conflict}, quiero 1`);
+      for (const r of rs.filter((x) => x.status === 409)) assert.deepStrictEqual(r.json, ENVELOPE_409);
+    }
+  });
+
+  await caso("AC5 semántica exacta D4: caso, acento y espacio final son títulos DISTINTOS", async () => {
+    const base0 = uniq("DUP-SEM");
+    const variantes = [
+      base0,                          // original
+      base0.toLowerCase(),              // caso distinto
+      base0.replace("DUP", "DÚP"),     // acento distinto
+      `${base0} `,                     // espacio final distinto (sin trim en servidor)
+    ];
+    for (const v of variantes) {
+      const r = await post(base({ titulo: v }));
+      assert.strictEqual(r.status, 201, `variante ${JSON.stringify(v)}: status ${r.status}, quiero 201 (D4)`);
+      const data = (r.json as { data: Record<string, unknown> }).data;
+      assert.strictEqual(data.titulo, v); // round-trip byte a byte (AC2 FEAT-010)
+    }
+    // El mismo valor exacto reenviado → 409 (unicidad sobre el valor almacenado).
+    const dup = await post(base({ titulo: base0 }));
+    assert.strictEqual(dup.status, 409, `reenvío exacto: status ${dup.status}, quiero 409`);
+    assert.deepStrictEqual(dup.json, ENVELOPE_409);
   });
 
   console.log(`OK ${casos} casos de contrato POST /canciones`);

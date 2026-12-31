@@ -47,6 +47,13 @@ func (c *cancionController) handleCreate(w http.ResponseWriter, r *http.Request)
 
 	created, err := c.repo.Create(r.Context(), cancion)
 	if err != nil {
+		// FEAT-012 (spec D5): el repositorio traduce SQLSTATE 23505 al
+		// sentinela ErrTituloDuplicado; aquí se mapea a 409 conflict con el
+		// envelope estándar, ANTES del fallback 500 genérico.
+		if errors.Is(err, models.ErrTituloDuplicado) {
+			writeError(w, http.StatusConflict, "conflict", "ya existe una canción con ese título")
+			return
+		}
 		writeError(w, http.StatusInternalServerError, "internal", "error interno al crear la canción")
 		return
 	}
