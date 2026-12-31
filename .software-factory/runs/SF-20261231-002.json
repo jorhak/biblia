@@ -1,0 +1,55 @@
+{
+  "run_id": "SF-20261231-002",
+  "feature_id": "FEAT-012",
+  "title": "UNIQUE titulo + dedup BD viva + contrato 409",
+  "branch": "feature/FEAT-012-unique-titulo",
+  "current_phase": "spec",
+  "status": "passed",
+  "stopped_at": null,
+  "last_commit": "1542cb7",
+  "created_at": "2026-12-31T01:13:53Z",
+  "updated_at": "2026-12-31T01:17:19Z",
+  "phases": {
+    "spec": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "spec 11 AC (AC1-AC11), D1-D7, T1-T7; T6 TRUNCATE ejecutada (aprobacion usuario 2026-12-31); pendiente confirmacion usuario D4 (unicidad exacta) y D2 (fail-fast arranque)"
+    },
+    "research": {
+      "status": "pending",
+      "attempts": 0
+    },
+    "test_first": {
+      "status": "pending",
+      "attempts": 0
+    },
+    "implement": {
+      "status": "pending",
+      "attempts": 0
+    },
+    "verify_parallel": {
+      "status": "pending",
+      "attempts": 0
+    },
+    "review": {
+      "status": "pending",
+      "attempts": 0
+    }
+  },
+  "history": [
+    {
+      "timestamp": "2026-12-31T01:13:53Z",
+      "phase": "spec",
+      "status": "in_progress",
+      "note": "Inicio de ejecución para FEAT-012: UNIQUE titulo + dedup BD viva + contrato 409",
+      "commit": "c8c8267"
+    },
+    {
+      "timestamp": "2026-12-31T01:17:19Z",
+      "phase": "spec",
+      "status": "passed",
+      "note": "spec 11 AC (AC1-AC11), D1-D7, T1-T7; T6 TRUNCATE ejecutada (aprobacion usuario 2026-12-31); pendiente confirmacion usuario D4 (unicidad exacta) y D2 (fail-fast arranque)",
+      "commit": "1542cb7"
+    }
+  ]
+}

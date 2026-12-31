@@ -1,6 +1,6 @@
 ---
 title: Software Factory - Trazabilidad de Ejecuciones
-updated: 2026-12-31T01:06:59Z
+updated: 2026-12-31T01:17:19Z
 tags: [software-factory, trazabilidad, gitflow]
 ---
 
@@ -8,6 +8,7 @@ tags: [software-factory, trazabilidad, gitflow]
 
 | Run ID | Feature | Rama | Fase Actual | Estado | Detenido / Falla en | Commit | Actualizado |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `SF-20261231-002` | `FEAT-012` UNIQUE titulo + dedup BD viva + contrato 409 | `feature/FEAT-012-unique-titulo` | `spec` | **passed** | - | `1542cb7` | 2026-12-31T01:17:19Z |
 | `SF-20261231-001` | `FEAT-011` Alta de canciones: formulario derecha en /canciones | `feature/FEAT-011-alta-cancion` | `review` | **approved** | - | `0f4ef90` | 2026-12-31T01:06:59Z |
 | `SF-20261230-007` | `FEAT-010` Gestion de canciones: backend + busqueda difusa + proyeccion por parrafos | `feature/FEAT-010-canciones` | `review` | **approved** | - | `7886cd3` | 2026-12-30T23:44:10Z |
 | `SF-20261230-006` | `FEAT-009` Boton eliminar historial + expiracion a 6 horas | `feature/FEAT-009-historial-6h` | `review` | **approved** | - | `ae206de` | 2026-12-30T19:42:54Z |
