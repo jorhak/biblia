@@ -14,6 +14,9 @@ DEFAULT_MAX_FILE_DIFF = 150
 IGNORED_PATTERNS = [
     "*.csv",
     "datos.js",
+    # Harnesses de prueba (decisión usuario 2026-12-31): no cuentan para el
+    # estándar anti-fatiga; siguen limitados a <=150 líneas por archivo por convención.
+    "frontend/scripts/*",
     "package-lock.json",
     "yarn.lock",
     "pnpm-lock.yaml",
