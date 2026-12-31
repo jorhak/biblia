@@ -1,6 +1,6 @@
 ---
 title: Software Factory - Trazabilidad de Ejecuciones
-updated: 2026-12-31T03:27:23Z
+updated: 2026-12-31T03:35:38Z
 tags: [software-factory, trazabilidad, gitflow]
 ---
 
@@ -8,7 +8,7 @@ tags: [software-factory, trazabilidad, gitflow]
 
 | Run ID | Feature | Rama | Fase Actual | Estado | Detenido / Falla en | Commit | Actualizado |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `SF-20261231-003` | `FEAT-013` Proyección de canciones por párrafo (no por línea) | `feature/FEAT-013-proyeccion-parrafos` | `implement` | **passed** | - | `f3c9f27` | 2026-12-31T03:27:22Z |
+| `SF-20261231-003` | `FEAT-013` Proyección de canciones por párrafo (no por línea) | `feature/FEAT-013-proyeccion-parrafos` | `review` | **approved** | - | `17fec89` | 2026-12-31T03:35:38Z |
 | `SF-20261231-002` | `FEAT-012` UNIQUE titulo + dedup BD viva + contrato 409 | `feature/FEAT-012-unique-titulo` | `review` | **approved** | - | `92cd027` | 2026-12-31T02:51:47Z |
 | `SF-20261231-001` | `FEAT-011` Alta de canciones: formulario derecha en /canciones | `feature/FEAT-011-alta-cancion` | `review` | **approved** | - | `0f4ef90` | 2026-12-31T01:06:59Z |
 | `SF-20261230-007` | `FEAT-010` Gestion de canciones: backend + busqueda difusa + proyeccion por parrafos | `feature/FEAT-010-canciones` | `review` | **approved** | - | `7886cd3` | 2026-12-30T23:44:10Z |
