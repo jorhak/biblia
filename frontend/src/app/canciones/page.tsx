@@ -6,7 +6,10 @@
 // (D9/AC11: se renderiza aquí y en `/`, NO en el layout raíz). La ventana
 // proyector se abre con lib/abrirProyector (D10); las canciones viajan ya
 // resueltas en párrafos (D6/D8: useCanciones es la fuente de verdad).
+// FEAT-011: columna derecha de alta (`CancionForm` → `useCanciones.crear` →
+// POST /canciones; el catálogo se refresca tras cada alta, AC4).
 import { useCallback, useState } from "react";
+import CancionForm from "@/components/CancionForm";
 import CancionSearch from "@/components/CancionSearch";
 import Navbar from "@/components/Navbar";
 import ProyectarPanel from "@/components/ProyectarPanel";
@@ -14,7 +17,7 @@ import { abrirProyector as abrirVentanaProyector } from "@/lib/abrirProyector";
 import { useCanciones } from "@/lib/useCanciones";
 
 export default function CancionesPage() {
-  const { catalogo, panel, actual, indice, parrafos, error, cargando, seleccionar, limpiarPanel } =
+  const { catalogo, panel, actual, indice, parrafos, error, cargando, seleccionar, limpiarPanel, crear } =
     useCanciones();
   const [estadoProyector, setEstadoProyector] = useState<string | null>(null);
   const [errorPopup, setErrorPopup] = useState<string | null>(null);
@@ -108,6 +111,18 @@ export default function CancionesPage() {
             )}
           </div>
         </section>
+        {/* FEAT-011/AC1: columna derecha de alta — ancho fijo que no rompe
+            el panel izquierdo (260) ni el centro (maxWidth 720). */}
+        <aside
+          style={{
+            width: 320,
+            flexShrink: 0,
+            padding: "1.5rem",
+            borderLeft: "1px solid #ddd",
+          }}
+        >
+          <CancionForm onGuardar={crear} />
+        </aside>
       </main>
     </div>
   );

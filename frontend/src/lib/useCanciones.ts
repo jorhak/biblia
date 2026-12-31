@@ -3,7 +3,7 @@
 // FEAT-010: estado cliente de canciones (MVC: hook = "controlador" cliente).
 // Lógica pura en cancionEstado.ts; canal/teclado en cancionCanal.ts.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { type Cancion } from "./api";
+import { type Cancion, type NuevaCancion, postCancion } from "./api";
 import { dividirParrafos } from "./canciones";
 import { entradasADedup, purgarExpiradas, type EntradaProyectar } from "./proyectar";
 import { CANCION_ACTUAL_KEY, leerJSON, type CancionProyector } from "./useVersiculo";
@@ -135,6 +135,17 @@ export function useCanciones() {
     emitirLimpiarCancion();
   }, []);
 
+  // FEAT-011/AC4: alta de canción — POST vía api.postCancion (el servidor es
+  // autoritativo) y refresco completo del catálogo para que la nueva sea
+  // buscable/seleccionable de inmediato (D3). El error se propaga: lo muestra
+  // el formulario (no se engordan estados aquí).
+  const crear = useCallback(async (nueva: NuevaCancion): Promise<void> => {
+    await postCancion(nueva);
+    const todas = await cargarCatalogo();
+    setCatalogo(todas);
+    setError(null);
+  }, []);
+
   return {
     catalogo,
     panel,
@@ -146,5 +157,6 @@ export function useCanciones() {
     seleccionar,
     navegar,
     limpiarPanel,
+    crear,
   };
 }

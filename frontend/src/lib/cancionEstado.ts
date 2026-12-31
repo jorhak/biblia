@@ -19,6 +19,18 @@ export const PANT_PANEL_KEY = "biblia:canciones";
 export const TOPE_CATALOGO = 1000;
 export const PAGE_SIZE = 100;
 
+/** FEAT-011: lista cerrada de géneros del formulario de alta (enum del
+ *  servidor; spec D2 — constante pura testeable sin DOM). */
+export const GENEROS_CANCION = [
+  "cumbia",
+  "pop",
+  "himno",
+  "alabanzas",
+  "adoracion",
+  "otros",
+] as const;
+export type GeneroCancion = (typeof GENEROS_CANCION)[number];
+
 /** Resuelve la canción a la forma del proyector (párrafos divididos, D6). */
 export function resolverCancion(c: Cancion, idx: number): CancionProyector {
   return {
