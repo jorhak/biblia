@@ -101,6 +101,9 @@ export default function CancionSearch({ catalogo, onSelect, cargando, error }: P
                       background: "transparent",
                       border: "1px solid transparent",
                       borderRadius: 4,
+                      // D-UI-1: títulos largos SIN espacios (dato vivo del
+                      // catálogo) deben partirse, no ensanchar el documento.
+                      overflowWrap: "anywhere",
                     }}
                   >
                     <strong>{c.titulo}</strong>

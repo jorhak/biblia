@@ -3,7 +3,7 @@
 // FEAT-010: estado cliente de canciones (MVC: hook = "controlador" cliente).
 // Lógica pura en cancionEstado.ts; canal/teclado en cancionCanal.ts.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { type Cancion } from "./api";
+import { type Cancion, type NuevaCancion, postCancion } from "./api";
 import { dividirParrafos } from "./canciones";
 import { entradasADedup, purgarExpiradas, type EntradaProyectar } from "./proyectar";
 import { CANCION_ACTUAL_KEY, leerJSON, type CancionProyector } from "./useVersiculo";
@@ -135,6 +135,21 @@ export function useCanciones() {
     emitirLimpiarCancion();
   }, []);
 
+  // FEAT-011/AC4: alta de canción — POST vía api.postCancion (el servidor es
+  // autoritativo). D-SD-3: solo el fallo del POST se propaga al formulario
+  // (400/413/timeout); si el refresco del catálogo falla tras un alta 201, se
+  // registra como warn no bloqueante (la canción YA quedó guardada).
+  const crear = useCallback(async (nueva: NuevaCancion): Promise<void> => {
+    await postCancion(nueva);
+    setError(null);
+    try {
+      const todas = await cargarCatalogo();
+      setCatalogo(todas);
+    } catch (e) {
+      console.warn("FEAT-011: catálogo no refrescado tras el alta:", e);
+    }
+  }, []);
+
   return {
     catalogo,
     panel,
@@ -146,5 +161,6 @@ export function useCanciones() {
     seleccionar,
     navegar,
     limpiarPanel,
+    crear,
   };
 }

@@ -54,13 +54,13 @@ export function escucharNavegacionCancion(cb: (delta: number) => void): () => vo
   return () => canal.close();
 }
 
-/** Navegación global con flechas; los inputs/textarea conservan su
+/** Navegación global con flechas; los inputs/textarea/select conservan su
  *  comportamiento nativo mientras se editan (mismo criterio que useVersiculo).
  *  Devuelve la función de baja (removeEventListener). */
 export function escucharTecladoCancion(onDelta: (delta: number) => void): () => void {
   const onKey = (e: KeyboardEvent) => {
     const t = e.target as HTMLElement | null;
-    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) return;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT")) return;
     if (e.key === "ArrowUp") {
       e.preventDefault();
       onDelta(-1);
