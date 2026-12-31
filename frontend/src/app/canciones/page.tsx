@@ -12,6 +12,7 @@ import { useCallback, useState } from "react";
 import CancionForm from "@/components/CancionForm";
 import CancionSearch from "@/components/CancionSearch";
 import Navbar from "@/components/Navbar";
+import PreviewParrafo from "@/components/PreviewParrafo";
 import ProyectarPanel from "@/components/ProyectarPanel";
 import { abrirProyector as abrirVentanaProyector } from "@/lib/abrirProyector";
 import { useCanciones } from "@/lib/useCanciones";
@@ -84,6 +85,9 @@ export default function CancionesPage() {
               {parrafos.length} (↑ anterior · ↓ siguiente)
             </p>
           )}
+          {/* FEAT-015 (D1/D3): vista previa del párrafo a proyectar — mismo
+              estado del hook (sin estado nuevo); se sincroniza con /proyector. */}
+          <PreviewParrafo parrafos={parrafos} indice={indice} hayCancion={actual !== null} />
           <div
             style={{
               marginTop: "1.5rem",

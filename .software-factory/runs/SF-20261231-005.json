@@ -1,0 +1,103 @@
+{
+  "run_id": "SF-20261231-005",
+  "feature_id": "FEAT-015",
+  "title": "Caja de vista previa del párrafo a proyectar en /canciones",
+  "branch": "feature/FEAT-015-caja-preview-parrafo",
+  "current_phase": "review",
+  "status": "approved",
+  "stopped_at": null,
+  "last_commit": "14a194b",
+  "created_at": "2026-12-31T04:10:16Z",
+  "updated_at": "2026-12-31T05:47:19Z",
+  "phases": {
+    "spec": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "Spec docs/specs/FEAT-015-caja-preview-parrafo.md: D1-D7, AC1-AC7. Orquestador verificó 5 anclas citadas (useCanciones.ts:121, cancionCanal.ts:45-55, test-limpiar-e2e.ts:96-98, cancionEstado.ts:94-115, page.tsx:78-86) — exactas"
+    },
+    "research": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "Research cubierto por la spec: mapeo de estado/hidratación/canal con citas archivo:línea verificadas por el orquestador; sin fase separada (cambio pequeño)"
+    },
+    "test_first": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "@test: harness nuevo test-preview-parrafo.ts (18 casos OK), test-canciones 14/14, test-limpiar-e2e PASS. Hallazgo LOW NaN en restaurarActual asumido como D8 (hardening 1 línea). Casos e2e render AC1/AC2/AC3/AC6/AC7 pendientes de fase verify"
+    },
+    "implement": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "Commit f3bc215: PreviewParrafo.tsx (52L, D4 a/b/c, aria-live), page.tsx +4, cancionEstado.ts D8 Number.isFinite, REGISTRY +1, harness test-preview-parrafo 19 casos OK, test-canciones 14/14, e2e PASS, lint 0 err, build EXIT=0, pr_check develop...HEAD 208/400 PASS"
+    },
+    "verify_parallel": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "6/6 auditorias en paralelo PASS, 0 BLOCKERs. Suite re-ejecutada por orquestador: test-preview-parrafo 19 OK (nota test_first decia 18: estado intermedio obsoleto), test-canciones 14/14, test-limpiar-e2e PASS, todos EXIT=0. BD demo intacta (cancion id=1). Gap reconocido por auditorias UI/Patrones/UX: falta e2e de render dedicado AC1/AC2/AC3/AC6-render/AC7 — delegado a @test antes del gate review",
+      "audits": {
+        "seguridad": "PASS",
+        "ux": "PASS",
+        "ui": "PASS",
+        "arquitectura": "PASS",
+        "system_design": "PASS",
+        "patrones": "PASS"
+      }
+    },
+    "review": {
+      "status": "approved",
+      "attempts": 1,
+      "note": "APPROVE: 6/6 AC verificados de primera mano por reviewer (harnesses re-ejecutados EXIT=0, control negativo de mutacion OK, pr_check 208/400 PASS). Hallazgos MEJORA no bloqueantes -> compuerta docs post-merge: spec D2 props reales {parrafos,indice,hayCancion}, D8 caso +Infinity. Harness final tiene 19 casos (nota test_first decia 18: estado intermedio)"
+    }
+  },
+  "history": [
+    {
+      "timestamp": "2026-12-31T04:10:16Z",
+      "phase": "spec",
+      "status": "in_progress",
+      "note": "Inicio de ejecución para FEAT-015: Caja de vista previa del párrafo a proyectar en /canciones",
+      "commit": "a78732d"
+    },
+    {
+      "timestamp": "2026-12-31T04:14:12Z",
+      "phase": "spec",
+      "status": "passed",
+      "note": "Spec docs/specs/FEAT-015-caja-preview-parrafo.md: D1-D7, AC1-AC7. Orquestador verificó 5 anclas citadas (useCanciones.ts:121, cancionCanal.ts:45-55, test-limpiar-e2e.ts:96-98, cancionEstado.ts:94-115, page.tsx:78-86) — exactas",
+      "commit": "a78732d"
+    },
+    {
+      "timestamp": "2026-12-31T04:14:12Z",
+      "phase": "research",
+      "status": "passed",
+      "note": "Research cubierto por la spec: mapeo de estado/hidratación/canal con citas archivo:línea verificadas por el orquestador; sin fase separada (cambio pequeño)",
+      "commit": "a78732d"
+    },
+    {
+      "timestamp": "2026-12-31T04:23:24Z",
+      "phase": "test_first",
+      "status": "passed",
+      "note": "@test: harness nuevo test-preview-parrafo.ts (18 casos OK), test-canciones 14/14, test-limpiar-e2e PASS. Hallazgo LOW NaN en restaurarActual asumido como D8 (hardening 1 línea). Casos e2e render AC1/AC2/AC3/AC6/AC7 pendientes de fase verify",
+      "commit": "a78732d"
+    },
+    {
+      "timestamp": "2026-12-31T05:11:42Z",
+      "phase": "implement",
+      "status": "passed",
+      "note": "Commit f3bc215: PreviewParrafo.tsx (52L, D4 a/b/c, aria-live), page.tsx +4, cancionEstado.ts D8 Number.isFinite, REGISTRY +1, harness test-preview-parrafo 19 casos OK, test-canciones 14/14, e2e PASS, lint 0 err, build EXIT=0, pr_check develop...HEAD 208/400 PASS",
+      "commit": "f3bc215"
+    },
+    {
+      "timestamp": "2026-12-31T05:19:51Z",
+      "phase": "verify_parallel",
+      "status": "passed",
+      "note": "6/6 auditorias en paralelo PASS, 0 BLOCKERs. Suite re-ejecutada por orquestador: test-preview-parrafo 19 OK (nota test_first decia 18: estado intermedio obsoleto), test-canciones 14/14, test-limpiar-e2e PASS, todos EXIT=0. BD demo intacta (cancion id=1). Gap reconocido por auditorias UI/Patrones/UX: falta e2e de render dedicado AC1/AC2/AC3/AC6-render/AC7 — delegado a @test antes del gate review",
+      "commit": "f3bc215"
+    },
+    {
+      "timestamp": "2026-12-31T05:47:19Z",
+      "phase": "review",
+      "status": "approved",
+      "note": "APPROVE: 6/6 AC verificados de primera mano por reviewer (harnesses re-ejecutados EXIT=0, control negativo de mutacion OK, pr_check 208/400 PASS). Hallazgos MEJORA no bloqueantes -> compuerta docs post-merge: spec D2 props reales {parrafos,indice,hayCancion}, D8 caso +Infinity. Harness final tiene 19 casos (nota test_first decia 18: estado intermedio)",
+      "commit": "14a194b"
+    }
+  ]
+}
