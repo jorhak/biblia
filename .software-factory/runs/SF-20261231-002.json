@@ -6,9 +6,9 @@
   "current_phase": "review",
   "status": "approved",
   "stopped_at": null,
-  "last_commit": "d796740",
+  "last_commit": "92cd027",
   "created_at": "2026-12-31T01:13:53Z",
-  "updated_at": "2026-12-31T02:34:16Z",
+  "updated_at": "2026-12-31T02:51:47Z",
   "phases": {
     "spec": {
       "status": "passed",
@@ -46,7 +46,7 @@
     "review": {
       "status": "approved",
       "attempts": 1,
-      "note": "APPROVE @reviewer: 11/11 AC verificadas con evidencia ejecutada propia (AC11 docs post-merge por disenio). pr_check --base develop PASS 355/400. RC=0 en gofmt/vet/build/unit/integration x2/harness 15/15/defectos/e2e/lint. Fail-fast AC2 reproducido de forma aislada (RC=1, 23505). Sin bloqueantes. Riesgos post-merge documentados: gate arranque D2 (nota instalacion AC11), colacion D4, trailing newline json.Encoder, CORS* heredado."
+      "note": "Cierre FEAT-012: compuerta docs post-merge aplicada (backend-postgres seccion FEAT-012 con capturas verbatim 201/409, arquitectura anexo MVC 23505->sentinela->409, manual-usuario ejemplo 409+troubleshooting, instalacion nota fail-fast), spec aprobada. develop: 7f884d6 merge -> 92cd027 docs -> cierre memoria; develop->qa --no-ff; push; rama feature eliminada; TRUNCATE final BD viva COUNT=0, secuencia reiniciada. Backlog no bloqueante: S2, UI-1/2/3, UX-1/2, Seg-1, spec FEAT-010 propuesta (heredado)."
     }
   },
   "history": [
@@ -105,6 +105,13 @@
       "status": "approved",
       "note": "APPROVE @reviewer: 11/11 AC verificadas con evidencia ejecutada propia (AC11 docs post-merge por disenio). pr_check --base develop PASS 355/400. RC=0 en gofmt/vet/build/unit/integration x2/harness 15/15/defectos/e2e/lint. Fail-fast AC2 reproducido de forma aislada (RC=1, 23505). Sin bloqueantes. Riesgos post-merge documentados: gate arranque D2 (nota instalacion AC11), colacion D4, trailing newline json.Encoder, CORS* heredado.",
       "commit": "d796740"
+    },
+    {
+      "timestamp": "2026-12-31T02:51:47Z",
+      "phase": "review",
+      "status": "approved",
+      "note": "Cierre FEAT-012: compuerta docs post-merge aplicada (backend-postgres seccion FEAT-012 con capturas verbatim 201/409, arquitectura anexo MVC 23505->sentinela->409, manual-usuario ejemplo 409+troubleshooting, instalacion nota fail-fast), spec aprobada. develop: 7f884d6 merge -> 92cd027 docs -> cierre memoria; develop->qa --no-ff; push; rama feature eliminada; TRUNCATE final BD viva COUNT=0, secuencia reiniciada. Backlog no bloqueante: S2, UI-1/2/3, UX-1/2, Seg-1, spec FEAT-010 propuesta (heredado).",
+      "commit": "92cd027"
     }
   ]
 }
