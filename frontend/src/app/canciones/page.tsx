@@ -54,7 +54,7 @@ export default function CancionesPage() {
       }}
     >
       <Navbar />
-      <main style={{ display: "flex", flex: 1 }}>
+      <main style={{ display: "flex", flex: 1, flexWrap: "wrap" }}>
         <ProyectarPanel
           items={panel}
           onSelect={seleccionar}
@@ -78,7 +78,7 @@ export default function CancionesPage() {
           {actual && (
             <p
               aria-live="polite"
-              style={{ color: "#666", fontSize: "0.85rem", marginTop: "1rem" }}
+              style={{ color: "#666", fontSize: "0.85rem", marginTop: "1rem", overflowWrap: "anywhere" }}
             >
               Actual: <strong>{actual.titulo}</strong> — párrafo {indice + 1} de{" "}
               {parrafos.length} (↑ anterior · ↓ siguiente)

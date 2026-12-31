@@ -71,6 +71,7 @@ export default function ProyectarPanel({ items, onSelect, actual, onLimpiar }: P
                   background: esActual ? "#e8f0fe" : "transparent",
                   border: esActual ? "1px solid #4a7cf7" : "1px solid transparent",
                   borderRadius: 4,
+                  overflowWrap: "anywhere",
                 }}
               >
                 {c.titulo}

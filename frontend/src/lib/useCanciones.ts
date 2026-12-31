@@ -136,14 +136,18 @@ export function useCanciones() {
   }, []);
 
   // FEAT-011/AC4: alta de canción — POST vía api.postCancion (el servidor es
-  // autoritativo) y refresco completo del catálogo para que la nueva sea
-  // buscable/seleccionable de inmediato (D3). El error se propaga: lo muestra
-  // el formulario (no se engordan estados aquí).
+  // autoritativo). D-SD-3: solo el fallo del POST se propaga al formulario
+  // (400/413/timeout); si el refresco del catálogo falla tras un alta 201, se
+  // registra como warn no bloqueante (la canción YA quedó guardada).
   const crear = useCallback(async (nueva: NuevaCancion): Promise<void> => {
     await postCancion(nueva);
-    const todas = await cargarCatalogo();
-    setCatalogo(todas);
     setError(null);
+    try {
+      const todas = await cargarCatalogo();
+      setCatalogo(todas);
+    } catch (e) {
+      console.warn("FEAT-011: catálogo no refrescado tras el alta:", e);
+    }
   }, []);
 
   return {

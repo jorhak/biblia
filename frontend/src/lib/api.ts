@@ -94,13 +94,24 @@ export async function fetchCancionById(id: number): Promise<Cancion> {
 }
 
 /** POST /canciones — alta validada; 400 con mensaje por campo, 413 si body
- *  supera 64 KiB (AC3/AC12; el servidor es autoritativo). */
+ *  supera 64 KiB (AC3/AC12; el servidor es autoritativo). Timeout cliente de
+ *  10 s vía AbortController (D-SD-2); los errores HTTP se propagan intactos. */
 export async function postCancion(nueva: NuevaCancion): Promise<Cancion> {
-  const r = await fetch(`${API_BASE}/canciones`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(nueva),
-  });
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 10_000);
+  let r: Response;
+  try {
+    r = await fetch(`${API_BASE}/canciones`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(nueva),
+      signal: ctrl.signal,
+    });
+  } catch {
+    throw new Error("el servidor no responde (timeout de 10 s)");
+  } finally {
+    clearTimeout(timer);
+  }
   if (!r.ok) throw new Error(await errorMessage(r));
   const body = (await r.json()) as { data?: Cancion };
   if (!body.data) throw new Error("respuesta inesperada del servidor");
