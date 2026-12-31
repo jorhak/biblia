@@ -62,9 +62,10 @@ func TestPgxCancionRepo_SetupIdempotente(t *testing.T) {
 			cantante TEXT CHECK (cantante IS NULL OR char_length(cantante) <= 200),
 			genero   TEXT NOT NULL CHECK (genero IN ('cumbia','pop','himno','alabanzas','adoracion','otros')),
 			anio     INTEGER CHECK (anio IS NULL OR (anio >= 1000 AND anio <= 2999)),
-			letra    TEXT NOT NULL CHECK (char_length(letra) >= 1)
+			letra    TEXT NOT NULL CHECK (char_length(letra) BETWEEN 1 AND 20000)
 		)`,
 		`CREATE INDEX IF NOT EXISTS canciones_genero_idx ON canciones(genero)`,
+		`CREATE UNIQUE INDEX IF NOT EXISTS canciones_titulo_uniq ON canciones(titulo)`,
 	}
 	// Llamada doble del setup: el segundo CREATE IF NOT EXISTS no debe fallar.
 	for i := 1; i <= 2; i++ {

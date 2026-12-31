@@ -105,7 +105,7 @@ func (r *PgxCancionRepo) Create(ctx context.Context, c Cancion) (*Cancion, error
 func wrapCreateError(err error) error {
 	var pgErr *pgconn.PgError
 	if errors.As(err, &pgErr) && pgErr.Code == "23505" {
-		return fmt.Errorf("%w: %v", ErrTituloDuplicado, err)
+		return fmt.Errorf("%w: %w", ErrTituloDuplicado, err)
 	}
 	return err
 }
