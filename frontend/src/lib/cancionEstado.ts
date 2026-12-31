@@ -89,7 +89,8 @@ export function guardarPanel(entradas: EntradaProyectar[]): void {
 }
 
 /** Restaura la canción actual tras recarga (AC9): round-trip fiel
- *  dividirParrafos(parrafos.join("\n")); índice acotado a [0, total−1]. */
+ *  dividirParrafos(parrafos.join("\n\n")) (spec FEAT-013 D3); índice acotado
+ *  a [0, total−1]. */
 export function restaurarActual(
   resuelta: CancionProyector | null,
 ): { actual: Cancion; indice: number } | null {
@@ -104,7 +105,7 @@ export function restaurarActual(
       cantante: null,
       genero: "",
       anio: null,
-      letra: resuelta.parrafos.join("\n"),
+      letra: resuelta.parrafos.join("\n\n"),
     },
     indice:
       typeof resuelta.indice === "number" && total > 0

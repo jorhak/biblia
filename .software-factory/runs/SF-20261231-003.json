@@ -1,0 +1,86 @@
+{
+  "run_id": "SF-20261231-003",
+  "feature_id": "FEAT-013",
+  "title": "Proyección de canciones por párrafo (no por línea)",
+  "branch": "feature/FEAT-013-proyeccion-parrafos",
+  "current_phase": "implement",
+  "status": "in_progress",
+  "stopped_at": null,
+  "last_commit": "9641d06",
+  "created_at": "2026-12-31T03:00:29Z",
+  "updated_at": "2026-12-31T03:08:04Z",
+  "phases": {
+    "spec": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "Spec docs/specs/FEAT-013-proyeccion-parrafos.md escrita por @architect: D1-D7, AC1-AC14, T1-T7"
+    },
+    "research": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "Investigacion incorporada en la spec: dividirParrafos (canciones.ts:8-13), join restaurarActual (cancionEstado.ts:107), render proyector/page.tsx:49-51, casos viejos test-canciones.ts:59-71; cero cambios backend verificados; protocolo MensajeProyector intacto"
+    },
+    "test_first": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "T1 completada por @test: frontend/scripts/test-canciones.ts reescrito (casos 10-14 cubren AC1-AC8); runner rojo intencional (5 rojos exactos: AC1/AC3/AC4/AC6/AC7-fs1) y casos 1-9 verdes; cero cambios en frontend/src/"
+    },
+    "implement": {
+      "status": "in_progress",
+      "attempts": 1,
+      "note": "T2-T5 delegadas a @implement: dividirParrafos (canciones.ts), join round-trip (cancionEstado.ts:107), pre-line (proyector/page.tsx), placeholder (CancionForm.tsx)"
+    },
+    "verify_parallel": {
+      "status": "pending",
+      "attempts": 0
+    },
+    "review": {
+      "status": "pending",
+      "attempts": 0
+    }
+  },
+  "history": [
+    {
+      "timestamp": "2026-12-31T03:00:29Z",
+      "phase": "spec",
+      "status": "in_progress",
+      "note": "Inicio de ejecución para FEAT-013: Proyección de canciones por párrafo (no por línea)",
+      "commit": "9641d06"
+    },
+    {
+      "timestamp": "2026-12-31T03:04:56Z",
+      "phase": "spec",
+      "status": "passed",
+      "note": "Spec docs/specs/FEAT-013-proyeccion-parrafos.md escrita por @architect: D1-D7, AC1-AC14, T1-T7",
+      "commit": "9641d06"
+    },
+    {
+      "timestamp": "2026-12-31T03:04:56Z",
+      "phase": "research",
+      "status": "passed",
+      "note": "Investigacion incorporada en la spec: dividirParrafos (canciones.ts:8-13), join restaurarActual (cancionEstado.ts:107), render proyector/page.tsx:49-51, casos viejos test-canciones.ts:59-71; cero cambios backend verificados; protocolo MensajeProyector intacto",
+      "commit": "9641d06"
+    },
+    {
+      "timestamp": "2026-12-31T03:05:12Z",
+      "phase": "test_first",
+      "status": "in_progress",
+      "note": "T1 delegada a @test: reescritura casos 10-11 + casos AC1-AC8 en frontend/scripts/test-canciones.ts",
+      "commit": "9641d06"
+    },
+    {
+      "timestamp": "2026-12-31T03:07:48Z",
+      "phase": "test_first",
+      "status": "passed",
+      "note": "T1 completada por @test: frontend/scripts/test-canciones.ts reescrito (casos 10-14 cubren AC1-AC8); runner rojo intencional (5 rojos exactos: AC1/AC3/AC4/AC6/AC7-fs1) y casos 1-9 verdes; cero cambios en frontend/src/",
+      "commit": "9641d06"
+    },
+    {
+      "timestamp": "2026-12-31T03:08:04Z",
+      "phase": "implement",
+      "status": "in_progress",
+      "note": "T2-T5 delegadas a @implement: dividirParrafos (canciones.ts), join round-trip (cancionEstado.ts:107), pre-line (proyector/page.tsx), placeholder (CancionForm.tsx)",
+      "commit": "9641d06"
+    }
+  ]
+}

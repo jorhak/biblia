@@ -123,7 +123,7 @@ export default function CancionForm({ onGuardar }: Props) {
           required
           maxLength={20000}
           rows={8}
-          placeholder="Cada salto de línea define un párrafo"
+          placeholder="Separa párrafos con una línea en blanco"
           style={{ ...estiloInput, resize: "vertical" }}
         />
       </label>
