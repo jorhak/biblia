@@ -68,7 +68,7 @@ Cancionero de canciones con registro (título, cantante opcional, género enum c
 
 ## Formulario de alta de canción (FEAT-011) — Anexo
 
-Formulario «Nueva canción» en la columna derecha de `/canciones` (spec: `docs/specs/FEAT-011-alta-cancion.md`). La validación cliente es mínima (HTML5); el servidor es autoritativo (AC5). El UNIQUE en `titulo` se difiere a FEAT-012 (spec D6).
+Formulario «Nueva canción» en la columna derecha de `/canciones` (spec: `docs/specs/FEAT-011-alta-cancion.md`). La validación cliente es mínima (HTML5); el servidor es autoritativo (AC5). El UNIQUE en `titulo` se implementó en FEAT-012 (anexo siguiente).
 
 | Capa MVC | Archivo(s) | Responsabilidad |
 |---|---|---|
@@ -77,3 +77,19 @@ Formulario «Nueva canción» en la columna derecha de `/canciones` (spec: `docs
 | **Modelo (lógica pura)** | `frontend/src/lib/cancionEstado.ts` | `construirNuevaCancion` + `GENEROS_CANCION`: payload tipado `NuevaCancion` (trim/defaults) antes del POST. |
 | **Controlador (estado)** | `frontend/src/lib/useCanciones.ts` | `crear`: separa el éxito del POST del fallo de recarga del catálogo (console.warn no bloqueante); el envío nunca usa `fetch` directo desde la vista (AC3/MVC). |
 | **Pruebas** | `frontend/scripts/test-alta-{contrato,defectos,e2e}.ts` | Harnesses de contrato 400/413/201, de casos borde y E2E (se ejecutan con `node scripts/...` desde `frontend/`, type stripping nativo de Node ≥22). |
+
+## Unicidad de título y contrato 409 (FEAT-012) — Anexo
+
+UNIQUE en `canciones.titulo` (spec: `docs/specs/FEAT-012-unique-titulo.md`). La unicidad es **exacta byte a byte** (D4, colación `en_US.utf8` de la BD; no se normaliza mayúsculas/acentos). Cadena MVC del error: índice único en DB → traducción a sentinela de dominio en el modelo → mapeo HTTP 409 en el controlador (ninguna capa superior conoce SQLSTATE).
+
+| Capa MVC | Archivo(s) | Responsabilidad |
+|---|---|---|
+| **Modelo (esquema)** | `backend/initdb/03_canciones.sql:18` | `CREATE UNIQUE INDEX IF NOT EXISTS canciones_titulo_uniq ON canciones (titulo)` — fuente de verdad de la unicidad (idempotente; cubre volúmenes ya inicializados vía `backend/schema_embed.go`, doble vía initdb + embed de FEAT-010 D1). |
+| **Modelo (dominio)** | `backend/models/cancion.go:13` | Sentinela `ErrTituloDuplicado` («ya existe una canción con ese título»): el controlador depende solo del contrato de dominio, no del driver. |
+| **Modelo (acceso a datos)** | `backend/models/pgx_cancion_repo.go:105-110` | `wrapCreateError` traduce SQLSTATE `23505` al sentinela con `%w` doble (D5); cualquier otro error del driver se propaga sin cambios. |
+| **Controlador (HTTP)** | `backend/controllers/cancion_controller_create.go:50-56` | `errors.Is(err, models.ErrTituloDuplicado)` → **409 `conflict`** con envelope estándar, ANTES del fallback 500 genérico. |
+| **Arranque (fail-fast)** | `backend/main.go:38-42` | Si la tabla ya tiene duplicados, el DDL embebido falla (`23505`) y `log.Fatalf` aborta el arranque (D2/H2; reproducido con BD scratch: `exit code: 1`). |
+| **Pruebas (backend)** | `backend/controllers/cancion_controller_post_test.go:153`, `backend/models/pgx_cancion_repo_crud_integration_test.go:110-128` | Unitario del mapeo 409 (AC3/AC8) e integración del índice único contra BD real (AC8). |
+| **Pruebas (contrato)** | `frontend/scripts/test-alta-contrato.ts` | Harness del POST `/canciones`: **15 casos** (201/400/409/413), exit 0; se ejecuta con `node scripts/test-alta-contrato.ts` desde `frontend/`. |
+
+Deduplicación controlada (migración de BDs con duplicados pre-FEAT-012): `DELETE FROM canciones WHERE id NOT IN (SELECT MIN(id) FROM canciones GROUP BY titulo);` — valida que se conserva el id mínimo por título y que `'a'`/`'A'` permanecen separadas (probado contra tabla scratch, 2026-12-31). Capturas verbatim del contrato 409 en [[backend-postgres]], sección FEAT-012.

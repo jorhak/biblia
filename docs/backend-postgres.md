@@ -19,7 +19,7 @@ API HTTP en **Go** que sirve los **31.104 versículos RVR1960** desde **Postgres
 | `GET` | `/versiculo/{libro}/{capitulo}/{versiculo}` | Versículo singular (FEAT-004); el adaptador resuelve acentos/mayúsculas y nombres con "S." (`%20`). |
 | `GET` | `/canciones` | Canciones paginadas (FEAT-010; parámetros `limit` 1–100, `offset` ≥0, `genero` enum cerrado). |
 | `GET` | `/canciones/{id}` | Canción singular (FEAT-010); 400 si el id no es un entero positivo, 404 si no existe. |
-| `POST` | `/canciones` | Alta de canción (FEAT-010); 201 + `Location: /canciones/{id}`, 400 validación, 413 si el cuerpo supera 64 KiB. |
+| `POST` | `/canciones` | Alta de canción (FEAT-010); 201 + `Location: /canciones/{id}`, 400 validación, 413 si el cuerpo supera 64 KiB, **409 `conflict` si el título exacto ya existe (FEAT-012)**. |
 | `OPTIONS` | `/canciones`, `/canciones/{id}` | Preflight CORS → 204 sin cuerpo. |
 
 Todos los endpoints responden `Content-Type: application/json; charset=utf-8` (ver [[instalacion]] para ejecutar).
@@ -156,7 +156,7 @@ Cancionero: registro de canciones (título, cantante opcional, género enum cerr
 |---|---|---|
 | `GET /canciones?limit=&offset=&genero=` | 200 `{"data":[...],"limit":N,"next_offset":N,"offset":N,"total":N}` | 400 `bad_request` (limit 1–100, offset ≥0, genero enum) |
 | `GET /canciones/{id}` | 200 `{"data":{...}}` | 400 id no positivo/no numérico; 404 `not_found` |
-| `POST /canciones` | 201 + `Location: /canciones/{id}` | 400 validación; 413 `payload_too_large` si body >64 KiB |
+| `POST /canciones` | 201 + `Location: /canciones/{id}` | 400 validación; 413 `payload_too_large` si body >64 KiB; **409 `conflict` si el título exacto ya existe (FEAT-012, ver sección propia)** |
 | `PUT`/`DELETE /canciones/{id}` | — | 405 `method_not_allowed` con `Allow: GET, POST` |
 | `OPTIONS /canciones` | 204 sin cuerpo | — |
 
@@ -185,6 +185,23 @@ Validaciones del `POST` (controlador autoritativo, AC12): título 1–200 caract
 | 18 | `GET /canciones?genero=cumbia&limit=1` | 200 | `{"data":[{"id":31,"titulo":"Revisión FEAT-010","cantante":"Artista","genero":"cumbia","anio":2026,"letra":"párrafo uno\n\npárrafo dos"}],"limit":1,"next_offset":1,"offset":0,"total":7}` |
 
 > Capturas completas en `/tmp/opencode/capturas-feat010.txt` y `/tmp/opencode/capturas-feat010-b.txt` (curl contra el binario de la rama `feature/FEAT-010-canciones`, puerto 8080). Diferencia registrada respecto a versículos: en canciones, un id **no numérico** responde **400** (no 404), decisión de diseño de FEAT-010 revisada y aprobada en el review gate.
+
+## FEAT-012 — UNIQUE en `canciones.titulo`: contrato 409 + deduplicación (2026-12-31)
+
+Unicidad **exacta byte a byte** del título (sin normalizar; colación de la BD `en_US.utf8`). El índice único `canciones_titulo_uniq` (`backend/initdb/03_canciones.sql:18`) hace de fuente de verdad; el repositorio traduce el error de Postgres `23505` a la sentinela de dominio `models.ErrTituloDuplicado` (`backend/models/cancion.go:13`) en `wrapCreateError` (`backend/models/pgx_cancion_repo.go:105-110`), y el controlador responde **409 Conflict** antes del fallback 500 (`backend/controllers/cancion_controller_create.go:50-56`).
+
+### Contrato del duplicado (verificado en vivo contra :8080, 2026-12-31)
+
+| Petición | Código | Cuerpo |
+|---|---|---|
+| `POST /canciones` válido (título nuevo) | 201 | `{"data":{"id":44,"titulo":"Doc FEAT-012",...}}` + `Location: /canciones/44`, `Content-Length: 106` |
+| `POST /canciones` con título **exactamente** repetido | 409 | `{"error":{"code":"conflict","message":"ya existe una canción con ese título"}}` (`Content-Length: 81` + `\n` final del `json.Encoder`) |
+| `POST` con `'a'` vs `'A'` (difiere en mayúscula) | 201 | unicidad **case-sensitive** por diseño (D4); no se normaliza el título |
+
+- **D2 (fail-fast)**: si la BD ya contiene duplicados, el arranque del backend aborta — reproducido con BD scratch aislada: `exit code: 1` y `error aplicando el esquema de canciones: aplicar DDL embebido de canciones: ERROR: could not create unique index "canciones_titulo_uniq" (SQLSTATE 23505)` (`backend/main.go:41` `log.Fatalf`). Ver nota en [[instalacion]].
+- **D4**: unicidad exacta byte a byte sin normalizar (colación `en_US.utf8`); decisión de diseño aceptada en el review gate.
+- **Deduplicación controlada**: SQL `DELETE ... WHERE id NOT IN (SELECT MIN(id) ... GROUP BY titulo)` validado contra tabla scratch (6→3 filas; conserva el id mínimo por título; `'a'` y `'A'` permanecen separadas).
+- **Pruebas**: unitario `backend/controllers/cancion_controller_post_test.go:153` (`TestCancionesPostTituloDuplicado`, AC3/AC8) e integración `backend/models/pgx_cancion_repo_crud_integration_test.go:110-128` (AC8). Harness de contrato del POST: **15 casos, exit 0** (`frontend/scripts/test-alta-contrato.ts`, log `/tmp/opencode/harness-feat012-final.log`).
 
 ## Componentes
 

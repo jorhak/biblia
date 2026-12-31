@@ -4,7 +4,7 @@ feature: FEAT-012
 run: SF-20261231-002
 branch: feature/FEAT-012-unique-titulo
 date: 2026-12-31
-estado: propuesta
+estado: aprobada
 tags: [spec, backend, go, postgres, unicidad, 409, migracion, harness]
 ---
 
