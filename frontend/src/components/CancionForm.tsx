@@ -6,7 +6,7 @@
 // (useCanciones.crear → api.postCancion); nunca fetch directo (AC3/MVC).
 import { useState, type CSSProperties, type FormEvent } from "react";
 import { type NuevaCancion } from "@/lib/api";
-import { GENEROS_CANCION } from "@/lib/cancionEstado";
+import { construirNuevaCancion, GENEROS_CANCION } from "@/lib/cancionEstado";
 
 type Props = {
   onGuardar: (nueva: NuevaCancion) => Promise<void>;
@@ -42,14 +42,7 @@ export default function CancionForm({ onGuardar }: Props) {
     setGuardando(true);
     setErrorServidor(null);
     setOk(null);
-    const anioNum = anio.trim() === "" ? null : Number.parseInt(anio, 10);
-    const payload: NuevaCancion = {
-      titulo: titulo.trim(),
-      cantante: cantante.trim() === "" ? null : cantante.trim(),
-      genero,
-      anio: anioNum !== null && Number.isFinite(anioNum) ? anioNum : null,
-      letra: letra.trim(),
-    };
+    const payload = construirNuevaCancion({ titulo, cantante, genero, anio, letra });
     try {
       await onGuardar(payload);
       // AC4: éxito → resetear formulario y confirmar con aria-live.
@@ -69,10 +62,7 @@ export default function CancionForm({ onGuardar }: Props) {
   };
 
   return (
-    <form
-      onSubmit={enviar}
-      style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}
-    >
+    <form onSubmit={enviar} style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
       <h2 style={{ fontSize: "1.1rem", margin: 0 }}>Nueva canción</h2>
       <label style={estiloCampo}>
         Título
@@ -140,11 +130,7 @@ export default function CancionForm({ onGuardar }: Props) {
       <button
         type="submit"
         disabled={guardando}
-        style={{
-          padding: "0.5rem 1.25rem",
-          fontSize: "0.95rem",
-          cursor: guardando ? "default" : "pointer",
-        }}
+        style={{ padding: "0.5rem 1.25rem", fontSize: "0.95rem", cursor: guardando ? "default" : "pointer" }}
       >
         {guardando ? "Guardando…" : "Guardar"}
       </button>

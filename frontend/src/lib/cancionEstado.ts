@@ -1,7 +1,7 @@
 // FEAT-010: helpers puros del estado de canciones (spec D5/D6/D7/D8).
 // Extraídos de useCanciones.ts para respetar el estándar de PR ≤150 líneas
 // por archivo. Sin React: todo aquí es determinista y testeable.
-import { fetchCanciones, type Cancion } from "./api";
+import { fetchCanciones, type Cancion, type NuevaCancion } from "./api";
 import { dividirParrafos } from "./canciones";
 import { normalizarProyectar, type EntradaProyectar } from "./proyectar";
 import {
@@ -30,6 +30,27 @@ export const GENEROS_CANCION = [
   "otros",
 ] as const;
 export type GeneroCancion = (typeof GENEROS_CANCION)[number];
+
+/** FEAT-011: constructor puro del payload de alta (spec D1/AC2): trim de las
+ *  cadenas, cantante vacío → null y año → entero o null. El servidor sigue
+ *  siendo autoritativo (AC5); aquí solo se normaliza lo que envía el form. */
+export function construirNuevaCancion(campos: {
+  titulo: string;
+  cantante: string;
+  genero: string;
+  anio: string;
+  letra: string;
+}): NuevaCancion {
+  const anioTrim = campos.anio.trim();
+  const anioNum = anioTrim === "" ? null : Number.parseInt(campos.anio, 10);
+  return {
+    titulo: campos.titulo.trim(),
+    cantante: campos.cantante.trim() === "" ? null : campos.cantante.trim(),
+    genero: campos.genero,
+    anio: anioNum !== null && Number.isFinite(anioNum) ? anioNum : null,
+    letra: campos.letra.trim(),
+  };
+}
 
 /** Resuelve la canción a la forma del proyector (párrafos divididos, D6). */
 export function resolverCancion(c: Cancion, idx: number): CancionProyector {
