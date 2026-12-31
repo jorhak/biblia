@@ -4,7 +4,7 @@ feature: FEAT-015
 run: SF-20261231-005
 branch: feature/FEAT-015-caja-preview-parrafo
 date: 2026-12-31
-estado: propuesta
+estado: aprobada
 tags: [spec, frontend, nextjs, mvc, cancionero, proyeccion, a11y, owasp]
 ---
 
@@ -32,7 +32,7 @@ Estado verificado en código (rama `feature/FEAT-015-caja-preview-parrafo`, comm
 
 ## Contratos MVC
 
-- **Modelo (datos/lógica)**: sin cambios. Fuente única de verdad = `useCanciones` (`actual`, `indice`, `parrafos`). La caja es función pura de props: `{ parrafos: string[]; indice: number; titulo?: string }`.
+- **Modelo (datos/lógica)**: sin cambios. Fuente única de verdad = `useCanciones` (`actual`, `indice`, `parrafos`). La caja es función pura de props (props reales entregadas, review 2026-12-31): `{ parrafos: string[]; indice: number; hayCancion: boolean }`. `hayCancion` distingue el hint D4(a) (sin canción) del D4(b) (canción sin párrafos que proyectar); `titulo` no se usó porque el título ya se muestra fuera de la caja.
 - **Controlador**: sin cambios en Go; en frontend el «controlador» ya es `useCanciones` — no se crea estado nuevo ni hook nuevo.
 - **Vista**: nuevo `frontend/src/components/PreviewParrafo.tsx` (presentacional, sin estado propio); se monta en el `<section>` central de `frontend/src/app/canciones/page.tsx` bajo la línea de estado `:78-86`.
 

@@ -117,3 +117,11 @@
 - **Docs**: sin cambios necesarios (manual-usuario no menciona el contador; spec FEAT-013 AC11 es registro histórico inmutable).
 - **Observación operativa**: el dev server :3000 puede quedar en estado webpack obsoleto tras checkouts entre ramas (500 transitorio `__webpack_modules__[moduleId] is not a function`); solución: purgar `.next` y reiniciar, o esperar recompilación.
 - **Fuera de alcance (nota reviewer)**: `canciones/page.tsx:84` muestra «párrafo X de Y» en el panel de control — petición específica de `/proyector` cumplida; ocultarlo allí sería petición nueva.
+
+## Annex 2026-12-31 (FEAT-015 CERRADA — caja de vista previa del párrafo a proyectar)
+- **Cierre end-to-end** ✅ — run `SF-20261231-005`, rama `feature/FEAT-015-caja-preview-parrafo` (eliminada tras integración). Petición del usuario: caja de vista previa del párrafo a proyectar en `/canciones`, análoga a `VerseDisplay` en `/`. 100 % frontend.
+- **Entrega**: `PreviewParrafo.tsx` (52L; función pura de props `{parrafos, indice, hayCancion}`, sin estado propio; hints D4(a)/(b); `aria-live` AC7; XSS solo vía escaping de React D6), `page.tsx` +4, hardening D8 `Number.isFinite` en `cancionEstado.ts:111-115` (NaN/±Infinity → índice 0).
+- **Verificación**: harness `test-preview-parrafo.ts` **20/20** (19 originales + caso +Infinity MEJORA review), `test-canciones.ts` 14/14, e2e render 6 AC OK, go test/vet/fmt limpios, pr_check 208/400 PASS, 6/6 auditorías PASS, reviewer **APPROVE** (6/6 AC verificados de primera mano).
+- **Compuerta docs post-merge**: spec FEAT-015 estado → `aprobada` + props reales D2 corregidas; `manual-usuario.md` bullet de la caja de preview; `arquitectura.md` anexo MVC FEAT-015; harness +1 caso (+Infinity).
+- **Integración Gitflow**: feature→develop `--no-ff` (`480b0dd`); docs+memoria en develop; develop→qa `--no-ff`; push origin develop+qa; rama feature eliminada.
+- **Backlog no bloqueante (acumulado, sin cambios)**: S2, UX-5/UI-2, PD-1/PD-2, Seg-1 (preexistentes). ARQ-2: `pr_check` contra `main` daría FAIL por diff acumulado FEAT-006..015 — decisión pendiente del usuario al abrir el PR a `main`.

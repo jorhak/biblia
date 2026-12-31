@@ -93,3 +93,15 @@ UNIQUE en `canciones.titulo` (spec: `docs/specs/FEAT-012-unique-titulo.md`). La 
 | **Pruebas (contrato)** | `frontend/scripts/test-alta-contrato.ts` | Harness del POST `/canciones`: **15 casos** (201/400/409/413), exit 0; se ejecuta con `node scripts/test-alta-contrato.ts` desde `frontend/`. |
 
 Deduplicación controlada (migración de BDs con duplicados pre-FEAT-012): `DELETE FROM canciones WHERE id NOT IN (SELECT MIN(id) FROM canciones GROUP BY titulo);` — valida que se conserva el id mínimo por título y que `'a'`/`'A'` permanecen separadas (probado contra tabla scratch, 2026-12-31). Capturas verbatim del contrato 409 en [[backend-postgres]], sección FEAT-012.
+
+## Caja de vista previa del párrafo a proyectar (FEAT-015) — Anexo
+
+Caja de previsualización en `/canciones` que muestra en vivo el párrafo que se proyectará en la segunda pantalla (spec: `docs/specs/FEAT-015-caja-preview-parrafo.md`). Componente **función pura de props, sin estado propio**: la fuente única de verdad es `useCanciones` (mismo `parrafos`/`indice` que la línea «Actual:» y `/proyector`), por lo que la navegación originada en la ventana proyector se refleja en vivo (AC2).
+
+| Capa MVC | Archivo(s) | Responsabilidad |
+|---|---|---|
+| **Vista (componente)** | `frontend/src/components/PreviewParrafo.tsx` (52 líneas) | Props reales `{parrafos, indice, hayCancion}`; hints D4(a) sin canción / D4(b) sin párrafos; sin el literal «Actual:» (D5, no rompe `test-limpiar-e2e.ts:96-98`); `aria-live` para lectores de pantalla (AC7); XSS se previene solo con el escaping de React (D6: prohibido `dangerouslySetInnerHTML`/`innerHTML`/`eval`). Registrado en `frontend/src/components/REGISTRY.md`. |
+| **Vista (página)** | `frontend/src/app/canciones/page.tsx` (+4 líneas) | Renderiza `<PreviewParrafo>` con los datos ya existentes del hook; sin nueva lógica. |
+| **Modelo (estado puro)** | `frontend/src/lib/cancionEstado.ts:111-115` | Hardening D8: `Number.isFinite` (en vez de `typeof`) en el clamp de `restaurarActual` — acota también `NaN` y `±Infinity`, que satisface `typeof === "number"` y se propagaría a la UI. |
+| **Pruebas (lógica pura)** | `frontend/scripts/test-preview-parrafo.ts` | **20 casos**: contrato `dividirParrafos` (AC4), clamp defensivo AC5/D8 (NaN, +Infinity, no numéricos), ruta de datos AC4→AC1, sweep estático de sinks XSS (AC6). Se ejecuta con `node scripts/test-preview-parrafo.ts` desde `frontend/`. |
+| **Pruebas (e2e render)** | `frontend/scripts/test-preview-render-e2e.ts` | 6 casos de render en navegador (AC1/AC2/AC3/AC6-render/AC7) vía CDP. |

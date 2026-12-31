@@ -67,6 +67,13 @@ caso("AC5/D8 índice NaN → 0 (Number.isFinite; typeof NaN es \"number\")", () 
   assert.equal(r!.indice, 0);
 });
 
+caso("AC5/D8 índice +Infinity → 0 (Number.isFinite excluye infinitos; MEJORA review)", () => {
+  const r = restaurarActual({ id: 1, parrafos: ["a", "b"], indice: Number.POSITIVE_INFINITY } as never);
+  assert.equal(r!.indice, 0);
+  const r2 = restaurarActual({ id: 1, parrafos: [], indice: Number.POSITIVE_INFINITY } as never);
+  assert.equal(r2!.indice, 0);
+});
+
 caso("AC5 parrafos vacío → índice 0 cualquiera el entrada (borde)", () => {
   for (const idx of [0, 5, -1]) {
     const r = restaurarActual({ id: 1, parrafos: [], indice: idx } as never);
