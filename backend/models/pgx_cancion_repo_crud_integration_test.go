@@ -3,7 +3,11 @@
 package models
 
 import (
+	"errors"
+	"fmt"
+	"sync"
 	"testing"
+	"time"
 )
 
 // AC2: Create + GetByID round-trip íntegro, con cantante/año NULL y con valor;
@@ -100,5 +104,87 @@ func TestPgxCancionRepo_ListFiltroGenero(t *testing.T) {
 	}
 	if popTotal > allTotal {
 		t.Fatalf("total filtrado %d > total general %d", popTotal, allTotal)
+	}
+}
+
+// FEAT-012 AC8: título duplicado exacto (misma semántica byte a byte, D4) →
+// el repositorio traduce SQLSTATE 23505 al sentinela ErrTituloDuplicado
+// (errors.Is, spec D5). Título único por ejecución (UnixNano) → idempotente.
+func TestPgxCancionRepo_DuplicateTitle(t *testing.T) {
+	repo, ctx := testCancionRepo(t)
+
+	titulo := fmt.Sprintf("DUP-UNICA-%d", time.Now().UnixNano())
+	in := Cancion{Titulo: titulo, Genero: "otros", Letra: "primera versión"}
+	first, err := repo.Create(ctx, in)
+	if err != nil {
+		t.Fatalf("Create (primer envío): %v", err)
+	}
+	if first.ID <= 0 {
+		t.Fatalf("ID asignado = %d, quiero > 0", first.ID)
+	}
+
+	_, err = repo.Create(ctx, in)
+	if err == nil {
+		t.Fatal("Create duplicado aceptado: falta índice único canciones_titulo_uniq (D-SD-1 abierto)")
+	}
+	if !errors.Is(err, ErrTituloDuplicado) {
+		t.Fatalf("error duplicado = %v, quiero errors.Is(err, ErrTituloDuplicado)", err)
+	}
+}
+
+// FEAT-012 AC8: carrera concurrente (N=8 goroutines, mismo título nuevo) →
+// exactamente un éxito; el resto ErrTituloDuplicado; la DB conserva una única
+// fila (D1: la autoridad es el índice único, no el servidor).
+func TestPgxCancionRepo_ConcurrentRace(t *testing.T) {
+	repo, ctx := testCancionRepo(t)
+
+	const goroutines = 8
+	titulo := fmt.Sprintf("RACE-CONC-%d", time.Now().UnixNano())
+	in := Cancion{Titulo: titulo, Genero: "pop", Letra: "carrera"}
+
+	var wg sync.WaitGroup
+	results := make(chan error, goroutines)
+	for i := 0; i < goroutines; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			_, err := repo.Create(ctx, in)
+			results <- err
+		}()
+	}
+	wg.Wait()
+	close(results)
+
+	var successes, duplicates int64
+	for err := range results {
+		switch {
+		case err == nil:
+			successes++
+		case errors.Is(err, ErrTituloDuplicado):
+			duplicates++
+		default:
+			t.Fatalf("error inesperado en la carrera: %v", err)
+		}
+	}
+	if successes != 1 {
+		t.Fatalf("éxitos = %d (duplicados detectados = %d), quiero exactamente 1", successes, duplicates)
+	}
+	if duplicates != goroutines-1 {
+		t.Fatalf("duplicados = %d, quiero %d", duplicates, goroutines-1)
+	}
+
+	// La DB debe conservar una única fila con ese título (autoridad D1).
+	rows, err := repo.List(ctx, "", 1000, 0)
+	if err != nil {
+		t.Fatalf("List de verificación: %v", err)
+	}
+	var matches int64
+	for _, row := range rows {
+		if row.Titulo == titulo {
+			matches++
+		}
+	}
+	if matches != 1 {
+		t.Fatalf("filas con el título de la carrera = %d, quiero 1", matches)
 	}
 }

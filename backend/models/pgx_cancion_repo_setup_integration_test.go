@@ -17,6 +17,11 @@ var _ CancionRepository = (*PgxCancionRepo)(nil)
 
 // testCancionRepo construye el repositorio de canciones contra TEST_DATABASE_URL.
 // Sin la variable el test se omite (skip limpio), igual que testRepo.
+// Aísla la tabla `canciones` al inicio (TRUNCATE ... RESTART IDENTITY) para que
+// cada prueba sea autónoma e idempotente entre ejecuciones: no depende de
+// residuos de otras pruebas ni de corridas previas (p. ej. ListPaginado compara
+// el orden como strings Go —byte ASCII— mientras la BD ordena con la colación
+// en_US.utf8, y los títulos fijos de CreateGetByID colisionarían al reejecutar).
 func testCancionRepo(t *testing.T) (*PgxCancionRepo, context.Context) {
 	t.Helper()
 	dsn := os.Getenv("TEST_DATABASE_URL")
@@ -30,6 +35,9 @@ func testCancionRepo(t *testing.T) (*PgxCancionRepo, context.Context) {
 		t.Fatalf("NewPgxCancionRepoFromDSN: %v", err)
 	}
 	t.Cleanup(func() { repo.Close() })
+	if _, err := repo.pool.Exec(ctx, "TRUNCATE TABLE canciones RESTART IDENTITY"); err != nil {
+		t.Fatalf("TRUNCATE canciones (aislamiento): %v", err)
+	}
 	return repo, ctx
 }
 

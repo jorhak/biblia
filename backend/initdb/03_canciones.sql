@@ -12,3 +12,7 @@ CREATE TABLE IF NOT EXISTS canciones (
   letra    TEXT NOT NULL CHECK (char_length(letra) BETWEEN 1 AND 20000)
 );
 CREATE INDEX IF NOT EXISTS canciones_genero_idx ON canciones(genero);
+-- FEAT-012 (spec D2/D4): unicidad EXACTA byte a byte del título; la DB es la
+-- autoridad (D1). Doble vía ya establecida: initdb (volúmenes nuevos) y el
+-- mismo archivo embebido con go:embed en cada arranque (schema_embed.go).
+CREATE UNIQUE INDEX IF NOT EXISTS canciones_titulo_uniq ON canciones(titulo);

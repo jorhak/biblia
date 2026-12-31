@@ -1,6 +1,16 @@
 package models
 
-import "context"
+import (
+	"context"
+	"errors"
+)
+
+// ErrTituloDuplicado señala que el título ya existe en el cancionero
+// (FEAT-012). PgxCancionRepo.Create traduce la violación de unicidad del
+// driver (SQLSTATE 23505, índice único canciones_titulo_uniq) a este
+// sentinela, de modo que el controlador lo mapee a 409 conflict (spec D5)
+// sin exponer detalles del driver pgx fuera de la capa de datos (MVC).
+var ErrTituloDuplicado = errors.New("ya existe una canción con ese título")
 
 // Cancion representa una canción del cancionero tal como se almacena en la
 // tabla `canciones` (FEAT-010). Cantante y Anio son opcionales (NULL en DB);
