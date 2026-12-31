@@ -49,19 +49,16 @@ export function casosBase() {
     assert.equal(normalizarTexto("  "), "  "); // solo conserva espacios
   });
 
-  // (2) Query vacía → lista completa en orden estable (D5: «coherente, no forzoso»).
-  caso("query vacía devuelve la lista completa (coherente, no forzoso)", () => {
-    const out = buscarCanciones("", catalogo);
-    assert.equal(out.length, catalogo.length);
-    assert.deepEqual(out.map((c) => c.id), catalogo.map((c) => c.id));
+  // (2) FEAT-017: query vacía → [] (reemplaza FEAT-010 D5 «lista completa»:
+  //     el usuario pide que con el input en blanco no se muestre nada).
+  caso("FEAT-017: query vacía devuelve [] (input en blanco no muestra nada)", () => {
+    assert.deepEqual(buscarCanciones("", catalogo), []);
   });
 
-  // (3) Query de solo espacios → mismo comportamiento que vacía (.trim() antes
+  // (3) FEAT-017: query de solo espacios equivale a vacía → [] (.trim() antes
   //     de puntuar; los espacios accidentales de un <input> son la norma).
-  caso("query de solo espacios equivale a query vacía", () => {
-    const out = buscarCanciones("   ", catalogo);
-    assert.equal(out.length, catalogo.length);
-    assert.deepEqual(out.map((c) => c.id), catalogo.map((c) => c.id));
+  caso("FEAT-017: query de solo espacios equivale a vacía (devuelve [])", () => {
+    assert.deepEqual(buscarCanciones("   ", catalogo), []);
   });
 
   // (4) Acentos en ambas direcciones: «ave maria» encuentra «Ave María» y viceversa.

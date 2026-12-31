@@ -1,6 +1,6 @@
 ---
 title: Software Factory - Trazabilidad de Ejecuciones
-updated: 2026-12-31T05:47:19Z
+updated: 2026-12-31T06:22:07Z
 tags: [software-factory, trazabilidad, gitflow]
 ---
 
@@ -8,6 +8,8 @@ tags: [software-factory, trazabilidad, gitflow]
 
 | Run ID | Feature | Rama | Fase Actual | Estado | Detenido / Falla en | Commit | Actualizado |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `SF-20261231-007` | `FEAT-017` Busqueda de canciones: no mostrar resultados con input en blanco | `feature/FEAT-017-busqueda-blanca-sin-resultados` | `verify_parallel` | **passed** | - | `18c9c97` | 2026-12-31T06:22:07Z |
+| `SF-20261231-006` | `FEAT-016` Quitar canciones del panel/historial de /canciones | `feature/FEAT-016-quitar-del-historial` | `spec` | **passed** | - | `18c9c97` | 2026-12-31T06:12:19Z |
 | `SF-20261231-005` | `FEAT-015` Caja de vista previa del párrafo a proyectar en /canciones | `feature/FEAT-015-caja-preview-parrafo` | `review` | **approved** | - | `14a194b` | 2026-12-31T05:47:19Z |
 | `SF-20261231-004` | `FEAT-014` Proyector: mostrar solo el título (ocultar contador N/M junto al título) | `feature/FEAT-014-solo-titulo-proyector` | `review` | **approved** | - | `9d0f7ad` | 2026-12-31T03:58:46Z |
 | `SF-20261231-003` | `FEAT-013` Proyección de canciones por párrafo (no por línea) | `feature/FEAT-013-proyeccion-parrafos` | `review` | **approved** | - | `17fec89` | 2026-12-31T03:35:38Z |
