@@ -46,7 +46,7 @@ export default function ProyectorPage() {
           >
             {cancion.titulo} · {cancion.indice + 1}/{cancion.parrafos.length}
           </p>
-          <p style={{ fontSize: "clamp(1.5rem, 4vw, 3rem)", lineHeight: 1.5, maxWidth: "90vw", margin: 0 }}>
+          <p style={{ fontSize: "clamp(1.5rem, 4vw, 3rem)", lineHeight: 1.5, maxWidth: "90vw", margin: 0, whiteSpace: "pre-line" }}>
             {cancion.parrafos[cancion.indice]}
           </p>
         </>
