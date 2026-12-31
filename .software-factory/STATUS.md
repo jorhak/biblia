@@ -1,6 +1,6 @@
 ---
 title: Software Factory - Trazabilidad de Ejecuciones
-updated: 2026-12-31T03:35:38Z
+updated: 2026-12-31T03:58:46Z
 tags: [software-factory, trazabilidad, gitflow]
 ---
 
@@ -8,6 +8,7 @@ tags: [software-factory, trazabilidad, gitflow]
 
 | Run ID | Feature | Rama | Fase Actual | Estado | Detenido / Falla en | Commit | Actualizado |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `SF-20261231-004` | `FEAT-014` Proyector: mostrar solo el título (ocultar contador N/M junto al título) | `feature/FEAT-014-solo-titulo-proyector` | `review` | **approved** | - | `9d0f7ad` | 2026-12-31T03:58:46Z |
 | `SF-20261231-003` | `FEAT-013` Proyección de canciones por párrafo (no por línea) | `feature/FEAT-013-proyeccion-parrafos` | `review` | **approved** | - | `17fec89` | 2026-12-31T03:35:38Z |
 | `SF-20261231-002` | `FEAT-012` UNIQUE titulo + dedup BD viva + contrato 409 | `feature/FEAT-012-unique-titulo` | `review` | **approved** | - | `92cd027` | 2026-12-31T02:51:47Z |
 | `SF-20261231-001` | `FEAT-011` Alta de canciones: formulario derecha en /canciones | `feature/FEAT-011-alta-cancion` | `review` | **approved** | - | `0f4ef90` | 2026-12-31T01:06:59Z |
