@@ -1,0 +1,71 @@
+{
+  "run_id": "SF-20261231-005",
+  "feature_id": "FEAT-015",
+  "title": "Caja de vista previa del párrafo a proyectar en /canciones",
+  "branch": "feature/FEAT-015-caja-preview-parrafo",
+  "current_phase": "test_first",
+  "status": "passed",
+  "stopped_at": null,
+  "last_commit": "a78732d",
+  "created_at": "2026-12-31T04:10:16Z",
+  "updated_at": "2026-12-31T04:23:24Z",
+  "phases": {
+    "spec": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "Spec docs/specs/FEAT-015-caja-preview-parrafo.md: D1-D7, AC1-AC7. Orquestador verificó 5 anclas citadas (useCanciones.ts:121, cancionCanal.ts:45-55, test-limpiar-e2e.ts:96-98, cancionEstado.ts:94-115, page.tsx:78-86) — exactas"
+    },
+    "research": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "Research cubierto por la spec: mapeo de estado/hidratación/canal con citas archivo:línea verificadas por el orquestador; sin fase separada (cambio pequeño)"
+    },
+    "test_first": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "@test: harness nuevo test-preview-parrafo.ts (18 casos OK), test-canciones 14/14, test-limpiar-e2e PASS. Hallazgo LOW NaN en restaurarActual asumido como D8 (hardening 1 línea). Casos e2e render AC1/AC2/AC3/AC6/AC7 pendientes de fase verify"
+    },
+    "implement": {
+      "status": "pending",
+      "attempts": 0
+    },
+    "verify_parallel": {
+      "status": "pending",
+      "attempts": 0
+    },
+    "review": {
+      "status": "pending",
+      "attempts": 0
+    }
+  },
+  "history": [
+    {
+      "timestamp": "2026-12-31T04:10:16Z",
+      "phase": "spec",
+      "status": "in_progress",
+      "note": "Inicio de ejecución para FEAT-015: Caja de vista previa del párrafo a proyectar en /canciones",
+      "commit": "a78732d"
+    },
+    {
+      "timestamp": "2026-12-31T04:14:12Z",
+      "phase": "spec",
+      "status": "passed",
+      "note": "Spec docs/specs/FEAT-015-caja-preview-parrafo.md: D1-D7, AC1-AC7. Orquestador verificó 5 anclas citadas (useCanciones.ts:121, cancionCanal.ts:45-55, test-limpiar-e2e.ts:96-98, cancionEstado.ts:94-115, page.tsx:78-86) — exactas",
+      "commit": "a78732d"
+    },
+    {
+      "timestamp": "2026-12-31T04:14:12Z",
+      "phase": "research",
+      "status": "passed",
+      "note": "Research cubierto por la spec: mapeo de estado/hidratación/canal con citas archivo:línea verificadas por el orquestador; sin fase separada (cambio pequeño)",
+      "commit": "a78732d"
+    },
+    {
+      "timestamp": "2026-12-31T04:23:24Z",
+      "phase": "test_first",
+      "status": "passed",
+      "note": "@test: harness nuevo test-preview-parrafo.ts (18 casos OK), test-canciones 14/14, test-limpiar-e2e PASS. Hallazgo LOW NaN en restaurarActual asumido como D8 (hardening 1 línea). Casos e2e render AC1/AC2/AC3/AC6/AC7 pendientes de fase verify",
+      "commit": "a78732d"
+    }
+  ]
+}

@@ -108,7 +108,9 @@ export function restaurarActual(
       letra: resuelta.parrafos.join("\n\n"),
     },
     indice:
-      typeof resuelta.indice === "number" && total > 0
+      // FEAT-015/D8: Number.isFinite (en vez de typeof) acota también NaN,
+      // que satisface typeof === "number" y se propagaría a la UI.
+      Number.isFinite(resuelta.indice) && total > 0
         ? Math.min(Math.max(resuelta.indice, 0), total - 1)
         : 0,
   };

@@ -16,6 +16,7 @@ Consulta este catálogo **antes** de crear cualquier componente nuevo en `fronte
 | `CancionSearch` | `frontend/src/components/CancionSearch.tsx` | `catalogo: Cancion[]`, `onSelect(c)`, `cargando?`, `error?` | Búsqueda difusa FEAT-010 (título/cantante/género; acentos, mayúsculas, substrings, typos ligeros) con aviso «¿querías decir…?» vía `sugerirTitulo` (AC6). Cliente. | Activo |
 | `ProyectarPanel` | `frontend/src/components/ProyectarPanel.tsx` | `items: Cancion[]`, `onSelect(c)`, `actual?`, `onLimpiar?` | Panel izquierdo «a proyectar» FEAT-010 (máx 20; TTL 6 h y purga los gestiona `useCanciones`; botón limpiar con `window.confirm`). Cliente. | Activo |
 | `CancionForm` | `frontend/src/components/CancionForm.tsx` | `onGuardar(nueva: NuevaCancion)` | Formulario de alta FEAT-011 (columna derecha de `/canciones`: título/cantante/género/año/letra → `useCanciones.crear` → `POST /canciones`; el servidor es autoritativo). Cliente. | Activo |
+| `PreviewParrafo` | `frontend/src/components/PreviewParrafo.tsx` | `parrafos: string[]`, `indice: number`, `hayCancion: boolean` | Caja de vista previa del párrafo a proyectar en `/canciones` (FEAT-015): función pura de props, sin estado propio; fuente única de verdad `useCanciones`. Estados D4: sin canción → hint gris; `parrafos.length===0` → hint; contenido → `<article aria-live="polite">` + contador «Párrafo N de M» (índice acotado en vista, AC5). Cliente. | Activo |
 
 ## Hooks de lógica cliente (no presentacionales)
 
