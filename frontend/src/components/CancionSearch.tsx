@@ -72,7 +72,9 @@ export default function CancionSearch({ catalogo, onSelect, cargando, error }: P
           )}
         </p>
       )}
-      {!cargando && !error && resultados.length === 0 && !q.trim() && (
+      {/* FEAT-017: solo si el catálogo está realmente vacío (antes también se
+          mostraba con input en blanco teniendo canciones: texto falso). */}
+      {!cargando && !error && catalogo.length === 0 && (
         <p style={{ color: "#666" }}>Aún no hay canciones en el catálogo.</p>
       )}
       {resultados.length > 0 && (

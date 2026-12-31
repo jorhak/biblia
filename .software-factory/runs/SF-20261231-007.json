@@ -1,0 +1,95 @@
+{
+  "run_id": "SF-20261231-007",
+  "feature_id": "FEAT-017",
+  "title": "Busqueda de canciones: no mostrar resultados con input en blanco",
+  "branch": "feature/FEAT-017-busqueda-blanca-sin-resultados",
+  "current_phase": "review",
+  "status": "approved",
+  "stopped_at": null,
+  "last_commit": "9da91bf",
+  "created_at": "2026-12-31T06:11:26Z",
+  "updated_at": "2026-12-31T06:24:01Z",
+  "phases": {
+    "spec": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "Spec escrita por orquestador (cambio pequeno, sin @architect): docs/specs/FEAT-017-busqueda-blanca-sin-resultados.md. D1 modelo buscarCanciones->[] con query blanca, D2 mensaje catalogo vacio acotado a catalogo.length===0, D3 trim, D4 reescribir casos 2-3 del harness, D5 docs post-merge. AC1-AC6, 5 tareas."
+    },
+    "research": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "Mapeo: busqueda.ts:97 (query vacia -> lista completa, decision FEAT-010 D5 revocada), fixtures casos 2-3 codifican lo viejo, CancionSearch.tsx:75-77 mensaje catalogo vacio, docs manual-usuario:137/arquitectura:60,67/REGISTRY:16 para compuerta post-merge. Sin deps en e2e-cdp.ts."
+    },
+    "test_first": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "T1 test-first: casos (2)-(3) de test-busqueda-fixtures.ts reescritos para esperar [] (rojo confirmado en fixtures:55 antes del cambio de modelo). Harness excluido del limite PR por decision usuario 2026-12-31."
+    },
+    "implement": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "T2 modelo buscarCanciones->[] con query blanca (busqueda.ts:97); T3 UI mensaje catalogo vacio acotado a catalogo.length===0 (CancionSearch.tsx:75-77); JSDoc/cabecera actualizados citando FEAT-017. Suite 18/18 OK verificada por orquestador, lint 0 errores, build OK. Diff 3 archivos ~32L (17 harness excluido). pr_check FAIL solo por backlog ARQ-2 (acumulado vs main, conocido no bloqueante)."
+    },
+    "verify_parallel": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "6 auditorias en paralelo: Seguridad OWASP PASS, Arquitectura MVC PASS, UX PASS, UI PASS, Patrones PASS, SystemDesign APPROVE. Sin hallazgos CRITICOS/MAYORES; menores no bloqueantes: normalizarTexto(null) hardening opcional, aria-live contador (preexistente), redundancia cosmetica catalogo vacio+query, JSDoc puntajeCancion, docs post-merge D5 planificado."
+    },
+    "review": {
+      "status": "approved",
+      "attempts": 1,
+      "note": "Reviewer APPROVE: AC1-AC6 cumplidos, suite 18/18 reejecutada, lint 0 errores, pr_check --base develop PASS 165/400 (FAIL vs main preexistente ARQ-2 backlog). Docs post-merge D5 pendiente de compuerta."
+    }
+  },
+  "history": [
+    {
+      "timestamp": "2026-12-31T06:11:26Z",
+      "phase": "spec",
+      "status": "in_progress",
+      "note": "Inicio de ejecución para FEAT-017: Busqueda de canciones: no mostrar resultados con input en blanco",
+      "commit": "18c9c97"
+    },
+    {
+      "timestamp": "2026-12-31T06:13:51Z",
+      "phase": "research",
+      "status": "passed",
+      "note": "Mapeo: busqueda.ts:97 (query vacia -> lista completa, decision FEAT-010 D5 revocada), fixtures casos 2-3 codifican lo viejo, CancionSearch.tsx:75-77 mensaje catalogo vacio, docs manual-usuario:137/arquitectura:60,67/REGISTRY:16 para compuerta post-merge. Sin deps en e2e-cdp.ts.",
+      "commit": "18c9c97"
+    },
+    {
+      "timestamp": "2026-12-31T06:13:51Z",
+      "phase": "spec",
+      "status": "passed",
+      "note": "Spec escrita por orquestador (cambio pequeno, sin @architect): docs/specs/FEAT-017-busqueda-blanca-sin-resultados.md. D1 modelo buscarCanciones->[] con query blanca, D2 mensaje catalogo vacio acotado a catalogo.length===0, D3 trim, D4 reescribir casos 2-3 del harness, D5 docs post-merge. AC1-AC6, 5 tareas.",
+      "commit": "18c9c97"
+    },
+    {
+      "timestamp": "2026-12-31T06:18:03Z",
+      "phase": "test_first",
+      "status": "passed",
+      "note": "T1 test-first: casos (2)-(3) de test-busqueda-fixtures.ts reescritos para esperar [] (rojo confirmado en fixtures:55 antes del cambio de modelo). Harness excluido del limite PR por decision usuario 2026-12-31.",
+      "commit": "18c9c97"
+    },
+    {
+      "timestamp": "2026-12-31T06:18:03Z",
+      "phase": "implement",
+      "status": "passed",
+      "note": "T2 modelo buscarCanciones->[] con query blanca (busqueda.ts:97); T3 UI mensaje catalogo vacio acotado a catalogo.length===0 (CancionSearch.tsx:75-77); JSDoc/cabecera actualizados citando FEAT-017. Suite 18/18 OK verificada por orquestador, lint 0 errores, build OK. Diff 3 archivos ~32L (17 harness excluido). pr_check FAIL solo por backlog ARQ-2 (acumulado vs main, conocido no bloqueante).",
+      "commit": "18c9c97"
+    },
+    {
+      "timestamp": "2026-12-31T06:22:07Z",
+      "phase": "verify_parallel",
+      "status": "passed",
+      "note": "6 auditorias en paralelo: Seguridad OWASP PASS, Arquitectura MVC PASS, UX PASS, UI PASS, Patrones PASS, SystemDesign APPROVE. Sin hallazgos CRITICOS/MAYORES; menores no bloqueantes: normalizarTexto(null) hardening opcional, aria-live contador (preexistente), redundancia cosmetica catalogo vacio+query, JSDoc puntajeCancion, docs post-merge D5 planificado.",
+      "commit": "18c9c97"
+    },
+    {
+      "timestamp": "2026-12-31T06:24:01Z",
+      "phase": "review",
+      "status": "approved",
+      "note": "Reviewer APPROVE: AC1-AC6 cumplidos, suite 18/18 reejecutada, lint 0 errores, pr_check --base develop PASS 165/400 (FAIL vs main preexistente ARQ-2 backlog). Docs post-merge D5 pendiente de compuerta.",
+      "commit": "9da91bf"
+    }
+  ]
+}
