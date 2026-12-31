@@ -49,7 +49,7 @@
         <mxCell id="db" value="Postgres (misma base existente)" style="swimlane;horizontal=1;startSize=26;fillColor=#f8cecc;strokeColor=#b85450;" parent="1" vertex="1">
           <mxGeometry x="740" y="180" width="320" height="320" as="geometry" />
         </mxCell>
-        <mxCell id="d1" value="tabla canciones&#10;id · titulo · cantante (nullable)&#10;genero CHECK enum cerrado&#10;(cumbia,pop,himno,alabanzas,adoracion,otros)&#10;anio (nullable) · letra (párrafos \\n)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;" parent="db" vertex="1">
+        <mxCell id="d1" value="tabla canciones&#10;id · titulo · cantante (nullable)&#10;genero CHECK enum cerrado&#10;(cumbia,pop,himno,alabanzas,adoracion,otros)&#10;anio (nullable) · letra (bloques separados por línea en blanco)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;" parent="db" vertex="1">
           <mxGeometry x="20" y="50" width="280" height="110" as="geometry" />
         </mxCell>
         <mxCell id="d2" value="migración 03_canciones.sql&#10;(initdb + go:embed, idempotente)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;" parent="db" vertex="1">

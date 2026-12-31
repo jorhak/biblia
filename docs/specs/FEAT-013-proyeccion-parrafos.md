@@ -4,7 +4,7 @@ feature: FEAT-013
 run: SF-20261231-003
 branch: feature/FEAT-013-proyeccion-parrafos
 date: 2026-12-31
-estado: propuesta
+estado: aprobada
 tags: [spec, frontend, nextjs, mvc, proyeccion, cancionero, retrocompatible, owasp]
 ---
 
