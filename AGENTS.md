@@ -21,7 +21,7 @@ Este repositorio opera bajo la estrategia de **Software Factory** basada en la c
   - Toda integración hacia `main` debe realizarse únicamente mediante **Pull Request** aprobado (tras pasar `@test` y `@reviewer`).
 - **Comandos Git permitidos**: **todos** los subcomandos de Git están permitidos por el plugin `software-factory-hooks` (instrucción del usuario, 2026-12-30). Única excepción bloqueada por compuerta: `push` desde `develop` o `qa` hacia `main` (forms `develop:main`, `qa:refs/heads/main`, etc.). La integración hacia `main` debe hacerse siempre mediante PR aprobado; los merges `--no-ff feature/*` siguen dirigiéndose solo a `develop` o `qa`.
 - **Estándar de Tamaño de Pull Request (anti-fatiga visual)**:
-  - Máximo **400 líneas** modificadas por PR (`adiciones + eliminaciones`, excluyendo lockfiles/datos/diagramas).
+  - Máximo **400 líneas** modificadas por PR (`adiciones + eliminaciones`, excluyendo lockfiles/datos/diagramas y harnesses de prueba `frontend/scripts/*`, excluidos por decisión del usuario 2026-12-31; estos mantienen el límite de 150 líneas por archivo).
   - Máximo **150 líneas** de diff por archivo y **300 líneas** totales por archivo fuente (`.go`, `.ts`, `.tsx`, `.js`, `.py`, `.sh`).
   - Máximo **50 líneas** por función/método.
   - Verificación obligatoria con `python3 .software-factory/pr_check.py` antes de abrir un Pull Request hacia `main`; si excede el estándar, dividir en features/PRs más pequeños.

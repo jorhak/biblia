@@ -20,3 +20,6 @@ description: >-
 4. **Auto-verificación**:
    - Comprueba sintaxis/linting del lenguaje modificado (por ejemplo `python3 -m py_compile`, `node --check`, validación JSON).
    - Reporta exactamente qué archivos se crearon o editaron y qué se comprobó.
+5. **Compuerta de tamaño de PR (estándar anti-fatiga visual)**:
+   - Todo archivo fuente nuevo debe nacer con **≤150 líneas** (un archivo nuevo cuenta diff = nº de líneas; el máximo por archivo es 150 y por archivo fuente total 300). Si el componente crece, extrae lógica pura a un módulo `lib/` (patrón del repo: `frontend/src/lib/*`).
+   - Ejecuta `python3 .software-factory/pr_check.py --base develop` **antes de dar por terminada la tarea**; si da FAIL, divide o reduce antes de entregar al orquestador (no entregues commits que excedan el estándar).

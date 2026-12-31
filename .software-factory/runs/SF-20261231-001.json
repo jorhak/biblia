@@ -1,0 +1,124 @@
+{
+  "run_id": "SF-20261231-001",
+  "feature_id": "FEAT-011",
+  "title": "Alta de canciones: formulario derecha en /canciones",
+  "branch": "feature/FEAT-011-alta-cancion",
+  "current_phase": "review",
+  "status": "approved",
+  "stopped_at": null,
+  "last_commit": "0f4ef90",
+  "created_at": "2026-12-31T00:00:18Z",
+  "updated_at": "2026-12-31T01:06:59Z",
+  "phases": {
+    "spec": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "Spec docs/specs/FEAT-011-alta-cancion.md: layout 3 columnas en /canciones con formulario alta (titulo/cantante/genero/anio/letra + Guardar -> POST /canciones via api.postCancion existente), refresco catalogo post-alta, servidor autoritativo (AC12 FEAT-010), 9 AC, D1-D5, T1-T3"
+    },
+    "research": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "Exploracion directa del orquestador con citas: page.tsx layout main flex (ProyectarPanel 260px izq + section central maxWidth 720); useCanciones.ts es controlador cliente (catalogo/cargarCatalogo/seleccionar); api.ts YA expone postCancion+NuevaCancion (FEAT-010); VerseForm.tsx patron de formulario cliente; backend/controllers/cancion_controller_create.go contrato POST (titulo 1-200 req, letra 1-20000 req, cantante <=200 opc, anio 1000..actual+1 opc, genero enum cerrado, 413 >64KiB). No existe enum generos en cliente -> D2: GENEROS_CANCION en cancionEstado.ts"
+    },
+    "test_first": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "Scripts @test: test-alta-contrato.ts 148 lineas 12/12 PASS; test-alta-e2e.ts 142 PASS (casos A exitoso B error 400); test-alta-defectos.ts 103 (probe reproduce D-UX-1 y D-UI-1); regresion test-limpiar-e2e PASS; go vet/test exit 0; pr_check --base develop PASS 256/400"
+    },
+    "implement": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "Commits 767fbca (feat: CancionForm nuevo + GENEROS_CANCION + crear en useCanciones + layout 3 columnas page.tsx + REGISTRY) y 521d128 (refactor: extraer construirNuevaCancion a cancionEstado.ts; CancionForm 161->147 lineas). Verificado por orquestador: pr_check PASS 253/400 (max archivo 147<=150), tsc exit 0, lint exit 0 sin warnings, gofmt/vet/test verdes, scripts 18/11/12 OK"
+    },
+    "verify_parallel": {
+      "status": "passed",
+      "attempts": 1,
+      "note": "Auditorias 6/6 PASS (2a pasada, bucle corregido fbca0c8). Verificacion independiente orquestador: pr_check PASS 300/400, tsc 0, lint 0, suite 7/7 exit=0, gofmt/vet/go test verdes, backend sin cambios. D-UX-1/D-UI-1/D-SD-2/D-SD-3 corregidos con evidencia runtime; D-SD-1 guardado cliente verificado, UNIQUE diferido a FEAT-012 (D6)",
+      "audits": {
+        "seguridad": "PASS",
+        "ux": "PASS",
+        "ui": "PASS",
+        "arquitectura": "PASS",
+        "system_design": "PASS",
+        "patrones": "PASS"
+      }
+    },
+    "review": {
+      "status": "approved",
+      "attempts": 1,
+      "note": "@reviewer APPROVE: AC1-AC9 PASS con evidencia reproducida; 6 auditorias PASS; pr_check 301/400; 3 hallazgos MENOR no bloqueantes (probe doble submit->FEAT-012, docs manual-usuario post-merge, gap Go unit cantante>200 conocido)"
+    }
+  },
+  "history": [
+    {
+      "timestamp": "2026-12-31T00:00:18Z",
+      "phase": "spec",
+      "status": "in_progress",
+      "note": "Inicio de ejecución para FEAT-011: Alta de canciones: formulario derecha en /canciones",
+      "commit": "a6a4cbf"
+    },
+    {
+      "timestamp": "2026-12-31T00:01:08Z",
+      "phase": "spec",
+      "status": "passed",
+      "note": "Spec docs/specs/FEAT-011-alta-cancion.md: layout 3 columnas en /canciones con formulario alta (titulo/cantante/genero/anio/letra + Guardar -> POST /canciones via api.postCancion existente), refresco catalogo post-alta, servidor autoritativo (AC12 FEAT-010), 9 AC, D1-D5, T1-T3",
+      "commit": "6e22632"
+    },
+    {
+      "timestamp": "2026-12-31T00:01:58Z",
+      "phase": "research",
+      "status": "passed",
+      "note": "Exploracion directa del orquestador con citas: page.tsx layout main flex (ProyectarPanel 260px izq + section central maxWidth 720); useCanciones.ts es controlador cliente (catalogo/cargarCatalogo/seleccionar); api.ts YA expone postCancion+NuevaCancion (FEAT-010); VerseForm.tsx patron de formulario cliente; backend/controllers/cancion_controller_create.go contrato POST (titulo 1-200 req, letra 1-20000 req, cantante <=200 opc, anio 1000..actual+1 opc, genero enum cerrado, 413 >64KiB). No existe enum generos en cliente -> D2: GENEROS_CANCION en cancionEstado.ts",
+      "commit": "6e22632"
+    },
+    {
+      "timestamp": "2026-12-31T00:08:34Z",
+      "phase": "verify_parallel",
+      "status": "failed",
+      "note": "Compuerta pr_check FAIL: frontend/src/components/CancionForm.tsx diff 161 lineas > maximo 150/archivo (total 244/400 OK; tsc 0 errores, lint 0 warnings). Devolucion a implement: reducir CancionForm.tsx <=150 extrayendo logica pura a lib (patron repo: cancionEstado.ts)",
+      "commit": "767fbca"
+    },
+    {
+      "timestamp": "2026-12-31T00:17:00Z",
+      "phase": "implement",
+      "status": "passed",
+      "note": "Commits 767fbca (feat: CancionForm nuevo + GENEROS_CANCION + crear en useCanciones + layout 3 columnas page.tsx + REGISTRY) y 521d128 (refactor: extraer construirNuevaCancion a cancionEstado.ts; CancionForm 161->147 lineas). Verificado por orquestador: pr_check PASS 253/400 (max archivo 147<=150), tsc exit 0, lint exit 0 sin warnings, gofmt/vet/test verdes, scripts 18/11/12 OK",
+      "commit": "caffde6"
+    },
+    {
+      "timestamp": "2026-12-31T00:17:00Z",
+      "phase": "verify_parallel",
+      "status": "failed",
+      "note": "Resuelto: pr_check ya PASS tras 521d128",
+      "commit": "caffde6"
+    },
+    {
+      "timestamp": "2026-12-31T00:43:54Z",
+      "phase": "test_first",
+      "status": "passed",
+      "note": "Scripts @test: test-alta-contrato.ts 148 lineas 12/12 PASS; test-alta-e2e.ts 142 PASS (casos A exitoso B error 400); test-alta-defectos.ts 103 (probe reproduce D-UX-1 y D-UI-1); regresion test-limpiar-e2e PASS; go vet/test exit 0; pr_check --base develop PASS 256/400",
+      "commit": "caffde6"
+    },
+    {
+      "timestamp": "2026-12-31T00:44:31Z",
+      "phase": "verify_parallel",
+      "status": "changes_requested",
+      "note": "@test emite CHANGES_REQUESTED: 5 defectos reproducidos (D-UX-1 select inaccesible por teclado en cancionCanal.ts:60-68; D-UI-1 scroll horizontal viewport estrecho page.tsx:57; D-SD-1 duplicados sin UNIQUE; D-SD-2 postCancion sin timeout; D-SD-3 crear confunde exito POST con fallo recarga). Bucle a implement. Suites verdes: contrato 12/12, E2E PASS, regresion PASS, pr_check --base develop PASS 256/400",
+      "commit": "caffde6"
+    },
+    {
+      "timestamp": "2026-12-31T01:03:41Z",
+      "phase": "verify_parallel",
+      "status": "passed",
+      "note": "Auditorias 6/6 PASS (2a pasada, bucle corregido fbca0c8). Verificacion independiente orquestador: pr_check PASS 300/400, tsc 0, lint 0, suite 7/7 exit=0, gofmt/vet/go test verdes, backend sin cambios. D-UX-1/D-UI-1/D-SD-2/D-SD-3 corregidos con evidencia runtime; D-SD-1 guardado cliente verificado, UNIQUE diferido a FEAT-012 (D6)",
+      "commit": "9ab6ce5"
+    },
+    {
+      "timestamp": "2026-12-31T01:06:59Z",
+      "phase": "review",
+      "status": "approved",
+      "note": "@reviewer APPROVE: AC1-AC9 PASS con evidencia reproducida; 6 auditorias PASS; pr_check 301/400; 3 hallazgos MENOR no bloqueantes (probe doble submit->FEAT-012, docs manual-usuario post-merge, gap Go unit cantante>200 conocido)",
+      "commit": "0f4ef90"
+    }
+  ]
+}
