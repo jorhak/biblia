@@ -86,10 +86,17 @@ func (f *fakeCancionRepo) GetByID(_ context.Context, id int64) (*models.Cancion,
 }
 
 // Create asigna id incremental y persiste en memoria (sin escrituras parciales:
-// solo añade si no hay error inyectado).
+// solo añade si no hay error inyectado). Mimetiza la unicidad exacta del título
+// (FEAT-012 spec D4): un título ya existente devuelve el sentinela
+// models.ErrTituloDuplicado, igual que la DB con canciones_titulo_uniq.
 func (f *fakeCancionRepo) Create(_ context.Context, c models.Cancion) (*models.Cancion, error) {
 	if f.createErr != nil {
 		return nil, f.createErr
+	}
+	for _, existing := range f.items {
+		if existing.Titulo == c.Titulo {
+			return nil, models.ErrTituloDuplicado
+		}
 	}
 	f.nextID++
 	c.ID = f.nextID

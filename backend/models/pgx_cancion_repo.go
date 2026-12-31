@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -81,7 +82,9 @@ func (r *PgxCancionRepo) GetByID(ctx context.Context, id int64) (*Cancion, error
 
 // Create inserta una canción y devuelve la fila persistida con id asignado.
 // Los CHECK de la tabla (enum de género, longitudes, rango de año) son la
-// última línea de defensa; el controlador valida antes (spec D3/D4).
+// última línea de defensa; el controlador valida antes (spec D3/D4). La
+// unicidad de titulo la garantiza el índice único de la DB (FEAT-012 D1);
+// aquí solo se traduce la violación 23505 al sentinela de dominio (D5).
 func (r *PgxCancionRepo) Create(ctx context.Context, c Cancion) (*Cancion, error) {
 	err := r.pool.QueryRow(ctx,
 		`INSERT INTO canciones (titulo, cantante, genero, anio, letra)
@@ -90,9 +93,21 @@ func (r *PgxCancionRepo) Create(ctx context.Context, c Cancion) (*Cancion, error
 		c.Titulo, c.Cantante, c.Genero, c.Anio, c.Letra).
 		Scan(&c.ID, &c.Titulo, &c.Cantante, &c.Genero, &c.Anio, &c.Letra)
 	if err != nil {
-		return nil, err
+		return nil, wrapCreateError(err)
 	}
 	return &c, nil
+}
+
+// wrapCreateError traduce la violación de unicidad del driver (SQLSTATE
+// 23505, índice único canciones_titulo_uniq) al sentinela ErrTituloDuplicado,
+// envuelto con %w para que errors.Is lo reconozca (spec D5). Cualquier otro
+// error del driver se propaga sin cambios.
+func wrapCreateError(err error) error {
+	var pgErr *pgconn.PgError
+	if errors.As(err, &pgErr) && pgErr.Code == "23505" {
+		return fmt.Errorf("%w: %w", ErrTituloDuplicado, err)
+	}
+	return err
 }
 
 // scanCanciones convierte filas en []Cancion; nil si no hay filas.

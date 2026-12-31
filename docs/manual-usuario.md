@@ -56,7 +56,7 @@ curl -s http://localhost:8080/versiculo/S.%20Juan/3/16
 #{"capitulo":3,"libro":"S. Juan","texto":"Porque de tal manera amó Dios al mundo, que ha dado a su Hijo unigénito, para que todo aquel que en él cree, no se pierda, mas tenga vida eterna.","versiculo":16}
 ```
 
-### 5. Canciones: listar, filtrar y crear (FEAT-010)
+### 5. Canciones: listar, filtrar y crear (FEAT-010 · FEAT-012)
 
 ```bash
 curl -s "http://localhost:8080/canciones?limit=2"
@@ -68,7 +68,16 @@ curl -s "http://localhost:8080/canciones?genero=cumbia&limit=1"
 curl -s -X POST -H "Content-Type: application/json" -d '{"titulo":"Doc FEAT-010","genero":"himno","letra":"Verso 1\nVerso 2","cantante":"Coro","anio":2001}' http://localhost:8080/canciones
 #{"data":{"id":40,"titulo":"Doc FEAT-010","cantante":"Coro","genero":"himno","anio":2001,"letra":"Verso 1\nVerso 2"}}
 # HTTP 201 Created + cabecera Location: /canciones/40
+
+# FEAT-012: título EXACTO repetido → 409 Conflict (captura 2026-12-31)
+curl -s -i -X POST -H "Content-Type: application/json" -d '{"titulo":"Doc FEAT-010","genero":"himno","letra":"Verso 1\nVerso 2"}' http://localhost:8080/canciones
+# HTTP/1.1 409 Conflict
+# Content-Type: application/json; charset=utf-8
+# Content-Length: 81
+# {"error":{"code":"conflict","message":"ya existe una canción con ese título"}}
 ```
+
+La unicidad es **exacta byte a byte** (FEAT-012, D4): `'a'` y `'A'` son títulos distintos; no se normaliza mayúsculas/acentos en el servidor.
 
 Parámetros del listado: `limit` (1–100), `offset` (≥0) y `genero` (filtro opcional dentro del enum cerrado `{cumbia,pop,himno,alabanzas,adoracion,otros}`). **No existe parámetro `q`**: la búsqueda difusa (acentos, mayúsculas, typos) es una función 100 % del cliente (`frontend/src/lib/busqueda.ts`) — ver más abajo.
 
@@ -103,6 +112,7 @@ Todas las respuestas de error usan el mismo *envelope*: `{"error":{"code":"...",
 | `/versiculo/LibroDesconocido/1/1` | 404 | `not_found` | `libro no encontrado` |
 | `/versiculo/Genesis/1/999999` | 404 | `not_found` | `versículo no encontrado` |
 | `POST /health` | 405 | `method_not_allowed` | `método no permitido; use GET` (cabecera `Allow: GET`) |
+| `POST /canciones` con título exacto ya registrado (FEAT-012) | 409 | `conflict` | `ya existe una canción con ese título` |
 
 ## Frontend (FEAT-006)
 
@@ -118,7 +128,7 @@ Todas las respuestas de error usan el mismo *envelope*: `{"error":{"code":"...",
 
 Segunda pantalla para proyector/monitor externo: muestra el versículo actual en grande (texto + referencia) sobre un lienzo negro con el cursor oculto. Ábrela desde la pantalla principal con el botón «📽 Abrir proyector» (FEAT-007): desde FEAT-008 se abre como **ventana emergente** nombrada `proyectorBiblico` (1280×720) y, si el navegador lo permite (Multi-Screen API), se coloca en el monitor secundario. Se sincroniza **en vivo** con la ventana principal mediante `BroadcastChannel("proyectorBiblico")`, con el evento `storage` de `localStorage` (`biblia:actual`) como respaldo: cada vez que navegas en `/`, el proyector se actualiza sin recargar. En el proyector: `Escape` cierra la ventana, `↑`/`↓` navegan la ventana principal y el doble clic muestra/oculta el cursor. Si el navegador bloquea popups, la pantalla principal lo notifica.
 
-## Canciones (FEAT-010 · FEAT-011)
+## Canciones (FEAT-010 · FEAT-011 · FEAT-012)
 
 Navbar superior con las secciones **Biblia** (`/`) y **Canciones** (`/canciones`); se renderiza solo en esas dos rutas — no aparece en `/proyector` (AC11).
 
@@ -129,13 +139,14 @@ Navbar superior con las secciones **Biblia** (`/`) y **Canciones** (`/canciones`
 - **Panel izquierdo «a proyectar»**: cada canción proyectada se añade al panel, con botón de borrado por entrada y **auto-expiración a las 6 horas** (mismo mecanismo TTL que el historial de versículos, pero aislado en su propia clave `localStorage` `biblia:canciones` — no se toca `biblia:historial`, AC8).
 - **Proyección**: el botón proyectar divide la letra en **párrafos por saltos de línea** (AC7) y la publica al proyector a través del mismo canal `BroadcastChannel("proyectorBiblico")` de FEAT-008 (con respaldo por evento `storage`); el estado actual se persiste bajo `CANCION_ACTUAL_KEY` + `MODO_PROYECTOR_KEY`, de modo que `/proyector` lo hidrata al montar incluso tras una recarga.
 - **Navegación por párrafos**: con el foco adecuado, las flechas `↑`/`↓` navegan los párrafos de la canción proyectada (el proyector publica `navegar_cancion` y la pantalla principal re-emite la canción actual).
-- **Alta de canción (FEAT-011)**: el formulario **«Nueva canción»** (columna derecha de `/canciones`) registra canciones desde la UI: título (requerido, ≤200), cantante (opcional, ≤200), género (select cerrado {cumbia, pop, himno, alabanzas, adoracion, otros}), año (opcional, 1000–añoActual+1) y letra (requerida, ≤20000; cada salto de línea define un párrafo). La validación cliente es mínima (HTML5 `required`/`maxLength`); **el servidor es autoritativo**: los mensajes de error HTTP se muestran íntegros (`role="alert"`). El botón «Guardar» se deshabilita durante el envío (guarda de doble submit) y muestra «Guardando…»; al éxito el formulario se resetea y se confirma con `aria-live`. El envío pasa por el controlador cliente (`useCanciones.crear` → `api.postCancion`, timeout de 10 s), nunca `fetch` directo. Los límites de tamaño siguen siendo **autoritativos en el servidor** (body >64 KiB → 413). El alta también sigue disponible vía API cruda (`POST /canciones`, sección «Uso de la API» arriba).
+- **Alta de canción (FEAT-011)**: el formulario **«Nueva canción»** (columna derecha de `/canciones`) registra canciones desde la UI: título (requerido, ≤200), cantante (opcional, ≤200), género (select cerrado {cumbia, pop, himno, alabanzas, adoracion, otros}), año (opcional, 1000–añoActual+1) y letra (requerida, ≤20000; cada salto de línea define un párrafo). La validación cliente es mínima (HTML5 `required`/`maxLength`); **el servidor es autoritativo**: los mensajes de error HTTP se muestran íntegros (`role="alert"`). El botón «Guardar» se deshabilita durante el envío (guarda de doble submit) y muestra «Guardando…»; al éxito el formulario se resetea y se confirma con `aria-live`. El envío pasa por el controlador cliente (`useCanciones.crear` → `api.postCancion`, timeout de 10 s), nunca `fetch` directo. Los límites de tamaño siguen siendo **autoritativos en el servidor** (body >64 KiB → 413). Desde **FEAT-012** un título **exactamente** repetido responde **409 `conflict`** y el mensaje llega íntegro a la UI por la misma vía (`role="alert"`). El alta también sigue disponible vía API cruda (`POST /canciones`, sección «Uso de la API» arriba).
 
 ## Solución de problemas comunes
 
 | Síntoma | Causa probable | Solución |
 | :--- | :--- | :--- |
 | El backend aborta al iniciar | Postgres no está arriba | Levanta `biblia_db` primero y verifica: `docker exec biblia_db psql -U biblia -d biblia -tAc "SELECT COUNT(*), COUNT(DISTINCT libro) FROM versiculos;"` → `31104\|66` |
+| El backend aborta al iniciar con `SQLSTATE 23505` (FEAT-012) | La tabla `canciones` contiene títulos duplicados y el índice único `canciones_titulo_uniq` no puede crearse (fail-fast D2) | Deduplica conservando el id mínimo por título: `DELETE FROM canciones WHERE id NOT IN (SELECT MIN(id) FROM canciones GROUP BY titulo);` y arranca de nuevo (SQL validado en [[backend-postgres]], sección FEAT-012) |
 | `connection refused` en el frontend | API caída | Rearranca el backend (puerto 8080) |
 | 404 con nombre de libro válido | Espacio sin codificar | Usa `%20` (p. ej. `S.%20Mateo`) |
 | Puerto ocupado | Servicio previo huérfano | `ss -ltnp \| grep -E ':(5432\|8080\|3000)\b'` y sobreescribe el puerto por env var |

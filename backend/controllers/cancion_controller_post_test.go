@@ -144,3 +144,29 @@ func TestCancionesPostJSONMalformado(t *testing.T) {
 		t.Fatalf("esperado 400, obtenido %d (body=%q)", rec.Code, rec.Body.String())
 	}
 }
+
+// TestCancionesPostTituloDuplicado cubre AC3/AC8 (spec D5): dos altas con el
+// mismo título → la segunda devuelve 409 conflict con el envelope estándar
+// {"error":{"code":"conflict","message":"ya existe una canción con ese título"}}.
+// El fake mimetiza la unicidad byte a byte del título (D4): comparación
+// exacta, sin normalización, igual que el índice único de la DB.
+func TestCancionesPostTituloDuplicado(t *testing.T) {
+	h := newTestCancionController()
+	body := `{"titulo":"Duplicada","genero":"pop","letra":"x"}`
+	if rec := postJSONCancion(h, body); rec.Code != http.StatusCreated {
+		t.Fatalf("primera alta: esperado 201, obtenido %d (body=%q)", rec.Code, rec.Body.String())
+	}
+	rec := postJSONCancion(h, body)
+	if rec.Code != http.StatusConflict {
+		t.Fatalf("título repetido: esperado 409, obtenido %d (body=%q)", rec.Code, rec.Body.String())
+	}
+	err := decodeError(t, rec)
+	if err.Error.Code != "conflict" || err.Error.Message != "ya existe una canción con ese título" {
+		t.Errorf("envelope esperado {\"error\":{\"code\":\"conflict\",\"message\":\"ya existe una canción con ese título\"}}, obtenido code=%q message=%q", err.Error.Code, err.Error.Message)
+	}
+	// La guarda de unicidad solo bloquea títulos repetidos: un título nuevo
+	// tras el 409 debe seguir creándose (201).
+	if rec := postJSONCancion(h, `{"titulo":"Distinta","genero":"pop","letra":"x"}`); rec.Code != http.StatusCreated {
+		t.Errorf("título distinto tras 409: esperado 201, obtenido %d", rec.Code)
+	}
+}

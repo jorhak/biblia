@@ -72,6 +72,8 @@ DATABASE_URL=postgres://biblia:biblia@localhost:5432/biblia?sslmode=disable \
 
 `main.go` lee `DATABASE_URL` y `BACKEND_PORT` del entorno (defaults: DSN local y puerto 8080). Si la DB del paso 1 no está arriba, el binario **aborta al iniciar** (no se queda en bucle): vuelve al paso 1 y reintenta.
 
+> **Nota fail-fast (FEAT-012)**: desde FEAT-012 el backend también aborta al arrancar si la tabla `canciones` contiene **títulos duplicados**, porque el índice único `canciones_titulo_uniq` no puede crearse: `error aplicando el esquema de canciones: ... ERROR: could not create unique index "canciones_titulo_uniq" (SQLSTATE 23505)` y `exit code: 1` (verificado con BD scratch, 2026-12-31). Si ocurre, deduplica y reintenta: `DELETE FROM canciones WHERE id NOT IN (SELECT MIN(id) FROM canciones GROUP BY titulo);` (conserva el id mínimo por título; SQL validado en [[backend-postgres]], sección FEAT-012). La unicidad es exacta byte a byte (D4): `'a'` y `'A'` son títulos distintos.
+
 ## Paso 3 — Frontend Next.js (puerto 3000)
 
 ```bash
