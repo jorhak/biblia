@@ -31,6 +31,7 @@ La página `/canciones` pasa a un layout de tres columnas: panel izquierdo «a p
 - **D3**: Refresco del catálogo tras el alta con `cargarCatalogo()` (recarga completa; coherente con D5 de FEAT-010 y mantiene `total` exacto). Alternativa append descartada por inconsistencia de paginación.
 - **D4**: Layout: columna derecha `aside` con ancho fijo ~320px (similar al panel izquierdo de 260px), apilada verticalmente; en anchuras estrechas el flex ya envuelve (`flexWrap` no aplica a main; se usa minWidth en el aside y el centro conserva maxWidth 720).
 - **D5**: Año: input type="number" min={1000} max={añoActual+1} (coincide con el rango del servidor); cantante/título con maxLength 200; letra maxLength 20000 como pista, servidor autoritativo.
+- **D6** (decisión usuario 2026-12-31): el defecto D-SD-1 (duplicados de `titulo` sin UNIQUE en BD) se **difiere a FEAT-012** con migración formal y deduplicación controlada. FEAT-011 se cierra solo con la guarda cliente de doble submit (`CancionForm.tsx:41` + botón `disabled={guardando}`), verificada en runtime (doble clic rápido → delta=1 en BD).
 
 ## Tareas atómicas
 
